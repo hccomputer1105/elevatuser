@@ -51,7 +51,7 @@ class UserProgress(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), unique=True)
     permissions = Column(Text, default=DEFAULT_PERMISSIONS)
-    wheel_scores = Column(Text, default='{"CRECIMIENTO PERSONAL":5,"NEGOCIO":4,"FAMILIA":5,"SALUD":4,"AMIGOS":5,"RECREACION":6,"AMOR":6,"CONTRIBUCION":6,"FINANZAS":5,"ESPIRITUAL":7}')
+    wheel_scores = Column(Text, default='{"CRECIMIENTO PERSONAL":0,"NEGOCIO":0,"FAMILIA":0,"SALUD":0,"AMIGOS":0,"RECREACION":0,"AMOR":0,"CONTRIBUCION":0,"FINANZAS":0,"ESPIRITUAL":0}')
     wheel_baseline = Column(Text, default="")
     vision_board = Column(Text, default="[]")
     abcd_tasks = Column(Text, default="[]")

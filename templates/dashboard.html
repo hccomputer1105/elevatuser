@@ -784,44 +784,36 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {% if perms.wheel %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <span class="text-xs text-slate-400"
-              >Promedio Rueda de la Vida</span
-            >
-            <div
-              id="kpi-wheel-avg"
-              class="text-3xl font-extrabold text-amber-400 mt-1"
-            >
-              5.3 / 10
-            </div>
+            <span class="text-xs text-slate-400">Promedio Rueda de la Vida</span>
+            <div id="kpi-wheel-avg" class="text-3xl font-extrabold text-amber-400 mt-1">0.0 / 10</div>
           </div>
+          {% endif %}
+          {% if perms.mod_personal %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-            <span class="text-xs text-slate-400">Apertura Aprendizaje</span>
-            <div
-              id="kpi-mod-personal"
-              class="text-3xl font-extrabold text-sky-400 mt-1"
-            >
-              0%
-            </div>
+            <span class="text-xs text-slate-400">Desarrollo Personal</span>
+            <div id="kpi-mod-personal" class="text-3xl font-extrabold text-sky-400 mt-1">0%</div>
           </div>
+          {% endif %}
+          {% if perms.mod_org %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <span class="text-xs text-slate-400">Coaching Organizacional</span>
-            <div
-              id="kpi-mod-org"
-              class="text-3xl font-extrabold text-purple-400 mt-1"
-            >
-              0%
-            </div>
+            <div id="kpi-mod-org" class="text-3xl font-extrabold text-purple-400 mt-1">0%</div>
           </div>
+          {% endif %}
+          {% if perms.mod_couple %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <span class="text-xs text-slate-400">Coaching de Pareja</span>
-            <div
-              id="kpi-mod-couple"
-              class="text-3xl font-extrabold text-rose-400 mt-1"
-            >
-              0%
-            </div>
+            <div id="kpi-mod-couple" class="text-3xl font-extrabold text-rose-400 mt-1">0%</div>
           </div>
+          {% endif %}
+          {% if perms.tool_ikigai %}
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400">Alineación Ikigai</span>
+            <div id="kpi-ikigai" class="text-3xl font-extrabold text-emerald-400 mt-1">0%</div>
+          </div>
+          {% endif %}
         </div>
 
         {% if perms.wheel %}
@@ -1064,14 +1056,14 @@
           >
             <div class="flex justify-between text-xs font-bold text-rose-400">
               <span>1. Lo que AMAS hacer (Pasión)</span
-              ><span id="iki-v1">6/10</span>
+              ><span id="iki-v1">0/10</span>
             </div>
             <input
               id="iki-s1"
               type="range"
-              min="1"
+              min="0"
               max="10"
-              value="6"
+              value="0"
               oninput="saveIkigai()"
               class="w-full accent-rose-500"
             /><textarea
@@ -1087,14 +1079,14 @@
           >
             <div class="flex justify-between text-xs font-bold text-amber-400">
               <span>2. En lo que eres BUENO (Talento / Maestría)</span
-              ><span id="iki-v2">6/10</span>
+              ><span id="iki-v2">0/10</span>
             </div>
             <input
               id="iki-s2"
               type="range"
-              min="1"
+              min="0"
               max="10"
-              value="6"
+              value="0"
               oninput="saveIkigai()"
               class="w-full accent-amber-500"
             /><textarea
@@ -1112,14 +1104,14 @@
               class="flex justify-between text-xs font-bold text-emerald-400"
             >
               <span>3. Lo que el MUNDO NECESITA (Misión / Servicio)</span
-              ><span id="iki-v3">6/10</span>
+              ><span id="iki-v3">0/10</span>
             </div>
             <input
               id="iki-s3"
               type="range"
-              min="1"
+              min="0"
               max="10"
-              value="6"
+              value="0"
               oninput="saveIkigai()"
               class="w-full accent-emerald-500"
             /><textarea
@@ -1136,14 +1128,14 @@
             <div class="flex justify-between text-xs font-bold text-sky-400">
               <span
                 >4. Por lo que te pueden PAGAR (Vocación / Rentabilidad)</span
-              ><span id="iki-v4">6/10</span>
+              ><span id="iki-v4">0/10</span>
             </div>
             <input
               id="iki-s4"
               type="range"
-              min="1"
+              min="0"
               max="10"
-              value="6"
+              value="0"
               oninput="saveIkigai()"
               class="w-full accent-sky-500"
             /><textarea
@@ -1632,8 +1624,6 @@
       const studentsList = {{ students_json | safe }};
 
       if (!Object.keys(state.wheel_baseline).length) state.wheel_baseline = { ...state.wheel_scores };
-      if (!state.vision_board.length) state.vision_board = [{ area: "NEGOCIO", title: "Escalar mi proyecto y liderazgo", progress: 45, img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80" }];
-      if (!state.abcd_tasks.length) state.abcd_tasks = [{ name: "Planear mi semana y revisar metas", type: "A", planned: 45, actual: 45 }];
 
       let radarDash, radarMain, barMain, coachEvoChart, leadRadarChart;
 
@@ -1760,7 +1750,7 @@
       function renderWheelInsights() {
         const box = document.getElementById("wheel-insights-box");
         if (!box) return;
-        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 5 })).sort((x, y) => x.score - y.score);
+        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 0 })).sort((x, y) => x.score - y.score);
         const lowest3 = ranked.slice(0, 3);
         const highest2 = ranked.slice(-2).reverse();
         const avg = (ranked.reduce((acc, x) => acc + x.score, 0) / ranked.length).toFixed(1);
@@ -1809,7 +1799,7 @@
       function exportWheelPDF() {
         const canvas = document.getElementById("wheelRadarChart");
         const chartImg = canvas ? canvas.toDataURL("image/png") : "";
-        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 5 })).sort((x, y) => x.score - y.score);
+        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 0 })).sort((x, y) => x.score - y.score);
         const lowest3 = ranked.slice(0, 3);
         const win = window.open("", "_blank");
         win.document.write(`
@@ -1819,7 +1809,7 @@
           <div class="grid">
             <div style="background:#0f172a;padding:12px;border-radius:12px;text-align:center;"><img src="${chartImg}" style="max-width:100%;height:auto;" /></div>
             <table><thead><tr><th>Área de Vida</th><th>Puntaje</th><th>Estado</th></tr></thead><tbody>
-              ${AREAS.map((a) => { const v = state.wheel_scores[a] ?? 5; const st = v <= 3 ? "Crítico" : v <= 7 ? "Intermedio" : "Óptimo"; return `<tr><td><strong>${a}</strong></td><td>${v} / 10</td><td>${st}</td></tr>`; }).join("")}
+              ${AREAS.map((a) => { const v = state.wheel_scores[a] ?? 0; const st = v <= 3 ? "Crítico" : v <= 7 ? "Intermedio" : "Óptimo"; return `<tr><td><strong>${a}</strong></td><td>${v} / 10</td><td>${st}</td></tr>`; }).join("")}
             </tbody></table>
           </div>
           <h2 style="margin-top:24px;">🎯 Plan de Enfoque: Tus 3 Áreas Prioritarias a Mejorar</h2>
@@ -1844,7 +1834,7 @@
       function renderVisionInsights() {
         const box = document.getElementById("vision-insights-box");
         if (!box) return;
-        const lowAreas = AREAS.filter((a) => (state.wheel_scores[a] ?? 5) <= 5);
+        const lowAreas = AREAS.filter((a) => (state.wheel_scores[a] ?? 0) <= 5);
         const mappedAreas = new Set(state.vision_board.map((v) => v.area.toUpperCase()));
         const missingLowAreas = lowAreas.filter((a) => !mappedAreas.has(a));
         const avgProg = state.vision_board.length ? Math.round(state.vision_board.reduce((acc, v) => acc + v.progress, 0) / state.vision_board.length) : 0;
@@ -1901,11 +1891,11 @@
       // --- BRÚJULA IKIGAI: EJEMPLO, DIAGNÓSTICO DE DESALINEACIÓN Y PDF ---
       function initIkigai() {
         if (!document.getElementById("iki-purpose")) return;
-        const ik = state.pn_exercises.ikigai || { s1: 6, t1: "", s2: 6, t2: "", s3: 6, t3: "", s4: 6, t4: "", purpose: "" };
+        const ik = state.pn_exercises.ikigai || { s1: 0, t1: "", s2: 0, t2: "", s3: 0, t3: "", s4: 0, t4: "", purpose: "" };
         state.pn_exercises.ikigai = ik;
         [1, 2, 3, 4].forEach((n) => {
-          document.getElementById("iki-s" + n).value = ik["s" + n] || 6;
-          document.getElementById("iki-v" + n).innerText = (ik["s" + n] || 6) + "/10";
+          document.getElementById("iki-s" + n).value = ik["s" + n] || 0;
+          document.getElementById("iki-v" + n).innerText = (ik["s" + n] || 0) + "/10";
           document.getElementById("iki-t" + n).value = ik["t" + n] || "";
         });
         document.getElementById("iki-purpose").value = ik.purpose || "";
@@ -1939,12 +1929,12 @@
       function renderIkigaiInsights() {
         const box = document.getElementById("ikigai-insights-box");
         if (!box) return;
-        const ik = state.pn_exercises.ikigai || { s1: 6, s2: 6, s3: 6, s4: 6 };
+        const ik = state.pn_exercises.ikigai || { s1: 0, s2: 0, s3: 0, s4: 0 };
         const pillars = [
-          { name: "1. Pasión (Lo que amas)", score: ik.s1, tip: "Integra al menos 3 horas semanales de actividades que disfrutes genuinamente en tu rutina." },
-          { name: "2. Talento (En lo que eres bueno)", score: ik.s2, tip: "Invierte en formación o práctica deliberada para convertir tu habilidad principal en maestría." },
-          { name: "3. Misión (Lo que el mundo necesita)", score: ik.s3, tip: "Conecta tu trabajo diario con el impacto real que genera en la vida de tus clientes o comunidad." },
-          { name: "4. Vocación (Por lo que te pagan)", score: ik.s4, tip: "Empaqueta tu talento en una oferta clara y rentable; mejora tu propuesta de valor comercial." }
+          { name: "1. Pasión (Lo que amas)", score: ik.s1 || 0, tip: "Integra al menos 3 horas semanales de actividades que disfrutes genuinamente en tu rutina." },
+          { name: "2. Talento (En lo que eres bueno)", score: ik.s2 || 0, tip: "Invierte en formación o práctica deliberada para convertir tu habilidad principal en maestría." },
+          { name: "3. Misión (Lo que el mundo necesita)", score: ik.s3 || 0, tip: "Conecta tu trabajo diario con el impacto real que genera en la vida de tus clientes o comunidad." },
+          { name: "4. Vocación (Por lo que te pagan)", score: ik.s4 || 0, tip: "Empaqueta tu talento en una oferta clara y rentable; mejora tu propuesta de valor comercial." }
         ];
         const weakest = [...pillars].sort((a, b) => a.score - b.score)[0];
         const alignmentPct = Math.round(((ik.s1 + ik.s2 + ik.s3 + ik.s4) / 40) * 100);
@@ -1972,10 +1962,10 @@
           <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}.hdr{border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:14px;background:#f8fafc;font-size:13px}.purpose{border:2px solid #d97706;background:#fffbeb;padding:16px;border-radius:10px;margin-top:18px;font-size:14px}</style></head><body>
           <div class="hdr"><small>MÉTODO CAÑONGO · PROPÓSITO Y VOCACIÓN</small><h1>Brújula Ikigai: {{ user.full_name }}</h1><p>Fecha: ${new Date().toLocaleDateString()}</p></div>
           <div class="grid">
-            <div class="card"><strong>1. Lo que AMAS (${ik.s1 || 6}/10):</strong><p>${ik.t1 || "-"}</p></div>
-            <div class="card"><strong>2. En lo que eres BUENO (${ik.s2 || 6}/10):</strong><p>${ik.t2 || "-"}</p></div>
-            <div class="card"><strong>3. Lo que el MUNDO NECESITA (${ik.s3 || 6}/10):</strong><p>${ik.t3 || "-"}</p></div>
-            <div class="card"><strong>4. Por lo que te pueden PAGAR (${ik.s4 || 6}/10):</strong><p>${ik.t4 || "-"}</p></div>
+            <div class="card"><strong>1. Lo que AMAS (${ik.s1 || 0}/10):</strong><p>${ik.t1 || "-"}</p></div>
+            <div class="card"><strong>2. En lo que eres BUENO (${ik.s2 || 0}/10):</strong><p>${ik.t2 || "-"}</p></div>
+            <div class="card"><strong>3. Lo que el MUNDO NECESITA (${ik.s3 || 0}/10):</strong><p>${ik.t3 || "-"}</p></div>
+            <div class="card"><strong>4. Por lo que te pueden PAGAR (${ik.s4 || 0}/10):</strong><p>${ik.t4 || "-"}</p></div>
           </div>
           <div class="purpose"><strong>✨ Declaración Central de Ikigai:</strong><p>${ik.purpose || "Por definir"}</p></div>
           <script>window.onload=()=>window.print();<\/script></body></html>
@@ -1991,11 +1981,11 @@
         if (linkInp) linkInp.value = `${window.location.origin}/360/${userToken360}`;
 
         if (!state.pn_exercises.leadership_wheel) {
-          state.pn_exercises.leadership_wheel = { "Visión Estratégica": 6, "Delegación y Empoderamiento": 5, "Inteligencia Emocional": 6, "Comunicación Ejecutiva": 6, "Gestión de Conflictos": 5, "Innovación y Cambio": 6, "Ejecución y Resultados": 7, "Desarrollo de Talento": 5 };
+          state.pn_exercises.leadership_wheel = { "Visión Estratégica": 0, "Delegación y Empoderamiento": 0, "Inteligencia Emocional": 0, "Comunicación Ejecutiva": 0, "Gestión de Conflictos": 0, "Innovación y Cambio": 0, "Ejecución y Resultados": 0, "Desarrollo de Talento": 0 };
         }
         renderLeadershipWheelSliders();
 
-        const selfVals = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 5);
+        const selfVals = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 0);
         const datasets = [{ label: "Autoevaluación", data: selfVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }];
 
         if (feedback360List.length > 0) {
@@ -2028,12 +2018,12 @@
         const container = document.getElementById("lead-wheel-sliders");
         if (!container) return;
         const lw = state.pn_exercises.leadership_wheel;
-        container.innerHTML = LEAD_AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${lw[a] ?? 5}/10</span></div><input type="range" min="0" max="10" value="${lw[a] ?? 5}" oninput="updateLeadWheel('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join("");
+        container.innerHTML = LEAD_AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${lw[a] ?? 0}/10</span></div><input type="range" min="0" max="10" value="${lw[a] ?? 0}" oninput="updateLeadWheel('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join("");
       }
       function updateLeadWheel(area, val) {
         state.pn_exercises.leadership_wheel[area] = parseInt(val);
         renderLeadershipWheelSliders();
-        leadRadarChart.data.datasets[0].data = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 5);
+        leadRadarChart.data.datasets[0].data = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 0);
         leadRadarChart.update();
         syncToServer();
       }
@@ -2093,8 +2083,8 @@
         const s = studentsList.find((x) => x.id == sel.value);
         if (!s) return;
 
-        const baseVals = AREAS.map((a) => s.wheel_baseline[a] ?? 5);
-        const curVals = AREAS.map((a) => s.wheel_scores[a] ?? 5);
+        const baseVals = AREAS.map((a) => s.wheel_baseline[a] ?? 0);
+        const curVals = AREAS.map((a) => s.wheel_scores[a] ?? 0);
         const baseAvg = (baseVals.reduce((a, b) => a + b, 0) / baseVals.length).toFixed(1);
         const diffAvg = (s.wheel_avg - baseAvg).toFixed(1);
 
@@ -2113,7 +2103,7 @@
         box.innerHTML = `
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Rueda (Actual vs Día 1)</span><div class="text-2xl font-extrabold text-amber-400 mt-1">${s.wheel_avg}/10 <span class="text-xs ${diffAvg >= 0 ? "text-emerald-400" : "text-rose-400"}">(${diffAvg >= 0 ? "+" + diffAvg : diffAvg})</span></div></div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Apertura Personal</span><div class="text-2xl font-extrabold text-sky-400 mt-1">${getModulePct(s.coaching_modules, "mod_personal")}%</div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Desarrollo Personal</span><div class="text-2xl font-extrabold text-sky-400 mt-1">${getModulePct(s.coaching_modules, "mod_personal")}%</div></div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Madurez Organizacional</span><div class="text-2xl font-extrabold text-purple-400 mt-1">${getModulePct(s.coaching_modules, "mod_org")}%</div></div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Salud Relacional</span><div class="text-2xl font-extrabold text-rose-400 mt-1">${getModulePct(s.coaching_modules, "mod_couple")}%</div></div>
           </div>
@@ -2163,21 +2153,21 @@
       }
 
       function generatePrintableHTMLReport(participantName, wheelBase, wheelCur, modsObj, pnEx, completedActs, visionBoard) {
-        const curVals = AREAS.map((a) => wheelCur[a] ?? 5);
-        const baseVals = AREAS.map((a) => wheelBase[a] ?? 5);
+        const curVals = AREAS.map((a) => wheelCur[a] ?? 0);
+        const baseVals = AREAS.map((a) => wheelBase[a] ?? 0);
         const curAvg = (curVals.reduce((a, b) => a + b, 0) / curVals.length).toFixed(1);
         const baseAvg = (baseVals.reduce((a, b) => a + b, 0) / baseVals.length).toFixed(1);
         const win = window.open("", "_blank");
-        win.document.write(`<html><head><title>Reporte · ${participantName}</title><style>body{font-family:Arial,sans-serif;padding:36px;color:#0f172a}.header{border-bottom:3px solid #d97706;padding-bottom:12px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#f1f5f9}.box{border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px}</style></head><body><div class="header"><small>MÉTODO CAÑONGO · REPORTE DE EVOLUCIÓN</small><h1>${participantName}</h1><p>Rueda: ${curAvg}/10 (Inicio: ${baseAvg}/10) · Fecha: ${new Date().toLocaleDateString()}</p></div><table><thead><tr><th>Área</th><th>Día 1</th><th>Actual</th><th>Evolución</th></tr></thead><tbody>${AREAS.map((a) => { const b = wheelBase[a] ?? 5; const c = wheelCur[a] ?? 5; return `<tr><td>${a}</td><td>${b}/10</td><td>${c}/10</td><td>${c - b >= 0 ? "+" + (c - b) : c - b}</td></tr>`; }).join("")}</tbody></table><h3>Ejercicios y Actividades</h3>${Object.entries(completedActs || {}).map(([id, info]) => `<div class="box"><strong>Actividad #${id}:</strong> ${info.answer || "Completada"}</div>`).join("")}<script>window.onload=()=>window.print();<\/script></body></html>`);
+        win.document.write(`<html><head><title>Reporte · ${participantName}</title><style>body{font-family:Arial,sans-serif;padding:36px;color:#0f172a}.header{border-bottom:3px solid #d97706;padding-bottom:12px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#f1f5f9}.box{border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px}</style></head><body><div class="header"><small>MÉTODO CAÑONGO · REPORTE DE EVOLUCIÓN</small><h1>${participantName}</h1><p>Rueda: ${curAvg}/10 (Inicio: ${baseAvg}/10) · Fecha: ${new Date().toLocaleDateString()}</p></div><table><thead><tr><th>Área</th><th>Día 1</th><th>Actual</th><th>Evolución</th></tr></thead><tbody>${AREAS.map((a) => { const b = wheelBase[a] ?? 0; const c = wheelCur[a] ?? 0; return `<tr><td>${a}</td><td>${b}/10</td><td>${c}/10</td><td>${c - b >= 0 ? "+" + (c - b) : c - b}</td></tr>`; }).join("")}</tbody></table><h3>Ejercicios y Actividades</h3>${Object.entries(completedActs || {}).map(([id, info]) => `<div class="box"><strong>Actividad #${id}:</strong> ${info.answer || "Completada"}</div>`).join("")}<script>window.onload=()=>window.print();<\/script></body></html>`);
         win.document.close();
       }
       function downloadStudentPDFReport() { const sel = document.getElementById("evo-student-select"); if (!sel || !sel.value) return; const s = studentsList.find((x) => x.id == sel.value); generatePrintableHTMLReport(s.full_name, s.wheel_baseline, s.wheel_scores, s.coaching_modules, s.pn_exercises, s.completed_activities, s.vision_board); }
       function printMyExecutiveReport() { generatePrintableHTMLReport("{{ user.full_name }}", state.wheel_baseline, state.wheel_scores, state.coaching_modules, state.pn_exercises, state.completed_activities, state.vision_board); }
 
-      // Módulos 1, 2, 3
+      // Módulos 1, 2, 3 (Inician en 0)
       function getPersonalData() {
         if (!state.coaching_modules.mod_personal || !state.coaching_modules.mod_personal.enemies) {
-          state.coaching_modules.mod_personal = { subtab: "tests", enemies: Array(15).fill(2), domains: { "Cuerpo y Energía": 6, "Gestión Emocional": 5, "Logro de Resultados": 6, "Familia y Vínculos": 6, "Profesión / Negocio": 5 }, osar: { result: "", action: "", level: "1er Nivel", new_observer: "" }, coherence: { lang: 6, body: 6, emo: 5, lang_note: "", body_note: "", emo_note: "" }, mood_protocol: { current_mood: "", fact_assertion: "", grounded_judgment: "", new_conversations: "" }, breakdown: { complaint: "", declaration: "", gap_action: "" } };
+          state.coaching_modules.mod_personal = { subtab: "tests", enemies: Array(15).fill(0), domains: { "Cuerpo y Energía": 0, "Gestión Emocional": 0, "Logro de Resultados": 0, "Familia y Vínculos": 0, "Profesión / Negocio": 0 }, osar: { result: "", action: "", level: "1er Nivel", new_observer: "" }, coherence: { lang: 0, body: 0, emo: 0, lang_note: "", body_note: "", emo_note: "" }, mood_protocol: { current_mood: "", fact_assertion: "", grounded_judgment: "", new_conversations: "" }, breakdown: { complaint: "", declaration: "", gap_action: "" } };
         }
         return state.coaching_modules.mod_personal;
       }
@@ -2185,8 +2175,8 @@
         const container = document.getElementById("tab-mod_personal");
         if (!container) return;
         const p = getPersonalData();
-        const opennessPct = Math.max(0, Math.min(100, Math.round(((75 - p.enemies.reduce((a, b) => a + b, 0)) / 60) * 100)));
-        container.innerHTML = `<div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🧠 Desarrollo Personal Ontológico</h1><div class="text-2xl font-extrabold text-sky-400">${opennessPct}%</div></div><div class="flex flex-wrap gap-2"><button onclick="switchPersonalSubtab('tests')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "tests" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">1. 15 Enemigos y Brecha</button><button onclick="switchPersonalSubtab('osar')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "osar" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">2. OSAR y Coherencia</button><button onclick="switchPersonalSubtab('mood')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "mood" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">3. Estado de Ánimo</button><button onclick="switchPersonalSubtab('breakdown')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "breakdown" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">4. Quiebres</button></div><div class="${p.subtab === "tests" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[420px] overflow-y-auto">${LEARNING_ENEMIES.map((enemy, idx) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${enemy}</span><span class="text-sky-400 font-bold">${p.enemies[idx]}/5</span></div><input type="range" min="1" max="5" value="${p.enemies[idx]}" oninput="updateEnemyScore(${idx}, this.value)" class="w-full accent-sky-500" /></div>`).join("")}</div><div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">${SER_DOMAINS.map((dom) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-bold mb-1"><span>${dom}</span><span class="text-amber-400">${p.domains[dom] ?? 5}/10</span></div><input type="range" min="1" max="10" value="${p.domains[dom] ?? 5}" oninput="updateSerDomain('${dom}', this.value)" class="w-full accent-amber-500" /></div>`).join("")}</div></div><div class="${p.subtab === "osar" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.osar.result}" oninput="savePersonalField('osar','result',this.value)" placeholder="Resultado (R)" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('osar','new_observer',this.value)" placeholder="Nuevo Observador (O+S)" class="p-3 rounded-xl bg-slate-800 text-sm">${p.osar.new_observer}</textarea></div><div class="${p.subtab === "mood" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.mood_protocol.current_mood}" oninput="savePersonalField('mood_protocol','current_mood',this.value)" placeholder="Estado de ánimo" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('mood_protocol','new_conversations',this.value)" placeholder="Nuevas conversaciones" class="p-3 rounded-xl bg-slate-800 text-sm">${p.mood_protocol.new_conversations}</textarea></div><div class="${p.subtab === "breakdown" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-6 rounded-2xl"><textarea rows="3" oninput="savePersonalField('breakdown','complaint',this.value)" placeholder="Queja" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.complaint}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','declaration',this.value)" placeholder="Declaración de Quiebre" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.declaration}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','gap_action',this.value)" placeholder="Acción cierre brecha" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.gap_action}</textarea></div>`;
+        const opennessPct = getModulePct(state.coaching_modules, "mod_personal");
+        container.innerHTML = `<div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🧠 Desarrollo Personal Ontológico</h1><div class="text-2xl font-extrabold text-sky-400">${opennessPct}%</div></div><div class="flex flex-wrap gap-2"><button onclick="switchPersonalSubtab('tests')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "tests" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">1. 15 Enemigos y Brecha</button><button onclick="switchPersonalSubtab('osar')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "osar" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">2. OSAR y Coherencia</button><button onclick="switchPersonalSubtab('mood')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "mood" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">3. Estado de Ánimo</button><button onclick="switchPersonalSubtab('breakdown')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "breakdown" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">4. Quiebres</button></div><div class="${p.subtab === "tests" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[420px] overflow-y-auto">${LEARNING_ENEMIES.map((enemy, idx) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${enemy}</span><span class="text-sky-400 font-bold">${p.enemies[idx]}/5</span></div><input type="range" min="0" max="5" value="${p.enemies[idx]}" oninput="updateEnemyScore(${idx}, this.value)" class="w-full accent-sky-500" /></div>`).join("")}</div><div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">${SER_DOMAINS.map((dom) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-bold mb-1"><span>${dom}</span><span class="text-amber-400">${p.domains[dom] ?? 0}/10</span></div><input type="range" min="0" max="10" value="${p.domains[dom] ?? 0}" oninput="updateSerDomain('${dom}', this.value)" class="w-full accent-amber-500" /></div>`).join("")}</div></div><div class="${p.subtab === "osar" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.osar.result}" oninput="savePersonalField('osar','result',this.value)" placeholder="Resultado (R)" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('osar','new_observer',this.value)" placeholder="Nuevo Observador (O+S)" class="p-3 rounded-xl bg-slate-800 text-sm">${p.osar.new_observer}</textarea></div><div class="${p.subtab === "mood" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.mood_protocol.current_mood}" oninput="savePersonalField('mood_protocol','current_mood',this.value)" placeholder="Estado de ánimo" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('mood_protocol','new_conversations',this.value)" placeholder="Nuevas conversaciones" class="p-3 rounded-xl bg-slate-800 text-sm">${p.mood_protocol.new_conversations}</textarea></div><div class="${p.subtab === "breakdown" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-6 rounded-2xl"><textarea rows="3" oninput="savePersonalField('breakdown','complaint',this.value)" placeholder="Queja" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.complaint}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','declaration',this.value)" placeholder="Declaración de Quiebre" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.declaration}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','gap_action',this.value)" placeholder="Acción cierre brecha" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.gap_action}</textarea></div>`;
       }
       function switchPersonalSubtab(s) { getPersonalData().subtab = s; renderPersonalOntologicalModule(); }
       function updateEnemyScore(i, v) { getPersonalData().enemies[i] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
@@ -2195,7 +2185,7 @@
 
       function getCoupleData() {
         if (!state.coaching_modules.mod_couple || !state.coaching_modules.mod_couple.scores || state.coaching_modules.mod_couple.scores.length < 8) {
-          state.coaching_modules.mod_couple = { subtab: "diag", scores: [3,3,3,3,3,3,3,3], languages: { need: "" }, difficult_talk: { fact: "", feeling: "", request: "" }, agreements: { gratitude: "", weekly_ritual: "", commitment: "" } };
+          state.coaching_modules.mod_couple = { subtab: "diag", scores: [0,0,0,0,0,0,0,0], languages: { need: "" }, difficult_talk: { fact: "", feeling: "", request: "" }, agreements: { gratitude: "", weekly_ritual: "", commitment: "" } };
         }
         return state.coaching_modules.mod_couple;
       }
@@ -2204,13 +2194,13 @@
         if (!container) return;
         const c = getCoupleData();
         const pct = Math.round((c.scores.reduce((a, b) => a + b, 0) / 40) * 100);
-        container.innerHTML = `<div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">❤️ Coaching de Pareja</h1><div class="text-2xl font-extrabold text-rose-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${COUPLE_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item.text}</span><span class="text-rose-400 font-bold">${c.scores[idx]}/5</span></div><input type="range" min="1" max="5" value="${c.scores[idx]}" oninput="updateCoupleScore(${idx}, this.value)" class="w-full accent-rose-500" /></div>`).join("")}</div>`;
+        container.innerHTML = `<div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">❤️ Coaching de Pareja</h1><div class="text-2xl font-extrabold text-rose-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${COUPLE_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item.text}</span><span class="text-rose-400 font-bold">${c.scores[idx]}/5</span></div><input type="range" min="0" max="5" value="${c.scores[idx]}" oninput="updateCoupleScore(${idx}, this.value)" class="w-full accent-rose-500" /></div>`).join("")}</div>`;
       }
       function updateCoupleScore(i, v) { getCoupleData().scores[i] = parseInt(v); renderCoupleModule(); syncToServer(); }
 
       function getOrgData() {
         if (!state.coaching_modules.mod_org || !state.coaching_modules.mod_org.scores || state.coaching_modules.mod_org.scores.length < 8) {
-          state.coaching_modules.mod_org = { subtab: "culture", scores: [3,3,3,3,3,3,3,3], okrs: { objective: "" } };
+          state.coaching_modules.mod_org = { subtab: "culture", scores: [0,0,0,0,0,0,0,0], okrs: { objective: "" } };
         }
         return state.coaching_modules.mod_org;
       }
@@ -2219,7 +2209,7 @@
         if (!container) return;
         const o = getOrgData();
         const pct = Math.round((o.scores.reduce((a, b) => a + b, 0) / 40) * 100);
-        container.innerHTML = `<div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🏢 Coaching Organizacional</h1><div class="text-2xl font-extrabold text-purple-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${ORG_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item}</span><span class="text-purple-300 font-bold">${o.scores[idx]}/5</span></div><input type="range" min="1" max="5" value="${o.scores[idx]}" oninput="updateOrgScore(${idx}, this.value)" class="w-full accent-purple-500" /></div>`).join("")}</div>`;
+        container.innerHTML = `<div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🏢 Coaching Organizacional</h1><div class="text-2xl font-extrabold text-purple-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${ORG_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item}</span><span class="text-purple-300 font-bold">${o.scores[idx]}/5</span></div><input type="range" min="0" max="5" value="${o.scores[idx]}" oninput="updateOrgScore(${idx}, this.value)" class="w-full accent-purple-500" /></div>`).join("")}</div>`;
       }
       function updateOrgScore(i, v) { getOrgData().scores[i] = parseInt(v); renderOrgModule(); syncToServer(); }
       function renderCoachingModules() { renderPersonalOntologicalModule(); renderOrgModule(); renderCoupleModule(); }
@@ -2237,7 +2227,7 @@
       function saveFocusExercise() { state.pn_exercises.focus = { ...state.pn_exercises.focus, reframe: document.getElementById("foc-reframe").value, morning: document.getElementById("foc-morning").value, night: document.getElementById("foc-night").value }; syncToServer(); }
 
       // Rueda, ABCD, KPIs y Admin
-      function renderWheelControls() { const c = document.getElementById("wheel-sliders"); if (!c) return; c.innerHTML = AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${state.wheel_scores[a] ?? 5}/10</span></div><input type="range" min="0" max="10" value="${state.wheel_scores[a] ?? 5}" oninput="updateWheelScore('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join(""); }
+      function renderWheelControls() { const c = document.getElementById("wheel-sliders"); if (!c) return; c.innerHTML = AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${state.wheel_scores[a] ?? 0}/10</span></div><input type="range" min="0" max="10" value="${state.wheel_scores[a] ?? 0}" oninput="updateWheelScore('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join(""); }
       function updateWheelScore(area, val) {
         state.wheel_scores[area] = parseInt(val);
         renderWheelControls();
@@ -2248,13 +2238,13 @@
       }
       function initCharts() {
         if (!userPerms.wheel) return;
-        const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 5);
-        const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 5);
+        const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 0);
+        const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 0);
         radarDash = new Chart(document.getElementById("dashRadarChart"), { type: "radar", data: { labels: AREAS, datasets: [{ label: "Actual", data: curVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }, { label: "Día 1", data: baseVals, backgroundColor: "rgba(148, 163, 184, 0.1)", borderColor: "#94a3b8", borderDash: [4, 4] }] }, options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 9 } } } } } });
         radarMain = new Chart(document.getElementById("wheelRadarChart"), { type: "radar", data: { labels: AREAS, datasets: [{ data: curVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }] }, options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
         barMain = new Chart(document.getElementById("wheelBarChart"), { type: "bar", data: { labels: AREAS, datasets: [{ data: curVals.map((v) => v * 100), backgroundColor: "#f97316" }] }, options: { scales: { y: { min: 0, max: 1000 }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
       }
-      function updateCharts() { if (!userPerms.wheel) return; const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 5); const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 5); radarDash.data.datasets[0].data = curVals; radarDash.data.datasets[1].data = baseVals; radarDash.update(); radarMain.data.datasets[0].data = curVals; radarMain.update(); barMain.data.datasets[0].data = curVals.map((v) => v * 100); barMain.update(); }
+      function updateCharts() { if (!userPerms.wheel) return; const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 0); const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 0); radarDash.data.datasets[0].data = curVals; radarDash.data.datasets[1].data = baseVals; radarDash.update(); radarMain.data.datasets[0].data = curVals; radarMain.update(); barMain.data.datasets[0].data = curVals.map((v) => v * 100); barMain.update(); }
 
       function renderAbcdTable() { const tb = document.getElementById("abcd-tbody"); if (!tb) return; tb.innerHTML = state.abcd_tasks.map((t, idx) => { const eff = t.actual > 0 ? Math.round((t.planned / t.actual) * 100) + "%" : "Pendiente"; return `<tr><td class="p-3.5">${t.name}</td><td class="p-3.5 font-bold text-amber-400">Tipo ${t.type}</td><td class="p-3.5">${t.planned}m</td><td class="p-3.5"><input type="number" value="${t.actual}" onchange="updateActualTime(${idx}, this.value)" class="w-16 px-2 py-1 rounded bg-slate-800 text-xs" /></td><td class="p-3.5 text-emerald-400 font-bold">${eff}</td><td class="p-3.5"><button onclick="removeTask(${idx})" class="text-xs text-rose-400">Borrar</button></td></tr>`; }).join(""); }
       function addAbcdTask(e) { e.preventDefault(); state.abcd_tasks.push({ name: document.getElementById("task-name").value, type: document.getElementById("task-type").value, planned: parseInt(document.getElementById("task-planned").value), actual: 0 }); e.target.reset(); renderAbcdTable(); syncToServer(); }
@@ -2262,15 +2252,36 @@
       function removeTask(idx) { state.abcd_tasks.splice(idx, 1); renderAbcdTable(); syncToServer(); }
 
       function getModulePct(modsObj, key) {
-        if (key === "mod_personal") { const enemies = modsObj?.mod_personal?.enemies; if (!enemies || !enemies.length) return 0; return Math.max(0, Math.min(100, Math.round(((75 - enemies.reduce((a, b) => a + b, 0)) / 60) * 100))); }
-        const s = modsObj?.[key]?.scores; return s && s.length ? Math.round((s.reduce((a, b) => a + b, 0) / (s.length * 5)) * 100) : 0;
+        if (key === "mod_personal") {
+          const enemies = modsObj?.mod_personal?.enemies;
+          if (!enemies || !enemies.length || enemies.every((v) => v === 0)) return 0;
+          return Math.max(0, Math.min(100, Math.round(((75 - enemies.reduce((a, b) => a + b, 0)) / 75) * 100)));
+        }
+        const s = modsObj?.[key]?.scores;
+        return s && s.length ? Math.round((s.reduce((a, b) => a + b, 0) / (s.length * 5)) * 100) : 0;
       }
+
       function updateKPIs() {
-        const vals = AREAS.map((a) => state.wheel_scores[a] ?? 5);
-        document.getElementById("kpi-wheel-avg").innerText = `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 10`;
-        document.getElementById("kpi-mod-personal").innerText = `${getModulePct(state.coaching_modules, "mod_personal")}%`;
-        document.getElementById("kpi-mod-org").innerText = `${getModulePct(state.coaching_modules, "mod_org")}%`;
-        document.getElementById("kpi-mod-couple").innerText = `${getModulePct(state.coaching_modules, "mod_couple")}%`;
+        const elWheel = document.getElementById("kpi-wheel-avg");
+        if (elWheel) {
+          const vals = AREAS.map((a) => state.wheel_scores[a] ?? 0);
+          elWheel.innerText = `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 10`;
+        }
+        const elPers = document.getElementById("kpi-mod-personal");
+        if (elPers) elPers.innerText = `${getModulePct(state.coaching_modules, "mod_personal")}%`;
+
+        const elOrg = document.getElementById("kpi-mod-org");
+        if (elOrg) elOrg.innerText = `${getModulePct(state.coaching_modules, "mod_org")}%`;
+
+        const elCoup = document.getElementById("kpi-mod-couple");
+        if (elCoup) elCoup.innerText = `${getModulePct(state.coaching_modules, "mod_couple")}%`;
+
+        const elIki = document.getElementById("kpi-ikigai");
+        if (elIki) {
+          const ik = state.pn_exercises?.ikigai;
+          const sumIki = ik ? (ik.s1 || 0) + (ik.s2 || 0) + (ik.s3 || 0) + (ik.s4 || 0) : 0;
+          elIki.innerText = `${Math.round((sumIki / 40) * 100)}%`;
+        }
       }
       function renderCompanyDashboard() { const grid = document.getElementById("companies-overview-grid"); if (!grid) return; grid.innerHTML = companiesList.length ? companiesList.map((c) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6"><h3 class="text-xl font-bold">${c.name}</h3><p class="text-xs text-purple-400">Rueda Equipo: ${c.avg_wheel}/10 · Alineación Org: ${c.avg_org_pct}%</p></div>`).join("") : '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Sin empresas registradas.</div>'; }
 
