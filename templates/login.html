@@ -1,88 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acceso · ElevaTuVida | Método Cañongo & AILPCO</title>
+  <title>Iniciar Sesión · ElevaTuVida | Método Cañongo</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
-    <div class="text-center mb-6">
-      <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">
-        Método Cañongo · AILPCO
-      </span>
-      <h1 id="form-title" class="text-2xl font-extrabold mt-1">Inicia sesión en tu Espacio</h1>
-      <p class="text-sm text-slate-400 mt-1">
-        Desarrollo Personal · Parejas · Consultoría Organizacional
-      </p>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+    
+    <!-- Encabezado limpio (solo Método Cañongo) -->
+    <div class="text-center space-y-1.5">
+      <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">MÉTODO CAÑONGO</span>
+      <h1 id="auth-title" class="text-2xl md:text-3xl font-extrabold text-white">Inicia sesión en tu Espacio</h1>
+      <p class="text-xs text-slate-400">Desarrollo Personal · Parejas · Consultoría Organizacional</p>
     </div>
 
     {% if error %}
-    <div class="mb-4 p-3 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-300 text-xs">
+    <div class="bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs p-3 rounded-xl text-center font-semibold">
       {{ error }}
     </div>
     {% endif %}
 
-    <!-- Login -->
+    <!-- Formulario de Inicio de Sesión -->
     <form id="login-form" action="/login" method="POST" class="space-y-4">
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Correo electrónico</label>
+        <label class="block text-xs text-slate-300 mb-1.5">Correo electrónico</label>
         <input type="email" name="email" required placeholder="tu@correo.com"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 outline-none text-sm" />
+          class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white outline-none focus:border-amber-500 transition" />
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Contraseña</label>
+        <label class="block text-xs text-slate-300 mb-1.5">Contraseña</label>
         <input type="password" name="password" required placeholder="••••••••"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 outline-none text-sm" />
+          class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white outline-none focus:border-amber-500 transition" />
       </div>
       <button type="submit"
-        class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition cursor-pointer">
+        class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer transition shadow-lg">
         Entrar a la Plataforma
       </button>
     </form>
 
-    <!-- Registro -->
-    <form id="register-form" action="/register" method="POST" class="space-y-4 hidden">
+    <!-- Formulario de Registro (Oculto por defecto) -->
+    <form id="register-form" action="/register" method="POST" class="hidden space-y-4">
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Nombre completo</label>
-        <input type="text" name="full_name" required placeholder="Ej. Héctor Cañongo"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 outline-none text-sm" />
+        <label class="block text-xs text-slate-300 mb-1.5">Nombre completo</label>
+        <input type="text" name="full_name" required placeholder="Ej. Carlos Mendoza"
+          class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white outline-none focus:border-amber-500 transition" />
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Correo electrónico</label>
+        <label class="block text-xs text-slate-300 mb-1.5">Correo electrónico</label>
         <input type="email" name="email" required placeholder="tu@correo.com"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 outline-none text-sm" />
+          class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white outline-none focus:border-amber-500 transition" />
       </div>
       <div>
-        <label class="block text-xs text-slate-300 mb-1">Contraseña</label>
-        <input type="password" name="password" required minlength="6" placeholder="Mínimo 6 caracteres"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 outline-none text-sm" />
+        <label class="block text-xs text-slate-300 mb-1.5">Crea una contraseña</label>
+        <input type="password" name="password" required placeholder="••••••••"
+          class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white outline-none focus:border-amber-500 transition" />
       </div>
       <button type="submit"
-        class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition cursor-pointer">
-        Crear mi Cuenta
+        class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer transition shadow-lg">
+        Crear Mi Cuenta
       </button>
     </form>
 
-    <button onclick="toggleMode()" id="toggle-btn"
-      class="w-full mt-5 text-xs text-slate-400 hover:text-amber-400 transition text-center cursor-pointer">
-      ¿Primera vez aquí? Regístrate gratis
-    </button>
+    <!-- Alternar Login / Registro + Botón a solucioneshc.com -->
+    <div class="text-center space-y-4 pt-1">
+      <button type="button" id="toggle-auth-btn" onclick="toggleAuthMode()"
+        class="text-xs text-slate-400 hover:text-amber-300 transition cursor-pointer">
+        ¿Primera vez aquí? Regístrate gratis
+      </button>
+
+      <div class="pt-4 border-t border-slate-800">
+        <a href="https://solucioneshc.com" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition">
+          🌐 Ir a la página principal de SolucionesHC.com
+        </a>
+      </div>
+    </div>
+
   </div>
 
   <script>
     let isRegister = false;
-    function toggleMode() {
+    function toggleAuthMode() {
       isRegister = !isRegister;
       document.getElementById('login-form').classList.toggle('hidden', isRegister);
       document.getElementById('register-form').classList.toggle('hidden', !isRegister);
-      document.getElementById('form-title').innerText = isRegister
-        ? 'Crea tu cuenta personal'
-        : 'Inicia sesión en tu Espacio';
-      document.getElementById('toggle-btn').innerText = isRegister
-        ? '¿Ya tienes cuenta? Inicia sesión aquí'
-        : '¿Primera vez aquí? Regístrate gratis';
+      document.getElementById('auth-title').innerText = isRegister ? 'Crea tu cuenta en ElevaTuVida' : 'Inicia sesión en tu Espacio';
+      document.getElementById('toggle-auth-btn').innerText = isRegister ? '¿Ya tienes cuenta? Inicia sesión aquí' : '¿Primera vez aquí? Regístrate gratis';
     }
   </script>
 </body>
