@@ -7,72 +7,200 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
-  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row">
+  <body
+    class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
+  >
     <!-- Barra Lateral -->
-    <aside class="w-full md:w-72 bg-slate-900 border-b md:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0">
+    <aside
+      class="w-full md:w-72 bg-slate-900 border-b md:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0"
+    >
       <div>
         <div class="mb-5">
-          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Método Cañongo</span>
+          <span
+            class="text-[11px] uppercase tracking-widest text-amber-400 font-bold"
+            >Método Cañongo</span
+          >
           <h2 class="text-xl font-extrabold text-white">ElevaTuVida</h2>
-          <p class="text-xs text-slate-400 mt-1">Hola, <strong class="text-slate-200">{{ user.full_name }}</strong></p>
+          <p class="text-xs text-slate-400 mt-1">
+            Hola, <strong class="text-slate-200">{{ user.full_name }}</strong>
+          </p>
           {% if user.role == 'coach' %}
-          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-amber-500 text-slate-950">👑 Administrador · Coach</span>
+          <span
+            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-amber-500 text-slate-950"
+            >👑 Administrador · Coach</span
+          >
           {% elif user.role == 'empresa_admin' %}
-          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">🏢 Director / Sponsor Empresa</span>
+          <span
+            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30"
+            >🏢 Director / Sponsor Empresa</span
+          >
           {% else %}
-          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🎯 Participante</span>
+          <span
+            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30"
+            >🎯 Participante</span
+          >
           {% endif %}
         </div>
 
         <nav class="space-y-1 text-sm" id="nav-menu">
           {% if user.role == 'coach' %}
-          <button onclick="showTab('coach')" data-tab="coach" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition">👑 Admin · Alumnos y Libros</button>
-          <button onclick="showTab('coach_evolution')" data-tab="coach_evolution" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 font-semibold transition">📈 Evolución y Reportes PDF</button>
-          <button onclick="showTab('initial_session')" data-tab="initial_session" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 font-semibold transition">🎙️ Sesiones 1 a 1 (Coach)</button>
+          <button
+            onclick="showTab('coach')"
+            data-tab="coach"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition"
+          >
+            👑 Admin · Alumnos y Libros
+          </button>
+          <button
+            onclick="showTab('coach_evolution')"
+            data-tab="coach_evolution"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 font-semibold transition"
+          >
+            📈 Evolución y Reportes PDF
+          </button>
+          <button
+            onclick="showTab('initial_session')"
+            data-tab="initial_session"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 font-semibold transition"
+          >
+            🎙️ Sesiones 1 a 1 (Coach)
+          </button>
+          {% endif %} {% if user.role in ['coach', 'empresa_admin'] %}
+          <button
+            onclick="showTab('company_dash')"
+            data-tab="company_dash"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'empresa_admin' else 'text-purple-300 hover:bg-slate-800' }} transition"
+          >
+            🏢 Dashboard Consultoría B2B
+          </button>
           {% endif %}
 
-          {% if user.role in ['coach', 'empresa_admin'] %}
-          <button onclick="showTab('company_dash')" data-tab="company_dash" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'empresa_admin' else 'text-purple-300 hover:bg-slate-800' }} transition">🏢 Dashboard Consultoría B2B</button>
-          {% endif %}
-
-          <button onclick="showTab('daily')" data-tab="daily" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'alumno' else 'text-slate-300 hover:bg-slate-800' }} transition flex justify-between items-center">
+          <button
+            onclick="showTab('daily')"
+            data-tab="daily"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'alumno' else 'text-slate-300 hover:bg-slate-800' }} transition flex justify-between items-center"
+          >
             <span>🔥 Actividades y Cita</span>
-            <span id="badge-pending" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold">0</span>
+            <span
+              id="badge-pending"
+              class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold"
+              >0</span
+            >
           </button>
 
-          <button onclick="showTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition">📊 Mi Evolución</button>
+          <button
+            onclick="showTab('dashboard')"
+            data-tab="dashboard"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+          >
+            📊 Mi Evolución
+          </button>
 
           {% if perms.library %}
-          <button onclick="showTab('library')" data-tab="library" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center">
+          <button
+            onclick="showTab('library')"
+            data-tab="library"
+            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center"
+          >
             <span>📚 Libros y Material</span>
-            <span id="badge-books" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
+            <span
+              id="badge-books"
+              class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold"
+              >0</span
+            >
           </button>
           {% endif %}
 
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span class="px-3 text-[10px] uppercase tracking-wider text-amber-400/80 font-bold">Diagnósticos Visuales</span>
-            {% if perms.wheel %}<button onclick="showTab('wheel')" data-tab="wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎡 Rueda de la Vida</button>{% endif %}
-            {% if perms.vision %}<button onclick="showTab('vision')" data-tab="vision" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🗺️ Mapa de Vida 2026</button>{% endif %}
-            {% if perms.tool_ikigai %}<button onclick="showTab('tool_ikigai')" data-tab="tool_ikigai" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧭 Brújula Ikigai</button>{% endif %}
-            {% if perms.tool_leadership_wheel %}<button onclick="showTab('tool_leadership_wheel')" data-tab="tool_leadership_wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎖️ Rueda Liderazgo + 360°</button>{% endif %}
-            {% if perms.abcd %}<button onclick="showTab('action')" data-tab="action" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⏱️ Plan ABCD</button>{% endif %}
+            <span
+              class="px-3 text-[10px] uppercase tracking-wider text-amber-400/80 font-bold"
+              >Diagnósticos Visuales</span
+            >
+            {% if perms.wheel %}<button
+              onclick="showTab('wheel')"
+              data-tab="wheel"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🎡 Rueda de la Vida</button
+            >{% endif %} {% if perms.vision %}<button
+              onclick="showTab('vision')"
+              data-tab="vision"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🗺️ Mapa de Vida 2026</button
+            >{% endif %} {% if perms.tool_ikigai %}<button
+              onclick="showTab('tool_ikigai')"
+              data-tab="tool_ikigai"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🧭 Brújula Ikigai</button
+            >{% endif %} {% if perms.tool_leadership_wheel %}<button
+              onclick="showTab('tool_leadership_wheel')"
+              data-tab="tool_leadership_wheel"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🎖️ Rueda Liderazgo + 360°</button
+            >{% endif %} {% if perms.abcd %}<button
+              onclick="showTab('action')"
+              data-tab="action"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              ⏱️ Plan ABCD</button
+            >{% endif %}
           </div>
 
           {% if perms.ex_circle or perms.ex_levels or perms.ex_focus %}
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span class="px-3 text-[10px] uppercase tracking-wider text-sky-400/80 font-bold">Ejercicios Guiados</span>
-            {% if perms.ex_circle %}<button onclick="showTab('ex_circle')" data-tab="ex_circle" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⭕ Círculo de la Excelencia</button>{% endif %}
-            {% if perms.ex_levels %}<button onclick="showTab('ex_levels')" data-tab="ex_levels" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🪜 Niveles Lógicos</button>{% endif %}
-            {% if perms.ex_focus %}<button onclick="showTab('ex_focus')" data-tab="ex_focus" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎯 Focalización (7 Días)</button>{% endif %}
+            <span
+              class="px-3 text-[10px] uppercase tracking-wider text-sky-400/80 font-bold"
+              >Ejercicios Guiados</span
+            >
+            {% if perms.ex_circle %}<button
+              onclick="showTab('ex_circle')"
+              data-tab="ex_circle"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              ⭕ Círculo de la Excelencia</button
+            >{% endif %} {% if perms.ex_levels %}<button
+              onclick="showTab('ex_levels')"
+              data-tab="ex_levels"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🪜 Niveles Lógicos</button
+            >{% endif %} {% if perms.ex_focus %}<button
+              onclick="showTab('ex_focus')"
+              data-tab="ex_focus"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🎯 Focalización (7 Días)</button
+            >{% endif %}
           </div>
-          {% endif %}
-
-          {% if perms.mod_personal or perms.mod_org or perms.mod_couple %}
+          {% endif %} {% if perms.mod_personal or perms.mod_org or
+          perms.mod_couple %}
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span class="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Programas de Coaching</span>
-            {% if perms.mod_personal %}<button onclick="showTab('mod_personal')" data-tab="mod_personal" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧠 Desarrollo Personal</button>{% endif %}
-            {% if perms.mod_org %}<button onclick="showTab('mod_org')" data-tab="mod_org" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🏢 Coaching Organizacional</button>{% endif %}
-            {% if perms.mod_couple %}<button onclick="showTab('mod_couple')" data-tab="mod_couple" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">❤️ Coaching de Pareja</button>{% endif %}
+            <span
+              class="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-bold"
+              >Programas de Coaching</span
+            >
+            {% if perms.mod_personal %}<button
+              onclick="showTab('mod_personal')"
+              data-tab="mod_personal"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🧠 Desarrollo Personal</button
+            >{% endif %} {% if perms.mod_org %}<button
+              onclick="showTab('mod_org')"
+              data-tab="mod_org"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              🏢 Coaching Organizacional</button
+            >{% endif %} {% if perms.mod_couple %}<button
+              onclick="showTab('mod_couple')"
+              data-tab="mod_couple"
+              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
+            >
+              ❤️ Coaching de Pareja</button
+            >{% endif %}
           </div>
           {% endif %}
         </nav>
@@ -80,93 +208,235 @@
 
       <div class="pt-4 border-t border-slate-800 mt-4 space-y-2">
         {% if user.role != 'coach' %}
-        <div class="text-[11px] text-amber-300 text-center">⏳ Suscripción: {{ days_left }} días vigentes</div>
+        <div class="text-[11px] text-amber-300 text-center">
+          ⏳ Suscripción: {{ days_left }} días vigentes
+        </div>
         {% endif %}
-        <div id="sync-status" class="text-[11px] text-emerald-400 text-center">● Guardado automático activo</div>
-        <a href="/logout" class="block w-full text-center py-2 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-xs text-slate-300 transition">Cerrar Sesión</a>
+        <div id="sync-status" class="text-[11px] text-emerald-400 text-center">
+          ● Guardado automático activo
+        </div>
+        <a
+          href="/logout"
+          class="block w-full text-center py-2 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-xs text-slate-300 transition"
+          >Cerrar Sesión</a
+        >
       </div>
     </aside>
 
     <!-- Contenido Principal -->
     <main class="flex-1 p-5 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
-
       <!-- 1. PANEL ADMINISTRADOR (COACH) -->
       {% if user.role == 'coach' %}
       <section id="tab-coach" class="tab-section space-y-8">
-        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
-          <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Centro de Control · Coach Administrador</span>
-          <h1 class="text-2xl md:text-3xl font-bold mt-1">Gestión de Participantes, Suscripciones y Biblioteca</h1>
+        <div
+          class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6"
+        >
+          <span
+            class="text-xs uppercase tracking-widest text-amber-400 font-bold"
+            >Centro de Control · Coach Administrador</span
+          >
+          <h1 class="text-2xl md:text-3xl font-bold mt-1">
+            Gestión de Participantes, Suscripciones y Biblioteca
+          </h1>
         </div>
 
         <!-- Subir Libros -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
-          <h3 class="text-lg font-bold text-amber-400">📚 Subir Libros y Material de Apoyo (PDF / Guías)</h3>
-          <form action="/api/coach/upload-resource" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input name="title" type="text" required placeholder="Título del Libro o Manual" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <select name="category" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5"
+        >
+          <h3 class="text-lg font-bold text-amber-400">
+            📚 Subir Libros y Material de Apoyo (PDF / Guías)
+          </h3>
+          <form
+            action="/api/coach/upload-resource"
+            method="POST"
+            enctype="multipart/form-data"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"
+          >
+            <input
+              name="title"
+              type="text"
+              required
+              placeholder="Título del Libro o Manual"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <select
+              name="category"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            >
               <option value="Desarrollo Personal">Desarrollo Personal</option>
-              <option value="Coaching Organizacional">Coaching Organizacional</option>
+              <option value="Coaching Organizacional">
+                Coaching Organizacional
+              </option>
               <option value="Coaching de Pareja">Coaching de Pareja</option>
               <option value="Manual de Trabajo">Manual de Trabajo</option>
             </select>
-            <input name="file" type="file" accept=".pdf,.epub,.doc,.docx,.xlsx,.zip" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300" />
-            <select name="is_public" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+            <input
+              name="file"
+              type="file"
+              accept=".pdf,.epub,.doc,.docx,.xlsx,.zip"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300"
+            />
+            <select
+              name="is_public"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            >
               <option value="0">🔒 Solo alumnos que yo habilite</option>
               <option value="1">🌎 Visible para todos los alumnos</option>
             </select>
-            <input name="description" type="text" placeholder="Descripción o instrucciones de lectura..." class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <input name="external_url" type="url" placeholder="O enlace externo (Google Drive / PDF)" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">⬆️ Publicar Material</button>
+            <input
+              name="description"
+              type="text"
+              placeholder="Descripción o instrucciones de lectura..."
+              class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <input
+              name="external_url"
+              type="url"
+              placeholder="O enlace externo (Google Drive / PDF)"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <button
+              type="submit"
+              class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+            >
+              ⬆️ Publicar Material
+            </button>
           </form>
-          <div id="coach-resources-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+          <div
+            id="coach-resources-admin-list"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"
+          ></div>
         </div>
 
         <!-- Crear Empresa B2B -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <h3 class="text-base font-bold text-purple-400">🏢 Registrar Nueva Empresa Cliente (Consultoría Organizacional)</h3>
-          <form onsubmit="createCompany(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="comp-name" type="text" required placeholder="Nombre de la Empresa" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <input id="comp-industry" type="text" placeholder="Sector / Industria" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <button type="submit" class="py-2 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-sm cursor-pointer">+ Crear Empresa</button>
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+        >
+          <h3 class="text-base font-bold text-purple-400">
+            🏢 Registrar Nueva Empresa Cliente (Consultoría Organizacional)
+          </h3>
+          <form
+            onsubmit="createCompany(event)"
+            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          >
+            <input
+              id="comp-name"
+              type="text"
+              required
+              placeholder="Nombre de la Empresa"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <input
+              id="comp-industry"
+              type="text"
+              placeholder="Sector / Industria"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <button
+              type="submit"
+              class="py-2 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-sm cursor-pointer"
+            >
+              + Crear Empresa
+            </button>
           </form>
         </div>
 
         <!-- Lista de Alumnos -->
         <div class="space-y-4">
-          <h3 class="text-lg font-bold text-white">👥 Participantes · Suscripción, Permisos y Vínculos</h3>
+          <h3 class="text-lg font-bold text-white">
+            👥 Participantes · Suscripción, Permisos y Vínculos
+          </h3>
           <div id="coach-students-grid" class="grid grid-cols-1 gap-6"></div>
         </div>
 
         <!-- Publicar Actividades -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <form onsubmit="publishActivity(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 class="text-lg font-bold text-amber-400">➕ Publicar Actividad Diaria</h3>
+          <form
+            onsubmit="publishActivity(event)"
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
+            <h3 class="text-lg font-bold text-amber-400">
+              ➕ Publicar Actividad Diaria
+            </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs text-slate-400 mb-1">Destinatario</label><select id="act-target" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select></div>
-              <div><label class="block text-xs text-slate-400 mb-1">Área / Enfoque</label><select id="act-area" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select></div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1"
+                  >Destinatario</label
+                ><select
+                  id="act-target"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1"
+                  >Área / Enfoque</label
+                ><select
+                  id="act-area"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></select>
+              </div>
             </div>
-            <input id="act-title" type="text" required placeholder="Título de la Actividad" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-            <textarea id="act-instructions" rows="3" required placeholder="Instrucciones..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">Publicar Actividad</button>
+            <input
+              id="act-title"
+              type="text"
+              required
+              placeholder="Título de la Actividad"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+            <textarea
+              id="act-instructions"
+              rows="3"
+              required
+              placeholder="Instrucciones..."
+              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+            >
+              Publicar Actividad
+            </button>
           </form>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
             <h3 class="text-lg font-bold">📋 Actividades Diarias Activas</h3>
-            <div id="coach-activities-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+            <div
+              id="coach-activities-list"
+              class="space-y-3 max-h-80 overflow-y-auto pr-1"
+            ></div>
           </div>
         </div>
       </section>
 
       <!-- 2. DASHBOARD DE EVOLUCIÓN + FEEDBACK DEL COACH + PDF -->
       <section id="tab-coach_evolution" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div
+          class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
           <div>
-            <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">Auditoría, Retroalimentación y Entregables</span>
-            <h1 class="text-2xl md:text-3xl font-bold mt-1">📈 Evolución Individual por Participante</h1>
+            <span
+              class="text-xs uppercase tracking-widest text-emerald-400 font-bold"
+              >Auditoría, Retroalimentación y Entregables</span
+            >
+            <h1 class="text-2xl md:text-3xl font-bold mt-1">
+              📈 Evolución Individual por Participante
+            </h1>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <select id="evo-student-select" onchange="renderCoachStudentEvolution()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm font-semibold text-white outline-none"></select>
-            <button onclick="downloadStudentPDFReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg">📄 Descargar Reporte PDF</button>
+            <select
+              id="evo-student-select"
+              onchange="renderCoachStudentEvolution()"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm font-semibold text-white outline-none"
+            ></select>
+            <button
+              onclick="downloadStudentPDFReport()"
+              class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg"
+            >
+              📄 Descargar Reporte PDF
+            </button>
           </div>
         </div>
         <div id="coach-evo-content" class="space-y-6"></div>
@@ -174,67 +444,260 @@
 
       <!-- 3. SESIONES 1 A 1 DEL COACH -->
       <section id="tab-initial_session" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div
+          class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
           <div>
-            <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Bitácora Confidencial del Coach</span>
-            <h1 class="text-2xl font-bold mt-1">🎙️ Sesiones de Coaching (Inicial y Seguimientos)</h1>
-            <p class="text-xs text-slate-400 mt-1">Al guardar la sesión, los compromisos y la fecha de próxima cita se envían automáticamente al panel del alumno.</p>
+            <span
+              class="text-xs uppercase tracking-widest text-amber-400 font-bold"
+              >Bitácora Confidencial del Coach</span
+            >
+            <h1 class="text-2xl font-bold mt-1">
+              🎙️ Sesiones de Coaching (Inicial y Seguimientos)
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">
+              Al guardar la sesión, los compromisos y la fecha de próxima cita
+              se envían automáticamente al panel del alumno.
+            </p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <select id="session-student-select" onchange="renderStudentSessionsHistory()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-sm font-semibold text-white outline-none"></select>
-            <button type="button" onclick="fillSessionExample()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 cursor-pointer">💡 Cargar Ejemplo Guía</button>
+            <select
+              id="session-student-select"
+              onchange="renderStudentSessionsHistory()"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-sm font-semibold text-white outline-none"
+            ></select>
+            <button
+              type="button"
+              onclick="fillSessionExample()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 cursor-pointer"
+            >
+              💡 Cargar Ejemplo Guía
+            </button>
           </div>
         </div>
 
         <div id="student-sessions-history-box" class="space-y-3"></div>
 
-        <form id="initial-session-form" onsubmit="saveCoachingSession(event)" class="space-y-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
-              <h3 class="text-lg font-bold text-amber-400">Nueva Ficha de Sesión · Fase I: Descubrir el Objetivo</h3>
-              <select id="session-type" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
-                <option value="Sesión 1 · Evaluación Inicial">Sesión 1 · Evaluación Inicial</option>
-                <option value="Sesión de Seguimiento">Sesión de Seguimiento</option>
-                <option value="Sesión Ejecutiva / Cierre">Sesión Ejecutiva / Cierre</option>
+        <form
+          id="initial-session-form"
+          onsubmit="saveCoachingSession(event)"
+          class="space-y-6"
+        >
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
+            <div
+              class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3"
+            >
+              <h3 class="text-lg font-bold text-amber-400">
+                Nueva Ficha de Sesión · Fase I: Descubrir el Objetivo
+              </h3>
+              <select
+                id="session-type"
+                class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300"
+              >
+                <option value="Sesión 1 · Evaluación Inicial">
+                  Sesión 1 · Evaluación Inicial
+                </option>
+                <option value="Sesión de Seguimiento">
+                  Sesión de Seguimiento
+                </option>
+                <option value="Sesión Ejecutiva / Cierre">
+                  Sesión Ejecutiva / Cierre
+                </option>
               </select>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div><label class="block text-xs text-slate-300 mb-1">1. ¿Qué área te gustaría trabajar hoy?</label><input id="s-q1" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">2. ¿Tienes algún objetivo en mente?</label><input id="s-q2" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">3. ¿Concretamente qué quieres conseguir?</label><textarea id="s-q3" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-slate-300 mb-1">4. ¿Qué indicadores te dirán que lo lograste?</label><textarea id="s-q4" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >1. ¿Qué área te gustaría trabajar hoy?</label
+                ><input
+                  id="s-q1"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >2. ¿Tienes algún objetivo en mente?</label
+                ><input
+                  id="s-q2"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >3. ¿Concretamente qué quieres conseguir?</label
+                ><textarea
+                  id="s-q3"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >4. ¿Qué indicadores te dirán que lo lograste?</label
+                ><textarea
+                  id="s-q4"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 class="text-lg font-bold text-sky-400">Fase II · Explorar la Situación Actual</h3>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
+            <h3 class="text-lg font-bold text-sky-400">
+              Fase II · Explorar la Situación Actual
+            </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div><label class="block text-xs text-slate-300 mb-1">5. ¿Cómo es tu situación en este momento?</label><textarea id="s-q5" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-slate-300 mb-1">6. ¿Qué obstáculos o conflictos encuentras?</label><textarea id="s-q6" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-slate-300 mb-1">7. ¿Cómo te percibes a ti mismo?</label><input id="s-q7" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">8. ¿A quiénes afectas con esta situación?</label><input id="s-q8" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div class="md:col-span-2"><label class="block text-xs text-slate-300 mb-1">9. ¿Cómo se sienten estas personas?</label><input id="s-q9" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >5. ¿Cómo es tu situación en este momento?</label
+                ><textarea
+                  id="s-q5"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >6. ¿Qué obstáculos o conflictos encuentras?</label
+                ><textarea
+                  id="s-q6"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >7. ¿Cómo te percibes a ti mismo?</label
+                ><input
+                  id="s-q7"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >8. ¿A quiénes afectas con esta situación?</label
+                ><input
+                  id="s-q8"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs text-slate-300 mb-1"
+                  >9. ¿Cómo se sienten estas personas?</label
+                ><input
+                  id="s-q9"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
             </div>
           </div>
 
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h3 class="text-lg font-bold text-purple-400">Fase III y IV · Plan de Acción, Compromiso y Próxima Cita</h3>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
+            <h3 class="text-lg font-bold text-purple-400">
+              Fase III y IV · Plan de Acción, Compromiso y Próxima Cita
+            </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div><label class="block text-xs text-slate-300 mb-1">10. ¿Cómo podrías arreglar esta situación?</label><textarea id="s-q10" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-slate-300 mb-1">11. ¿Qué necesitarías para hacerlo?</label><textarea id="s-q11" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-amber-300 font-semibold mb-1">12. Acciones concretas (se envían como checklist al alumno, una por línea):</label><textarea id="s-q12" rows="3" class="w-full p-3 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"></textarea></div>
-              <div><label class="block text-xs text-slate-300 mb-1">13. ¿Cómo te enfocarías a que suceda?</label><input id="s-q13" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">14. ¿Cuándo vas a lograr tu objetivo?</label><input id="s-q14" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">15. Plan B si no se logra con lo planificado:</label><input id="s-q15" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-              <div><label class="block text-xs text-slate-300 mb-1">16. ¿Qué sientes al imaginar que ya lo lograste?</label><input id="s-q16" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >10. ¿Cómo podrías arreglar esta situación?</label
+                ><textarea
+                  id="s-q10"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >11. ¿Qué necesitarías para hacerlo?</label
+                ><textarea
+                  id="s-q11"
+                  rows="2"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-300 font-semibold mb-1"
+                  >12. Acciones concretas (se envían como checklist al alumno,
+                  una por línea):</label
+                ><textarea
+                  id="s-q12"
+                  rows="3"
+                  class="w-full p-3 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >13. ¿Cómo te enfocarías a que suceda?</label
+                ><input
+                  id="s-q13"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >14. ¿Cuándo vas a lograr tu objetivo?</label
+                ><input
+                  id="s-q14"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >15. Plan B si no se logra con lo planificado:</label
+                ><input
+                  id="s-q15"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1"
+                  >16. ¿Qué sientes al imaginar que ya lo lograste?</label
+                ><input
+                  id="s-q16"
+                  type="text"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+                />
+              </div>
               <div class="space-y-2">
-                <label class="block text-xs text-amber-300 font-semibold">📅 Fecha/Hora Próxima Cita (visible para el alumno):</label>
-                <input id="s-followup" type="text" placeholder="Ej. Viernes 18 Dic · 10:00 AM" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none" />
-                <input id="s-meeting-link" type="url" placeholder="Enlace Zoom / Google Meet (opcional)" class="w-full px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                <label class="block text-xs text-amber-300 font-semibold"
+                  >📅 Fecha/Hora Próxima Cita (visible para el alumno):</label
+                >
+                <input
+                  id="s-followup"
+                  type="text"
+                  placeholder="Ej. Viernes 18 Dic · 10:00 AM"
+                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"
+                />
+                <input
+                  id="s-meeting-link"
+                  type="url"
+                  placeholder="Enlace Zoom / Google Meet (opcional)"
+                  class="w-full px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none"
+                />
               </div>
             </div>
             <div class="pt-3 flex justify-end">
-              <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">💾 Guardar Sesión y Enviar Acuerdos al Alumno</button>
+              <button
+                type="submit"
+                class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+              >
+                💾 Guardar Sesión y Enviar Acuerdos al Alumno
+              </button>
             </div>
           </div>
         </form>
@@ -243,25 +706,47 @@
 
       <!-- DASHBOARD B2B -->
       {% if user.role in ['coach', 'empresa_admin'] %}
-      <section id="tab-company_dash" class="tab-section {{ '' if user.role == 'empresa_admin' else 'hidden' }} space-y-6">
-        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6">
-          <h1 class="text-2xl md:text-3xl font-bold">🏢 Dashboard Ejecutivo Organizacional</h1>
+      <section
+        id="tab-company_dash"
+        class="tab-section {{ '' if user.role == 'empresa_admin' else 'hidden' }} space-y-6"
+      >
+        <div
+          class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"
+        >
+          <h1 class="text-2xl md:text-3xl font-bold">
+            🏢 Dashboard Ejecutivo Organizacional
+          </h1>
         </div>
         <div id="companies-overview-grid" class="grid grid-cols-1 gap-6"></div>
       </section>
       {% endif %}
 
       <!-- ACTIVIDADES DIARIAS + TARJETA DE PRÓXIMA SESIÓN Y ACUERDOS -->
-      <section id="tab-daily" class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6">
+      <section
+        id="tab-daily"
+        class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6"
+      >
         <div id="student-next-session-card"></div>
 
-        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
           <div>
-            <span class="text-xs uppercase tracking-widest text-sky-400 font-bold">Acompañamiento Diario</span>
+            <span
+              class="text-xs uppercase tracking-widest text-sky-400 font-bold"
+              >Acompañamiento Diario</span
+            >
             <h1 class="text-2xl font-bold mt-1">Mis Actividades Diarias</h1>
           </div>
-          <div class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0">
-            <div id="daily-progress-stat" class="text-xl font-extrabold text-emerald-400">0 / 0</div>
+          <div
+            class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0"
+          >
+            <div
+              id="daily-progress-stat"
+              class="text-xl font-extrabold text-emerald-400"
+            >
+              0 / 0
+            </div>
             <div class="text-[11px] text-slate-400">Completadas</div>
           </div>
         </div>
@@ -270,28 +755,85 @@
 
       <!-- MI EVOLUCIÓN -->
       <section id="tab-dashboard" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
+        <div
+          class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4"
+        >
           <div>
-            <h1 class="text-2xl md:text-3xl font-bold">Bienvenido, {{ user.full_name }} · Visión 2026</h1>
-            <p class="text-sm text-slate-400 mt-1">Mide tu evolución real comparando tu punto de partida con tu estado actual.</p>
+            <h1 class="text-2xl md:text-3xl font-bold">
+              Bienvenido, {{ user.full_name }} · Visión 2026
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">
+              Mide tu evolución real comparando tu punto de partida con tu
+              estado actual.
+            </p>
           </div>
           <div class="flex flex-wrap gap-2">
-            {% if perms.wheel %}<button onclick="captureWheelBaseline()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">📸 Fijar Línea Base (Día 1)</button>{% endif %}
-            <button onclick="printMyExecutiveReport()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer">📄 Descargar Mi Reporte PDF</button>
+            {% if perms.wheel %}<button
+              onclick="captureWheelBaseline()"
+              class="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer"
+            >
+              📸 Fijar Línea Base (Día 1)</button
+            >{% endif %}
+            <button
+              onclick="printMyExecutiveReport()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer"
+            >
+              📄 Descargar Mi Reporte PDF
+            </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Promedio Rueda de la Vida</span><div id="kpi-wheel-avg" class="text-3xl font-extrabold text-amber-400 mt-1">5.3 / 10</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Apertura Aprendizaje</span><div id="kpi-mod-personal" class="text-3xl font-extrabold text-sky-400 mt-1">0%</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Coaching Organizacional</span><div id="kpi-mod-org" class="text-3xl font-extrabold text-purple-400 mt-1">0%</div></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Coaching de Pareja</span><div id="kpi-mod-couple" class="text-3xl font-extrabold text-rose-400 mt-1">0%</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400"
+              >Promedio Rueda de la Vida</span
+            >
+            <div
+              id="kpi-wheel-avg"
+              class="text-3xl font-extrabold text-amber-400 mt-1"
+            >
+              5.3 / 10
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400">Apertura Aprendizaje</span>
+            <div
+              id="kpi-mod-personal"
+              class="text-3xl font-extrabold text-sky-400 mt-1"
+            >
+              0%
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400">Coaching Organizacional</span>
+            <div
+              id="kpi-mod-org"
+              class="text-3xl font-extrabold text-purple-400 mt-1"
+            >
+              0%
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400">Coaching de Pareja</span>
+            <div
+              id="kpi-mod-couple"
+              class="text-3xl font-extrabold text-rose-400 mt-1"
+            >
+              0%
+            </div>
+          </div>
         </div>
 
         {% if perms.wheel %}
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl">
-          <h3 class="font-bold text-base mb-1">Comparativa de Evolución · Línea Base (Día 1) vs. Actual</h3>
-          <div class="h-72 flex items-center justify-center"><canvas id="dashRadarChart"></canvas></div>
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl"
+        >
+          <h3 class="font-bold text-base mb-1">
+            Comparativa de Evolución · Línea Base (Día 1) vs. Actual
+          </h3>
+          <div class="h-72 flex items-center justify-center">
+            <canvas id="dashRadarChart"></canvas>
+          </div>
         </div>
         {% endif %}
       </section>
@@ -299,112 +841,406 @@
       <!-- BIBLIOTECA -->
       {% if perms.library %}
       <section id="tab-library" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-amber-950/50 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
-          <h1 class="text-2xl font-bold">📚 Biblioteca de Libros y Material Descargable</h1>
+        <div
+          class="bg-gradient-to-r from-amber-950/50 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6"
+        >
+          <h1 class="text-2xl font-bold">
+            📚 Biblioteca de Libros y Material Descargable
+          </h1>
         </div>
-        <div id="student-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div
+          id="student-library-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+        ></div>
       </section>
       {% endif %}
 
-      <!-- RUEDA DE LA VIDA -->
+      <!-- RUEDA DE LA VIDA CON ANÁLISIS AUTOMÁTICO Y EXPORTACIÓN -->
       {% if perms.wheel %}
       <section id="tab-wheel" class="tab-section hidden space-y-6">
-        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-3">
+        <div
+          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-3"
+        >
           <div class="flex flex-wrap justify-between items-center gap-3">
-            <h2 class="text-2xl font-bold text-white">🎡 Rueda de la Vida Interactiva</h2>
-            <div class="flex gap-2 text-xs">
-              <span class="px-3 py-1 rounded bg-rose-950/60 border border-rose-800 text-rose-300">0-3: NADA</span>
-              <span class="px-3 py-1 rounded bg-amber-950/60 border border-amber-800 text-amber-300">4-7: INTERMEDIO</span>
-              <span class="px-3 py-1 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-300">8-10: MÁXIMO</span>
+            <h2 class="text-2xl font-bold text-white">
+              🎡 Rueda de la Vida Interactiva
+            </h2>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button
+                type="button"
+                onclick="downloadWheelImage()"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
+              >
+                🖼️ Descargar Gráfico (PNG)
+              </button>
+              <button
+                type="button"
+                onclick="exportWheelPDF()"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+              >
+                📄 Descargar Diagnóstico PDF
+              </button>
             </div>
           </div>
-          <div class="bg-slate-800/70 border-l-4 border-amber-400 p-4 rounded-r-xl text-xs text-slate-300">
-            <strong class="text-amber-300 text-sm block mb-1">💡 ¿Para qué sirve la Rueda de la Vida?</strong>
-            Es una radiografía visual de tu equilibrio actual en las 10 áreas fundamentales de tu existencia. Permite detectar qué áreas están "desinfladas" (puntajes ≤ 4) frenando el avance de las demás, ayudándote a elegir con claridad dónde enfocar tu energía este mes.
+          <div
+            class="bg-slate-800/70 border-l-4 border-amber-400 p-4 rounded-r-xl text-xs text-slate-300"
+          >
+            <strong class="text-amber-300 text-sm block mb-1"
+              >💡 ¿Para qué sirve la Rueda de la Vida?</strong
+            >
+            Evalúa tu nivel de satisfacción actual (0 = Nada · 10 = Máximo).
+            Debajo de los gráficos el sistema calculará automáticamente tus
+            <strong>áreas críticas a mejorar</strong> y te dará sugerencias
+            prácticas para equilibrar tu rueda.
           </div>
         </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" id="wheel-sliders"></div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
+            id="wheel-sliders"
+          ></div>
           <div class="lg:col-span-2 space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-72 flex items-center justify-center"><canvas id="wheelRadarChart"></canvas></div></div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-64"><canvas id="wheelBarChart"></canvas></div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <div class="h-72 flex items-center justify-center">
+                <canvas id="wheelRadarChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <div class="h-64"><canvas id="wheelBarChart"></canvas></div>
+            </div>
           </div>
         </div>
+
+        <!-- PANEL INTELIGENTE DE PUNTOS A MEJORAR -->
+        <div
+          id="wheel-insights-box"
+          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4"
+        ></div>
       </section>
       {% endif %}
 
-      <!-- MAPA DE VIDA CON SUBIDA DE FOTOS PROPIAS -->
+      <!-- MAPA DE VIDA CON EJEMPLOS GUÍA, COBERTURA Y PDF -->
       {% if perms.vision %}
       <section id="tab-vision" class="tab-section hidden space-y-6">
-        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-3">
-          <h2 class="text-2xl font-bold text-white">🗺️ Mapa de Vida · {{ user.full_name }}</h2>
-          <div class="bg-slate-800/70 border-l-4 border-emerald-400 p-4 rounded-r-xl text-xs text-slate-300">
-            <strong class="text-emerald-300 text-sm block mb-1">💡 ¿Para qué sirve el Mapa de Vida (Vision Board)?</strong>
-            Traduce tus deseos en imágenes y afirmaciones concretas por área, activando tu enfoque selectivo para reconocer oportunidades diarias, sostener tu motivación y medir tu porcentaje real de avance.
+        <div
+          class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-3"
+        >
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-2xl font-bold text-white">
+              🗺️ Mapa de Vida · {{ user.full_name }}
+            </h2>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button
+                type="button"
+                onclick="loadVisionExamples()"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
+              >
+                💡 Cargar Ejemplos Guía
+              </button>
+              <button
+                type="button"
+                onclick="exportVisionPDF()"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+              >
+                📄 Descargar Mapa en PDF
+              </button>
+            </div>
+          </div>
+          <div
+            class="bg-slate-800/70 border-l-4 border-emerald-400 p-4 rounded-r-xl text-xs text-slate-300"
+          >
+            <strong class="text-emerald-300 text-sm block mb-1"
+              >💡 ¿Para qué sirve el Mapa de Vida (Vision Board)?</strong
+            >
+            Traduce tus deseos en imágenes y afirmaciones en tiempo presente por
+            cada área de tu vida. Si no sabes cómo empezar, pulsa
+            <strong>"Cargar Ejemplos Guía"</strong> y adáptalos a tus propias
+            metas.
           </div>
         </div>
 
-        <form onsubmit="addVisionItem(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
-          <input id="vis-area" type="text" required placeholder="Área (Ej. Negocio, Salud, Familia)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-          <input id="vis-title" type="text" required placeholder="Meta / Afirmación" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+        <form
+          onsubmit="addVisionItem(event)"
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-center"
+        >
+          <select
+            id="vis-area"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          >
+            <option value="NEGOCIO">NEGOCIO</option>
+            <option value="FINANZAS">FINANZAS</option>
+            <option value="SALUD">SALUD</option>
+            <option value="FAMILIA">FAMILIA</option>
+            <option value="AMOR">AMOR</option>
+            <option value="CRECIMIENTO PERSONAL">CRECIMIENTO PERSONAL</option>
+            <option value="ESPIRITUAL">ESPIRITUAL</option>
+            <option value="RECREACION">RECREACION</option>
+            <option value="AMIGOS">AMIGOS</option>
+            <option value="CONTRIBUCION">CONTRIBUCION</option>
+          </select>
+          <input
+            id="vis-title"
+            type="text"
+            required
+            placeholder="Afirmación (Ej. Facturo $X al mes con paz y orden)"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          />
           <div>
-            <label class="block text-[10px] text-amber-300 mb-0.5">📸 Sube tu foto (PC o Celular):</label>
-            <input id="vis-file" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white cursor-pointer" />
+            <label class="block text-[10px] text-amber-300 mb-0.5"
+              >📸 Sube tu foto (PC o Celular):</label
+            >
+            <input
+              id="vis-file"
+              type="file"
+              accept="image/*"
+              class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white cursor-pointer"
+            />
           </div>
-          <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">+ Agregar al Mapa</button>
+          <button
+            type="submit"
+            class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
+          >
+            + Agregar al Mapa
+          </button>
         </form>
-        <div id="vision-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- ANÁLISIS DE COBERTURA Y PUNTOS A MEJORAR DEL MAPA -->
+        <div
+          id="vision-insights-box"
+          class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5"
+        ></div>
+
+        <div
+          id="vision-grid"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        ></div>
       </section>
       {% endif %}
 
-      <!-- BRÚJULA IKIGAI -->
+      <!-- BRÚJULA IKIGAI CON DIAGNÓSTICO DE INTERSECCIONES, EJEMPLO Y PDF -->
       {% if perms.tool_ikigai %}
       <section id="tab-tool_ikigai" class="tab-section hidden space-y-6">
-        <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3">
-          <h1 class="text-2xl font-bold text-white">🧭 Brújula Ikigai: Alineación de Propósito y Vocación</h1>
-          <div class="bg-slate-800/70 border-l-4 border-sky-400 p-4 rounded-r-xl text-xs text-slate-300">
-            <strong class="text-sky-300 text-sm block mb-1">💡 ¿Para qué sirve la Brújula Ikigai?</strong>
-            Te ayuda a encontrar el punto exacto donde convergen tu pasión, tu talento natural, el impacto que aportas a otros y tu prosperidad económica.
+        <div
+          class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3"
+        >
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-2xl font-bold text-white">
+              🧭 Brújula Ikigai: Alineación de Propósito y Vocación
+            </h1>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button
+                type="button"
+                onclick="loadIkigaiExample()"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
+              >
+                💡 Cargar Ejemplo Guía
+              </button>
+              <button
+                type="button"
+                onclick="exportIkigaiPDF()"
+                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+              >
+                📄 Descargar Ikigai en PDF
+              </button>
+            </div>
+          </div>
+          <div
+            class="bg-slate-800/70 border-l-4 border-sky-400 p-4 rounded-r-xl text-xs text-slate-300"
+          >
+            <strong class="text-sky-300 text-sm block mb-1"
+              >💡 ¿Para qué sirve la Brújula Ikigai?</strong
+            >
+            Evalúa del 1 al 10 cada pilar y escribe tus respuestas. Abajo
+            recibirás un diagnóstico automático de tus
+            <strong>puntos de desalineación</strong> (ej. pasión sin ingresos o
+            ingresos sin propósito) y cómo equilibrarlos.
           </div>
         </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-rose-400"><span>1. Lo que AMAS hacer</span><span id="iki-v1">6/10</span></div><input id="iki-s1" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-rose-500" /><textarea id="iki-t1" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-amber-400"><span>2. En lo que eres BUENO</span><span id="iki-v2">6/10</span></div><input id="iki-s2" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-amber-500" /><textarea id="iki-t2" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-emerald-400"><span>3. Lo que el MUNDO NECESITA</span><span id="iki-v3">6/10</span></div><input id="iki-s3" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-emerald-500" /><textarea id="iki-t3" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-sky-400"><span>4. Por lo que te pueden PAGAR</span><span id="iki-v4">6/10</span></div><input id="iki-s4" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-sky-500" /><textarea id="iki-t4" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+          >
+            <div class="flex justify-between text-xs font-bold text-rose-400">
+              <span>1. Lo que AMAS hacer (Pasión)</span
+              ><span id="iki-v1">6/10</span>
+            </div>
+            <input
+              id="iki-s1"
+              type="range"
+              min="1"
+              max="10"
+              value="6"
+              oninput="saveIkigai()"
+              class="w-full accent-rose-500"
+            /><textarea
+              id="iki-t1"
+              rows="3"
+              oninput="saveIkigai()"
+              placeholder="Ej. Enseñar, crear proyectos, acompañar personas, diseñar..."
+              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+          >
+            <div class="flex justify-between text-xs font-bold text-amber-400">
+              <span>2. En lo que eres BUENO (Talento / Maestría)</span
+              ><span id="iki-v2">6/10</span>
+            </div>
+            <input
+              id="iki-s2"
+              type="range"
+              min="1"
+              max="10"
+              value="6"
+              oninput="saveIkigai()"
+              class="w-full accent-amber-500"
+            /><textarea
+              id="iki-t2"
+              rows="3"
+              oninput="saveIkigai()"
+              placeholder="Ej. Liderar equipos, resolver problemas complejos, comunicar..."
+              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+          >
+            <div
+              class="flex justify-between text-xs font-bold text-emerald-400"
+            >
+              <span>3. Lo que el MUNDO NECESITA (Misión / Servicio)</span
+              ><span id="iki-v3">6/10</span>
+            </div>
+            <input
+              id="iki-s3"
+              type="range"
+              min="1"
+              max="10"
+              value="6"
+              oninput="saveIkigai()"
+              class="w-full accent-emerald-500"
+            /><textarea
+              id="iki-t3"
+              rows="3"
+              oninput="saveIkigai()"
+              placeholder="Ej. Empresas más humanas, familias con mejor comunicación..."
+              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+          >
+            <div class="flex justify-between text-xs font-bold text-sky-400">
+              <span
+                >4. Por lo que te pueden PAGAR (Vocación / Rentabilidad)</span
+              ><span id="iki-v4">6/10</span>
+            </div>
+            <input
+              id="iki-s4"
+              type="range"
+              min="1"
+              max="10"
+              value="6"
+              oninput="saveIkigai()"
+              class="w-full accent-sky-500"
+            /><textarea
+              id="iki-t4"
+              rows="3"
+              oninput="saveIkigai()"
+              placeholder="Ej. Consultoría, mentoría ejecutiva, formación, servicios..."
+              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
         </div>
-        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-2">
-          <label class="block text-xs font-bold uppercase text-amber-400">✨ Declaración Central de mi Ikigai:</label>
-          <input id="iki-purpose" type="text" oninput="saveIkigai()" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+
+        <div
+          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-2"
+        >
+          <label class="block text-xs font-bold uppercase text-amber-400"
+            >✨ Declaración Central de mi Ikigai:</label
+          >
+          <input
+            id="iki-purpose"
+            type="text"
+            oninput="saveIkigai()"
+            placeholder="Ej. Poner mi talento de liderazgo al servicio de empresas para multiplicar sus resultados con bienestar..."
+            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          />
         </div>
+
+        <!-- DIAGNÓSTICO AUTOMÁTICO DEL IKIGAI -->
+        <div
+          id="ikigai-insights-box"
+          class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4"
+        ></div>
       </section>
       {% endif %}
 
       <!-- RUEDA DEL LIDERAZGO + EVALUACIÓN 360° -->
       {% if perms.tool_leadership_wheel %}
-      <section id="tab-tool_leadership_wheel" class="tab-section hidden space-y-6">
-        <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4">
+      <section
+        id="tab-tool_leadership_wheel"
+        class="tab-section hidden space-y-6"
+      >
+        <div
+          class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4"
+        >
           <div class="flex flex-wrap justify-between items-start gap-4">
             <div>
-              <span class="text-xs uppercase tracking-widest text-purple-400 font-bold">Diagnóstico Ejecutivo + Feedback de Equipo</span>
-              <h1 class="text-2xl font-bold text-white">🎖️ Rueda del Liderazgo y Evaluación 360°</h1>
+              <span
+                class="text-xs uppercase tracking-widest text-purple-400 font-bold"
+                >Diagnóstico Ejecutivo + Feedback de Equipo</span
+              >
+              <h1 class="text-2xl font-bold text-white">
+                🎖️ Rueda del Liderazgo y Evaluación 360°
+              </h1>
             </div>
-            <div class="bg-slate-800 border border-purple-500/40 p-3 rounded-xl text-xs space-y-1">
-              <div class="font-bold text-purple-300">🔗 Enlace 360° Anónimo para tu Equipo:</div>
+            <div
+              class="bg-slate-800 border border-purple-500/40 p-3 rounded-xl text-xs space-y-1"
+            >
+              <div class="font-bold text-purple-300">
+                🔗 Enlace 360° Anónimo para tu Equipo:
+              </div>
               <div class="flex items-center gap-2">
-                <input id="link-360-input" type="text" readonly value="" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 w-56" />
-                <button type="button" onclick="copy360Link()" class="px-3 py-1 rounded bg-purple-500 text-slate-950 font-bold cursor-pointer">Copiar</button>
+                <input
+                  id="link-360-input"
+                  type="text"
+                  readonly
+                  value=""
+                  class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 w-56"
+                />
+                <button
+                  type="button"
+                  onclick="copy360Link()"
+                  class="px-3 py-1 rounded bg-purple-500 text-slate-950 font-bold cursor-pointer"
+                >
+                  Copiar
+                </button>
               </div>
             </div>
           </div>
-          <p class="text-xs text-slate-400">Comparte ese enlace con 3 a 5 colaboradores (no necesitan crear cuenta). Sus respuestas anónimas aparecerán superpuestas en morado frente a tu autoevaluación.</p>
+          <p class="text-xs text-slate-400">
+            Comparte ese enlace con 3 a 5 colaboradores (no necesitan crear
+            cuenta). Sus respuestas anónimas aparecerán superpuestas en morado
+            frente a tu autoevaluación.
+          </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div id="lead-wheel-sliders" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"></div>
+          <div
+            id="lead-wheel-sliders"
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
+          ></div>
           <div class="lg:col-span-2 space-y-4">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex items-center justify-center">
-              <div class="h-80 w-full flex items-center justify-center"><canvas id="leadRadarChart"></canvas></div>
+            <div
+              class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex items-center justify-center"
+            >
+              <div class="h-80 w-full flex items-center justify-center">
+                <canvas id="leadRadarChart"></canvas>
+              </div>
             </div>
             <div id="feedback-360-comments" class="space-y-2"></div>
           </div>
@@ -416,18 +1252,54 @@
       {% if perms.abcd %}
       <section id="tab-action" class="tab-section hidden space-y-6">
         <h2 class="text-2xl font-bold">Matriz de Gestión del Tiempo (ABCD)</h2>
-        <form onsubmit="addAbcdTask(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-5 gap-3">
-          <input id="task-name" type="text" required placeholder="Tarea" class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-          <select id="task-type" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
-            <option value="A">Tipo A · Hacer Ya</option><option value="B">Tipo B · Programar</option><option value="C">Tipo C · Delegar</option><option value="D">Tipo D · Ignorar</option>
+        <form
+          onsubmit="addAbcdTask(event)"
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-5 gap-3"
+        >
+          <input
+            id="task-name"
+            type="text"
+            required
+            placeholder="Tarea"
+            class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          />
+          <select
+            id="task-type"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          >
+            <option value="A">Tipo A · Hacer Ya</option>
+            <option value="B">Tipo B · Programar</option>
+            <option value="C">Tipo C · Delegar</option>
+            <option value="D">Tipo D · Ignorar</option>
           </select>
-          <input id="task-planned" type="number" min="1" required placeholder="Min. previstos" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
-          <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer">+ Añadir</button>
+          <input
+            id="task-planned"
+            type="number"
+            min="1"
+            required
+            placeholder="Min. previstos"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+          />
+          <button
+            type="submit"
+            class="py-2 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer"
+          >
+            + Añadir
+          </button>
         </form>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto"
+        >
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-800/70 text-slate-300 text-xs uppercase">
-              <tr><th class="p-3.5">Tarea</th><th class="p-3.5">Tipo</th><th class="p-3.5">Previsto</th><th class="p-3.5">Dedicado</th><th class="p-3.5">Eficiencia</th><th class="p-3.5">Acción</th></tr>
+              <tr>
+                <th class="p-3.5">Tarea</th>
+                <th class="p-3.5">Tipo</th>
+                <th class="p-3.5">Previsto</th>
+                <th class="p-3.5">Dedicado</th>
+                <th class="p-3.5">Eficiencia</th>
+                <th class="p-3.5">Acción</th>
+              </tr>
             </thead>
             <tbody id="abcd-tbody" class="divide-y divide-slate-800"></tbody>
           </table>
@@ -438,64 +1310,262 @@
       <!-- EJERCICIOS GUIADOS -->
       {% if perms.ex_circle %}
       <section id="tab-ex_circle" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6"><h1 class="text-2xl font-bold">⭕ Círculo de la Excelencia</h1></div>
+        <div
+          class="bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6"
+        >
+          <h1 class="text-2xl font-bold">⭕ Círculo de la Excelencia</h1>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
-            <div id="circle-visual" class="w-44 h-44 rounded-full border-8 border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center p-4 transition-all"><span class="text-[10px] uppercase text-slate-300">Mi Círculo</span><strong id="circle-preview-resources" class="text-xs text-white mt-1">Confianza · Liderazgo · Fe</strong></div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4"
+          >
+            <div
+              id="circle-visual"
+              class="w-44 h-44 rounded-full border-8 border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center p-4 transition-all"
+            >
+              <span class="text-[10px] uppercase text-slate-300"
+                >Mi Círculo</span
+              ><strong
+                id="circle-preview-resources"
+                class="text-xs text-white mt-1"
+                >Confianza · Liderazgo · Fe</strong
+              >
+            </div>
             <div class="flex justify-center gap-2">
-              <button type="button" onclick="setCircleColor('#fbbf24', 'rgba(251,191,36,0.35)')" class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer"></button>
-              <button type="button" onclick="setCircleColor('#38bdf8', 'rgba(56,189,248,0.35)')" class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer"></button>
-              <button type="button" onclick="setCircleColor('#34d399', 'rgba(52,211,153,0.35)')" class="w-6 h-6 rounded-full bg-emerald-400 cursor-pointer"></button>
-              <button type="button" onclick="setCircleColor('#c084fc', 'rgba(192,132,252,0.35)')" class="w-6 h-6 rounded-full bg-purple-400 cursor-pointer"></button>
+              <button
+                type="button"
+                onclick="setCircleColor('#fbbf24', 'rgba(251,191,36,0.35)')"
+                class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer"
+              ></button>
+              <button
+                type="button"
+                onclick="setCircleColor('#38bdf8', 'rgba(56,189,248,0.35)')"
+                class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer"
+              ></button>
+              <button
+                type="button"
+                onclick="setCircleColor('#34d399', 'rgba(52,211,153,0.35)')"
+                class="w-6 h-6 rounded-full bg-emerald-400 cursor-pointer"
+              ></button>
+              <button
+                type="button"
+                onclick="setCircleColor('#c084fc', 'rgba(192,132,252,0.35)')"
+                class="w-6 h-6 rounded-full bg-purple-400 cursor-pointer"
+              ></button>
             </div>
           </div>
-          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-            <div><label class="block text-xs text-amber-300 mb-1">1. Recursos y talentos en tu círculo:</label><input id="cir-resources" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-            <div><label class="block text-xs text-sky-300 mb-1">2. Experiencia cumbre (Ancla):</label><textarea id="cir-memory" rows="3" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div><label class="block text-xs text-purple-300 mb-1">3. Situación donde lo activarás:</label><input id="cir-situation" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-            <div><label class="block text-xs text-emerald-300 mb-1">4. Acompasamiento a futuro:</label><textarea id="cir-feeling" rows="2" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div
+            class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+          >
+            <div>
+              <label class="block text-xs text-amber-300 mb-1"
+                >1. Recursos y talentos en tu círculo:</label
+              ><input
+                id="cir-resources"
+                type="text"
+                oninput="saveCircleExercise()"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-sky-300 mb-1"
+                >2. Experiencia cumbre (Ancla):</label
+              ><textarea
+                id="cir-memory"
+                rows="3"
+                oninput="saveCircleExercise()"
+                class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div>
+              <label class="block text-xs text-purple-300 mb-1"
+                >3. Situación donde lo activarás:</label
+              ><input
+                id="cir-situation"
+                type="text"
+                oninput="saveCircleExercise()"
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-emerald-300 mb-1"
+                >4. Acompasamiento a futuro:</label
+              ><textarea
+                id="cir-feeling"
+                rows="2"
+                oninput="saveCircleExercise()"
+                class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
           </div>
         </div>
       </section>
-      {% endif %}
-
-      {% if perms.ex_levels %}
+      {% endif %} {% if perms.ex_levels %}
       <section id="tab-ex_levels" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"><h1 class="text-2xl font-bold">🪜 Ejercicio de Alineación de los Niveles Lógicos</h1></div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <div><label class="block text-xs font-bold text-amber-400 mb-1">Paso 1 · Objetivo:</label><input id="lvl-goal" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 2 · Medio Ambiente</span><textarea id="lvl-env" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 3 · Conductas</span><textarea id="lvl-beh" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-indigo-400">Paso 4 · Capacidades</span><textarea id="lvl-cap" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-purple-400">Paso 5 · Creencias y Valores</span><textarea id="lvl-bel" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-amber-400">Paso 6 · Identidad</span><textarea id="lvl-id" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
-            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-emerald-400">Paso 7 · Trascendencia</span><textarea id="lvl-spi" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+        <div
+          class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"
+        >
+          <h1 class="text-2xl font-bold">
+            🪜 Ejercicio de Alineación de los Niveles Lógicos
+          </h1>
+        </div>
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
+        >
+          <div>
+            <label class="block text-xs font-bold text-amber-400 mb-1"
+              >Paso 1 · Objetivo:</label
+            ><input
+              id="lvl-goal"
+              type="text"
+              oninput="saveLevelsExercise()"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
           </div>
-          <div><label class="block text-xs font-bold text-emerald-300 mb-1">Pasos 8 y 9 · Integración:</label><input id="lvl-integration" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-sky-400"
+                >Paso 2 · Medio Ambiente</span
+              ><textarea
+                id="lvl-env"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-sky-400"
+                >Paso 3 · Conductas</span
+              ><textarea
+                id="lvl-beh"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-indigo-400"
+                >Paso 4 · Capacidades</span
+              ><textarea
+                id="lvl-cap"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-purple-400"
+                >Paso 5 · Creencias y Valores</span
+              ><textarea
+                id="lvl-bel"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-amber-400"
+                >Paso 6 · Identidad</span
+              ><textarea
+                id="lvl-id"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl">
+              <span class="text-xs font-bold text-emerald-400"
+                >Paso 7 · Trascendencia</span
+              ><textarea
+                id="lvl-spi"
+                rows="2"
+                oninput="saveLevelsExercise()"
+                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
+              ></textarea>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-300 mb-1"
+              >Pasos 8 y 9 · Integración:</label
+            ><input
+              id="lvl-integration"
+              type="text"
+              oninput="saveLevelsExercise()"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            />
+          </div>
         </div>
       </section>
-      {% endif %}
-
-      {% if perms.ex_focus %}
+      {% endif %} {% if perms.ex_focus %}
       <section id="tab-ex_focus" class="tab-section hidden space-y-6">
-        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex justify-between items-center">
-          <h1 class="text-2xl font-bold">🎯 Focalización de la Atención (7 Días)</h1>
-          <button type="button" onclick="resetFocusChallenge()" class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold cursor-pointer">↻ Reiniciar Día 1</button>
+        <div
+          class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex justify-between items-center"
+        >
+          <h1 class="text-2xl font-bold">
+            🎯 Focalización de la Atención (7 Días)
+          </h1>
+          <button
+            type="button"
+            onclick="resetFocusChallenge()"
+            class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold cursor-pointer"
+          >
+            ↻ Reiniciar Día 1
+          </button>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div id="focus-days-grid" class="grid grid-cols-2 sm:grid-cols-7 gap-2.5"></div></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div
+            id="focus-days-grid"
+            class="grid grid-cols-2 sm:grid-cols-7 gap-2.5"
+          ></div>
+        </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-rose-400">1. Reformulación</h3><textarea id="foc-reframe" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-amber-400">2. Ritual Mañana</h3><textarea id="foc-morning" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-sky-400">3. Ritual Noche</h3><textarea id="foc-night" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
+          >
+            <h3 class="font-bold text-sm text-rose-400">1. Reformulación</h3>
+            <textarea
+              id="foc-reframe"
+              rows="5"
+              oninput="saveFocusExercise()"
+              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
+          >
+            <h3 class="font-bold text-sm text-amber-400">2. Ritual Mañana</h3>
+            <textarea
+              id="foc-morning"
+              rows="5"
+              oninput="saveFocusExercise()"
+              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
+          <div
+            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
+          >
+            <h3 class="font-bold text-sm text-sky-400">3. Ritual Noche</h3>
+            <textarea
+              id="foc-night"
+              rows="5"
+              oninput="saveFocusExercise()"
+              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
+            ></textarea>
+          </div>
         </div>
       </section>
       {% endif %}
 
       <!-- PROGRAMAS DE COACHING -->
-      <section id="tab-mod_personal" class="tab-section hidden space-y-6"></section>
+      <section
+        id="tab-mod_personal"
+        class="tab-section hidden space-y-6"
+      ></section>
       <section id="tab-mod_org" class="tab-section hidden space-y-6"></section>
-      <section id="tab-mod_couple" class="tab-section hidden space-y-6"></section>
+      <section
+        id="tab-mod_couple"
+        class="tab-section hidden space-y-6"
+      ></section>
     </main>
 
     <script>
@@ -670,9 +1740,134 @@
         syncToServer();
       }
 
+      function updateVisionProgress(idx, val) { state.vision_board[idx].progress = parseInt(val); renderVisionBoard(); syncToServer(); }
+      function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoard(); syncToServer(); }
+
+      // --- RECOMENDACIONES POR ÁREA (RUEDA DE LA VIDA) ---
+      const AREA_ADVICE = {
+        "CRECIMIENTO PERSONAL": "Dedica 20 minutos diarios a lectura, reflexión o a trabajar un quiebre en el módulo de Desarrollo Personal.",
+        "NEGOCIO": "Define las 3 actividades que generan el 80% de tus ingresos y bloquéalas en tu Plan ABCD antes de atender urgencias.",
+        "FAMILIA": "Agenda un espacio semanal libre de pantallas (cena o paseo) para escuchar activamente a tu familia.",
+        "SALUD": "Prioriza 7-8 horas de sueño, hidratación y al menos 30 minutos de movimiento físico 4 veces por semana.",
+        "AMIGOS": "Retoma contacto hoy con 2 amistades que te aporten energía positiva y programa un encuentro este mes.",
+        "RECREACION": "Bloquea en tu agenda al menos 2 horas semanales para un hobby o actividad que disfrutes sin culpa.",
+        "AMOR": "Practica expresar gratitud diaria y ten una conversación abierta sobre necesidades y acuerdos de pareja.",
+        "CONTRIBUCION": "Identifica una forma concreta de servir, mentorear o aportar valor gratuito a alguien de tu entorno esta semana.",
+        "FINANZAS": "Registra tus ingresos/gastos fijos, define un porcentaje automático de ahorro y elimina fugas innecesarias.",
+        "ESPIRITUAL": "Reserva 10 minutos cada mañana para silencio, oración, meditación o gratitud antes de revisar el teléfono."
+      };
+
+      function renderWheelInsights() {
+        const box = document.getElementById("wheel-insights-box");
+        if (!box) return;
+        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 5 })).sort((x, y) => x.score - y.score);
+        const lowest3 = ranked.slice(0, 3);
+        const highest2 = ranked.slice(-2).reverse();
+        const avg = (ranked.reduce((acc, x) => acc + x.score, 0) / ranked.length).toFixed(1);
+
+        box.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs uppercase font-bold text-amber-400">Diagnóstico Inteligente · Método Cañongo</span>
+              <h3 class="text-lg font-bold text-white">🎯 Puntos Prioritarios a Mejorar en tu Rueda</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">Equilibrio Global: ${avg} / 10</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${lowest3.map((item, idx) => `
+              <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-4 space-y-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-extrabold text-rose-300">Prioridad #${idx + 1}: ${item.area}</span>
+                  <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">${item.score}/10</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed"><strong>Acción sugerida:</strong> ${AREA_ADVICE[item.area]}</p>
+              </div>
+            `).join("")}
+          </div>
+          <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-xl p-3.5 text-xs text-emerald-200">
+            <strong>💪 Tus Pilares de Apoyo (Fortalezas actuales):</strong> ${highest2.map((h) => `${h.area} (${h.score}/10)`).join(" y ")}. Apóyate en la disciplina que ya tienes en estas áreas para impulsar tus 3 prioridades.
+          </div>
+        `;
+      }
+
+      function downloadWheelImage() {
+        const canvas = document.getElementById("wheelRadarChart");
+        if (!canvas) return;
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = canvas.width;
+        exportCanvas.height = canvas.height;
+        const ctx = exportCanvas.getContext("2d");
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        ctx.drawImage(canvas, 0, 0);
+        const link = document.createElement("a");
+        link.download = "Rueda_de_la_Vida_Metodo_Canongo.png";
+        link.href = exportCanvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function exportWheelPDF() {
+        const canvas = document.getElementById("wheelRadarChart");
+        const chartImg = canvas ? canvas.toDataURL("image/png") : "";
+        const ranked = AREAS.map((a) => ({ area: a, score: state.wheel_scores[a] ?? 5 })).sort((x, y) => x.score - y.score);
+        const lowest3 = ranked.slice(0, 3);
+        const win = window.open("", "_blank");
+        win.document.write(`
+          <html><head><title>Diagnóstico Rueda de la Vida · {{ user.full_name }}</title>
+          <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}.hdr{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 10px;text-align:left}th{background:#f1f5f9}.card{border:1px solid #fca5a5;background:#fef2f2;padding:12px;border-radius:8px;margin-bottom:10px;font-size:12px}</style></head><body>
+          <div class="hdr"><small>MÉTODO CAÑONGO · DIAGNÓSTICO DE EQUILIBRIO VITAL</small><h1>Rueda de la Vida: {{ user.full_name }}</h1><p>Fecha: ${new Date().toLocaleDateString()}</p></div>
+          <div class="grid">
+            <div style="background:#0f172a;padding:12px;border-radius:12px;text-align:center;"><img src="${chartImg}" style="max-width:100%;height:auto;" /></div>
+            <table><thead><tr><th>Área de Vida</th><th>Puntaje</th><th>Estado</th></tr></thead><tbody>
+              ${AREAS.map((a) => { const v = state.wheel_scores[a] ?? 5; const st = v <= 3 ? "Crítico" : v <= 7 ? "Intermedio" : "Óptimo"; return `<tr><td><strong>${a}</strong></td><td>${v} / 10</td><td>${st}</td></tr>`; }).join("")}
+            </tbody></table>
+          </div>
+          <h2 style="margin-top:24px;">🎯 Plan de Enfoque: Tus 3 Áreas Prioritarias a Mejorar</h2>
+          ${lowest3.map((item, i) => `<div class="card"><strong>Prioridad #${i + 1}: ${item.area} (${item.score}/10)</strong><br/>Acción recomendada: ${AREA_ADVICE[item.area]}</div>`).join("")}
+          <script>window.onload=()=>window.print();<\/script></body></html>
+        `);
+        win.document.close();
+      }
+
+      // --- MAPA DE VIDA: EJEMPLOS, COBERTURA Y PDF ---
+      function loadVisionExamples() {
+        const examples = [
+          { area: "NEGOCIO", title: "Lidero un equipo autónomo y rentable con claridad estratégica", progress: 20, img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80" },
+          { area: "SALUD", title: "Entreno 4 días a la semana con energía vital y descanso pleno", progress: 15, img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=600&q=80" },
+          { area: "FAMILIA", title: "Disfruto cenas semanales de conexión genuina con mi familia", progress: 30, img: "https://images.unsplash.com/photo-1511895426328-dc8714191300?w=600&q=80" }
+        ];
+        state.vision_board = [...state.vision_board, ...examples];
+        renderVisionBoard();
+        syncToServer();
+      }
+
+      function renderVisionInsights() {
+        const box = document.getElementById("vision-insights-box");
+        if (!box) return;
+        const lowAreas = AREAS.filter((a) => (state.wheel_scores[a] ?? 5) <= 5);
+        const mappedAreas = new Set(state.vision_board.map((v) => v.area.toUpperCase()));
+        const missingLowAreas = lowAreas.filter((a) => !mappedAreas.has(a));
+        const avgProg = state.vision_board.length ? Math.round(state.vision_board.reduce((acc, v) => acc + v.progress, 0) / state.vision_board.length) : 0;
+
+        box.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-3 text-xs">
+            <div>
+              <strong class="text-emerald-300 text-sm">📊 Análisis de Cobertura de tu Mapa de Vida</strong>
+              <p class="text-slate-300 mt-1">
+                ${missingLowAreas.length
+                  ? `⚠️ <strong>Oportunidad de mejora:</strong> En tu Rueda de la Vida tienes puntajes bajos en <strong>${missingLowAreas.slice(0, 3).join(", ")}</strong>, pero aún no has creado metas visuales para esas áreas.`
+                  : "✅ <strong>¡Excelente alineación!</strong> Todas tus áreas prioritarias de la Rueda de la Vida ya cuentan con metas visuales en tu mapa."}
+              </p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold shrink-0">Avance Global: ${avgProg}%</span>
+          </div>
+        `;
+      }
+
       function renderVisionBoard() {
         const g = document.getElementById("vision-grid");
         if (!g) return;
+        renderVisionInsights();
         g.innerHTML = state.vision_board.map((item, idx) => `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
             <img src="${item.img}" class="w-full h-44 object-cover" />
@@ -688,10 +1883,22 @@
           </div>
         `).join("");
       }
-      function updateVisionProgress(idx, val) { state.vision_board[idx].progress = parseInt(val); renderVisionBoard(); syncToServer(); }
-      function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoard(); syncToServer(); }
 
-      // --- BRÚJULA IKIGAI ---
+      function exportVisionPDF() {
+        const win = window.open("", "_blank");
+        win.document.write(`
+          <html><head><title>Mapa de Vida · {{ user.full_name }}</title>
+          <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}.hdr{border-bottom:3px solid #10b981;padding-bottom:10px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.card{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}.card img{width:100%;height:160px;object-fit:cover}.body{padding:12px;font-size:13px}</style></head><body>
+          <div class="hdr"><small>MÉTODO CAÑONGO · VISION BOARD</small><h1>Mapa de Vida 2026: {{ user.full_name }}</h1><p>Fecha: ${new Date().toLocaleDateString()}</p></div>
+          <div class="grid">
+            ${state.vision_board.map((v) => `<div class="card"><img src="${v.img}" /><div class="body"><small style="color:#b45309;font-weight:bold;">${v.area}</small><h3 style="margin:4px 0;">${v.title}</h3><div>Avance actual: <strong>${v.progress}%</strong></div></div></div>`).join("")}
+          </div>
+          <script>window.onload=()=>window.print();<\/script></body></html>
+        `);
+        win.document.close();
+      }
+
+      // --- BRÚJULA IKIGAI: EJEMPLO, DIAGNÓSTICO DE DESALINEACIÓN Y PDF ---
       function initIkigai() {
         if (!document.getElementById("iki-purpose")) return;
         const ik = state.pn_exercises.ikigai || { s1: 6, t1: "", s2: 6, t2: "", s3: 6, t3: "", s4: 6, t4: "", purpose: "" };
@@ -702,7 +1909,9 @@
           document.getElementById("iki-t" + n).value = ik["t" + n] || "";
         });
         document.getElementById("iki-purpose").value = ik.purpose || "";
+        renderIkigaiInsights();
       }
+
       function saveIkigai() {
         const ik = { purpose: document.getElementById("iki-purpose").value };
         [1, 2, 3, 4].forEach((n) => {
@@ -711,7 +1920,67 @@
           ik["t" + n] = document.getElementById("iki-t" + n).value;
         });
         state.pn_exercises.ikigai = ik;
+        renderIkigaiInsights();
         syncToServer();
+      }
+
+      function loadIkigaiExample() {
+        state.pn_exercises.ikigai = {
+          s1: 9, t1: "Enseñar, mentorear líderes, diseñar estrategias de crecimiento y facilitar conversaciones transformadoras.",
+          s2: 8, t2: "Escucha profunda, diagnóstico de equipos, estructura de procesos y comunicación clara.",
+          s3: 9, t3: "Organizaciones más humanas y productivas, líderes sin agotamiento y familias con comunicación sana.",
+          s4: 7, t4: "Programas de consultoría empresarial, talleres ejecutivos y mentorías individuales.",
+          purpose: "Acompañar a líderes, parejas y empresas a transformar su manera de observar y actuar para lograr resultados extraordinarios con bienestar."
+        };
+        initIkigai();
+        syncToServer();
+      }
+
+      function renderIkigaiInsights() {
+        const box = document.getElementById("ikigai-insights-box");
+        if (!box) return;
+        const ik = state.pn_exercises.ikigai || { s1: 6, s2: 6, s3: 6, s4: 6 };
+        const pillars = [
+          { name: "1. Pasión (Lo que amas)", score: ik.s1, tip: "Integra al menos 3 horas semanales de actividades que disfrutes genuinamente en tu rutina." },
+          { name: "2. Talento (En lo que eres bueno)", score: ik.s2, tip: "Invierte en formación o práctica deliberada para convertir tu habilidad principal en maestría." },
+          { name: "3. Misión (Lo que el mundo necesita)", score: ik.s3, tip: "Conecta tu trabajo diario con el impacto real que genera en la vida de tus clientes o comunidad." },
+          { name: "4. Vocación (Por lo que te pagan)", score: ik.s4, tip: "Empaqueta tu talento en una oferta clara y rentable; mejora tu propuesta de valor comercial." }
+        ];
+        const weakest = [...pillars].sort((a, b) => a.score - b.score)[0];
+        const alignmentPct = Math.round(((ik.s1 + ik.s2 + ik.s3 + ik.s4) / 40) * 100);
+
+        box.innerHTML = `
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-xs uppercase font-bold text-sky-400">Diagnóstico de Propósito</span>
+              <h3 class="text-lg font-bold text-white">🔍 Punto a Mejorar en tu Brújula Ikigai</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">Alineación Ikigai: ${alignmentPct}%</span>
+          </div>
+          <div class="bg-amber-950/25 border border-amber-500/30 rounded-xl p-4 text-xs text-slate-200 space-y-1">
+            <div class="font-bold text-amber-300 text-sm">⚠️ Pilar más débil detectado: ${weakest.name} (${weakest.score}/10)</div>
+            <p><strong>Cómo fortalecerlo:</strong> ${weakest.tip}</p>
+          </div>
+        `;
+      }
+
+      function exportIkigaiPDF() {
+        const ik = state.pn_exercises.ikigai || {};
+        const win = window.open("", "_blank");
+        win.document.write(`
+          <html><head><title>Brújula Ikigai · {{ user.full_name }}</title>
+          <style>body{font-family:Arial,sans-serif;padding:32px;color:#0f172a}.hdr{border-bottom:3px solid #0284c7;padding-bottom:10px;margin-bottom:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:14px;background:#f8fafc;font-size:13px}.purpose{border:2px solid #d97706;background:#fffbeb;padding:16px;border-radius:10px;margin-top:18px;font-size:14px}</style></head><body>
+          <div class="hdr"><small>MÉTODO CAÑONGO · PROPÓSITO Y VOCACIÓN</small><h1>Brújula Ikigai: {{ user.full_name }}</h1><p>Fecha: ${new Date().toLocaleDateString()}</p></div>
+          <div class="grid">
+            <div class="card"><strong>1. Lo que AMAS (${ik.s1 || 6}/10):</strong><p>${ik.t1 || "-"}</p></div>
+            <div class="card"><strong>2. En lo que eres BUENO (${ik.s2 || 6}/10):</strong><p>${ik.t2 || "-"}</p></div>
+            <div class="card"><strong>3. Lo que el MUNDO NECESITA (${ik.s3 || 6}/10):</strong><p>${ik.t3 || "-"}</p></div>
+            <div class="card"><strong>4. Por lo que te pueden PAGAR (${ik.s4 || 6}/10):</strong><p>${ik.t4 || "-"}</p></div>
+          </div>
+          <div class="purpose"><strong>✨ Declaración Central de Ikigai:</strong><p>${ik.purpose || "Por definir"}</p></div>
+          <script>window.onload=()=>window.print();<\/script></body></html>
+        `);
+        win.document.close();
       }
 
       // --- RUEDA DEL LIDERAZGO + EVALUACIÓN 360° ---
@@ -969,7 +2238,14 @@
 
       // Rueda, ABCD, KPIs y Admin
       function renderWheelControls() { const c = document.getElementById("wheel-sliders"); if (!c) return; c.innerHTML = AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${state.wheel_scores[a] ?? 5}/10</span></div><input type="range" min="0" max="10" value="${state.wheel_scores[a] ?? 5}" oninput="updateWheelScore('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join(""); }
-      function updateWheelScore(area, val) { state.wheel_scores[area] = parseInt(val); renderWheelControls(); updateCharts(); syncToServer(); }
+      function updateWheelScore(area, val) {
+        state.wheel_scores[area] = parseInt(val);
+        renderWheelControls();
+        renderWheelInsights();
+        renderVisionInsights();
+        updateCharts();
+        syncToServer();
+      }
       function initCharts() {
         if (!userPerms.wheel) return;
         const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 5);
@@ -1084,6 +2360,7 @@
       renderDailyActivities();
       renderStudentLibrary();
       renderWheelControls();
+      renderWheelInsights();
       initCharts();
       renderVisionBoard();
       renderAbcdTable();
