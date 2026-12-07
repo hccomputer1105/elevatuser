@@ -1,0 +1,486 @@
+import os
+import json
+import uuid
+import shutil
+from datetime import datetime, timedelta
+from fastapi import FastAPI, Request, Form, Depends, HTTPException, UploadFile, File
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from sqlalchemy.orm import Session
+from passlib.context import CryptContext
+from database import SessionLocal, init_db, Company, User, UserProgress, DailyActivity, LibraryResource, DEFAULT_PERMISSIONS
+
+os.makedirs("uploads", exist_ok=True)
+
+app = FastAPI(title="ElevaTuVida · Método Cañongo")
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "clave-elevatuvida-2026"))
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+templates = Jinja2Templates(directory="templates")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+init_db()
+
+LEAD_COMPETENCIES = [
+    "Visión Estratégica", "Delegación y Empoderamiento", "Inteligencia Emocional",
+    "Comunicación Ejecutiva", "Gestión de Conflictos", "Innovación y Cambio",
+    "Ejecución y Resultados", "Desarrollo de Talento"
+]
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+def get_current_user(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get("user_id")
+    if not user_id:
+        return None
+    return db.query(User).filter(User.id == user_id).first()
+
+def check_subscription_status(user: User):
+    if user.role == "coach":
+        return True, 9999, "Ilimitado"
+    expires_str = user.subscription_expires_at or datetime.now().strftime("%Y-%m-%d")
+    try:
+        exp_date = datetime.strptime(expires_str, "%Y-%m-%d").date()
+    except ValueError:
+        exp_date = datetime.now().date()
+    days_left = (exp_date - datetime.now().date()).days
+    is_valid = (user.is_active == 1) and (days_left >= 0)
+    return is_valid, days_left, expires_str
+
+def seed_initial_content(db: Session):
+    if db.query(DailyActivity).count() == 0:
+        db.add(
+            DailyActivity(
+                title="Día 1: Diagnóstico Inicial y Enfoque",
+                area="CRECIMIENTO PERSONAL",
+                instructions="Explora tus herramientas habilitadas en el menú izquierdo, completa tu autoevaluación y escribe aquí cuál es tu principal objetivo para esta semana."
+            )
+        )
+        db.commit()
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if user:
+        return RedirectResponse(url="/dashboard", status_code=303)
+    return templates.TemplateResponse(request=request, name="login.html", context={"error": None})
+
+@app.post("/register")
+def register(
+    request: Request, full_name: str = Form(...), email: str = Form(...),
+    password: str = Form(...), db: Session = Depends(get_db)
+):
+    if db.query(User).filter(User.email == email).first():
+        return templates.TemplateResponse(request=request, name="login.html", context={"error": "Ese correo ya está registrado."})
+
+    seed_initial_content(db)
+    is_first = db.query(User).count() == 0
+    new_user = User(
+        full_name=full_name,
+        email=email,
+        hashed_password=pwd_context.hash(password),
+        role="coach" if is_first else "alumno",
+        is_active=1,
+        subscription_expires_at=(datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d"),
+        token_360=uuid.uuid4().hex[:16]
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    db.add(UserProgress(user_id=new_user.id))
+    db.commit()
+
+    request.session["user_id"] = new_user.id
+    return RedirectResponse(url="/dashboard", status_code=303)
+
+@app.post("/login")
+def login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == email).first()
+    if not user or not pwd_context.verify(password, user.hashed_password):
+        return templates.TemplateResponse(request=request, name="login.html", context={"error": "Correo o contraseña incorrectos."})
+    if not user.token_360:
+        user.token_360 = uuid.uuid4().hex[:16]
+        db.commit()
+    request.session["user_id"] = user.id
+    return RedirectResponse(url="/dashboard", status_code=303)
+
+@app.get("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse(url="/", status_code=303)
+
+# --- RUTA PÚBLICA DE EVALUACIÓN 360° (SIN LOGIN PARA EQUIPOS B2B) ---
+
+@app.get("/360/{token}", response_class=HTMLResponse)
+def view_360_form(token: str, request: Request, db: Session = Depends(get_db)):
+    target = db.query(User).filter(User.token_360 == token).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Enlace 360° no válido")
+    return templates.TemplateResponse(request=request, name="eval360.html", context={"target_user": target, "submitted": False})
+
+@app.post("/360/{token}", response_class=HTMLResponse)
+async def submit_360_form(token: str, request: Request, db: Session = Depends(get_db)):
+    target = db.query(User).filter(User.token_360 == token).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Enlace 360° no válido")
+
+    form_data = await request.form()
+    scores_map = {}
+    for idx, comp in enumerate(LEAD_COMPETENCIES):
+        scores_map[comp] = int(form_data.get(f"score_{idx}", 7))
+
+    prog = db.query(UserProgress).filter(UserProgress.user_id == target.id).first()
+    fb_list = json.loads(prog.feedback_360) if prog and prog.feedback_360 else []
+    fb_list.append({
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "scores": scores_map,
+        "strength": form_data.get("strength", ""),
+        "improvement": form_data.get("improvement", "")
+    })
+    prog.feedback_360 = json.dumps(fb_list)
+    db.commit()
+    return templates.TemplateResponse(request=request, name="eval360.html", context={"target_user": target, "submitted": True})
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse(url="/", status_code=303)
+
+    is_valid, days_left, expires_str = check_subscription_status(user)
+    if not is_valid:
+        return templates.TemplateResponse(request=request, name="suspended.html", context={"user": user, "expires_at": expires_str, "days_left": days_left})
+
+    seed_initial_content(db)
+    progress = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+
+    all_true_perms = {
+        "wheel": True, "vision": True, "abcd": True, "library": True,
+        "tool_ikigai": True, "tool_leadership_wheel": True,
+        "mod_personal": True, "mod_org": True, "mod_couple": True,
+        "ex_circle": True, "ex_levels": True, "ex_focus": True
+    }
+    if user.role == "coach":
+        user_perms = all_true_perms
+    else:
+        raw_p = json.loads(progress.permissions) if progress and progress.permissions else {}
+        user_perms = {**json.loads(DEFAULT_PERMISSIONS), **raw_p}
+
+    all_activities = db.query(DailyActivity).order_by(DailyActivity.id.desc()).all()
+    visible_activities = all_activities if user.role == "coach" else [
+        a for a in all_activities
+        if (a.target_user_id is None and a.target_company_id is None)
+        or (a.target_user_id == user.id)
+        or (user.company_id and a.target_company_id == user.company_id)
+    ]
+
+    activities_list = [{
+        "id": a.id, "title": a.title, "area": a.area, "instructions": a.instructions,
+        "target_user_id": a.target_user_id, "target_company_id": a.target_company_id, "scheduled_date": a.scheduled_date
+    } for a in visible_activities]
+
+    all_resources = db.query(LibraryResource).order_by(LibraryResource.id.desc()).all()
+    resources_list = []
+    for r in all_resources:
+        allowed_ids = json.loads(r.allowed_user_ids) if r.allowed_user_ids else []
+        if user.role == "coach" or r.is_public == 1 or (user.id in allowed_ids):
+            resources_list.append({
+                "id": r.id, "title": r.title, "category": r.category, "description": r.description,
+                "file_url": r.file_url, "file_name": r.file_name, "allowed_user_ids": allowed_ids,
+                "is_public": r.is_public, "created_at": r.created_at
+            })
+
+    partner_comparison = None
+    if user.partner_id:
+        partner = db.query(User).filter(User.id == user.partner_id).first()
+        p_prog = db.query(UserProgress).filter(UserProgress.user_id == user.partner_id).first()
+        if partner and p_prog:
+            p_mods = json.loads(p_prog.coaching_modules) if p_prog.coaching_modules else {}
+            partner_comparison = {"name": partner.full_name, "couple_scores": p_mods.get("mod_couple", {}).get("scores", [0]*8)}
+
+    companies_list = []
+    for c in db.query(Company).all():
+        members = db.query(User).filter(User.company_id == c.id).all()
+        org_scores_all, wheel_avgs, members_summary = [], [], []
+        for m in members:
+            mp = db.query(UserProgress).filter(UserProgress.user_id == m.id).first()
+            w = json.loads(mp.wheel_scores) if mp and mp.wheel_scores else {}
+            mods = json.loads(mp.coaching_modules) if mp and mp.coaching_modules else {}
+            w_avg = round(sum(w.values()) / len(w), 1) if w else 0
+            org_s = mods.get("mod_org", {}).get("scores", [])
+            org_pct = round((sum(org_s) / (len(org_s) * 5)) * 100) if org_s else 0
+            wheel_avgs.append(w_avg)
+            if org_s:
+                org_scores_all.append(org_pct)
+            members_summary.append({"name": m.full_name, "role": m.role, "wheel_avg": w_avg, "org_pct": org_pct})
+
+        companies_list.append({
+            "id": c.id, "name": c.name, "industry": c.industry, "member_count": len(members),
+            "avg_wheel": round(sum(wheel_avgs) / len(wheel_avgs), 1) if wheel_avgs else 0,
+            "avg_org_pct": round(sum(org_scores_all) / len(org_scores_all)) if org_scores_all else 0,
+            "members": members_summary
+        })
+
+    students_data = []
+    if user.role == "coach":
+        for u in db.query(User).all():
+            u_valid, u_days, u_exp = check_subscription_status(u)
+            u_prog = db.query(UserProgress).filter(UserProgress.user_id == u.id).first()
+            scores = json.loads(u_prog.wheel_scores) if u_prog and u_prog.wheel_scores else {}
+            baseline = json.loads(u_prog.wheel_baseline) if u_prog and u_prog.wheel_baseline else {}
+            completed = json.loads(u_prog.completed_activities) if u_prog and u_prog.completed_activities else {}
+            mods = json.loads(u_prog.coaching_modules) if u_prog and u_prog.coaching_modules else {}
+            pn_ex = json.loads(u_prog.pn_exercises) if u_prog and u_prog.pn_exercises else {}
+            vision = json.loads(u_prog.vision_board) if u_prog and u_prog.vision_board else []
+            abcd = json.loads(u_prog.abcd_tasks) if u_prog and u_prog.abcd_tasks else []
+            raw_p = json.loads(u_prog.permissions) if u_prog and u_prog.permissions else {}
+            perms = {**json.loads(DEFAULT_PERMISSIONS), **raw_p}
+            sessions = json.loads(u_prog.sessions_history) if u_prog and u_prog.sessions_history else []
+            commitments = json.loads(u_prog.active_commitments) if u_prog and u_prog.active_commitments else {}
+            fb360 = json.loads(u_prog.feedback_360) if u_prog and u_prog.feedback_360 else []
+            avg = round(sum(scores.values()) / len(scores), 1) if scores else 0
+            students_data.append({
+                "id": u.id, "full_name": u.full_name, "email": u.email, "role": u.role,
+                "token_360": u.token_360, "is_active": u.is_active,
+                "subscription_expires_at": u_exp, "sub_valid": u_valid, "days_left": u_days,
+                "company_id": u.company_id, "partner_id": u.partner_id,
+                "permissions": perms, "wheel_avg": avg, "wheel_scores": scores,
+                "wheel_baseline": baseline if baseline else scores,
+                "vision_board": vision, "abcd_tasks": abcd,
+                "completed_count": len(completed), "completed_activities": completed,
+                "coaching_modules": mods, "pn_exercises": pn_ex,
+                "sessions_history": sessions, "active_commitments": commitments, "feedback_360": fb360
+            })
+
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "user": user, "progress": progress, "perms": user_perms,
+            "days_left": days_left, "expires_at": expires_str,
+            "perms_json": json.dumps(user_perms),
+            "activities_json": json.dumps(activities_list),
+            "resources_json": json.dumps(resources_list),
+            "companies_json": json.dumps(companies_list),
+            "partner_json": json.dumps(partner_comparison),
+            "students_json": json.dumps(students_data)
+        }
+    )
+
+@app.post("/api/save")
+async def save_progress(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        raise HTTPException(status_code=401, detail="No autorizado")
+
+    is_valid, _, _ = check_subscription_status(user)
+    if not is_valid:
+        raise HTTPException(status_code=403, detail="Suscripción vencida")
+
+    data = await request.json()
+    progress = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+    for field in ["wheel_scores", "wheel_baseline", "vision_board", "abcd_tasks", "coaching_modules", "pn_exercises", "completed_activities", "active_commitments"]:
+        if field in data:
+            setattr(progress, field, json.dumps(data[field]))
+
+    db.commit()
+    return {"status": "ok"}
+
+# --- ENDPOINT DE RETROALIMENTACIÓN DEL COACH EN ACTIVIDADES ---
+
+@app.post("/api/coach/activity-feedback")
+async def save_activity_feedback(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="Solo el Coach puede enviar feedback")
+
+    payload = await request.json()
+    prog = db.query(UserProgress).filter(UserProgress.user_id == int(payload["student_id"])).first()
+    if not prog:
+        raise HTTPException(status_code=404, detail="Alumno no encontrado")
+
+    completed = json.loads(prog.completed_activities) if prog.completed_activities else {}
+    act_id = str(payload["activity_id"])
+    if act_id not in completed:
+        completed[act_id] = {"done": True, "answer": "", "date": datetime.now().strftime("%Y-%m-%d")}
+    completed[act_id]["coach_feedback"] = payload["feedback"]
+    prog.completed_activities = json.dumps(completed)
+    db.commit()
+    return {"status": "ok"}
+
+# --- ENDPOINTS DE SUSCRIPCIÓN, SESIONES, BIBLIOTECA Y PERMISOS ---
+
+@app.post("/api/coach/update-subscription")
+async def update_subscription(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    target = db.query(User).filter(User.id == int(payload["student_id"])).first()
+    if "is_active" in payload:
+        target.is_active = 1 if payload["is_active"] else 0
+    if "add_days" in payload:
+        try:
+            base = datetime.strptime(target.subscription_expires_at, "%Y-%m-%d").date()
+        except Exception:
+            base = datetime.now().date()
+        start_from = max(base, datetime.now().date())
+        target.subscription_expires_at = (start_from + timedelta(days=int(payload["add_days"]))).strftime("%Y-%m-%d")
+        target.is_active = 1
+    if "expires_at" in payload and payload["expires_at"]:
+        target.subscription_expires_at = payload["expires_at"]
+        target.is_active = 1
+    db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/save-session")
+async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    prog = db.query(UserProgress).filter(UserProgress.user_id == int(payload["student_id"])).first()
+    history = json.loads(prog.sessions_history) if prog.sessions_history else []
+    answers = payload["answers"]
+    history.insert(0, {
+        "id": int(datetime.now().timestamp()),
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "session_type": payload.get("session_type", "Evaluación Inicial"),
+        "answers": answers
+    })
+    prog.sessions_history = json.dumps(history)
+
+    # Sincronizar automáticamente la Próxima Cita y Acuerdos visibles para el Alumno
+    raw_actions = [line.strip() for line in (answers.get("q12") or "").split("\n") if line.strip()]
+    if not raw_actions and answers.get("q12"):
+        raw_actions = [answers.get("q12")]
+    prog.active_commitments = json.dumps({
+        "next_date": answers.get("followup", "Por confirmar con el Coach"),
+        "meeting_link": answers.get("meeting_link", ""),
+        "goal": answers.get("q2", ""),
+        "items": [{"text": act, "done": False} for act in raw_actions]
+    })
+    db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/upload-resource")
+async def upload_library_resource(
+    request: Request, title: str = Form(...), category: str = Form("Desarrollo Personal"),
+    description: str = Form(""), is_public: int = Form(0), external_url: str = Form(""),
+    file: UploadFile = File(None), db: Session = Depends(get_db)
+):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    file_url = external_url.strip()
+    file_name = "Enlace externo"
+    if file and file.filename:
+        safe_name = f"{int(datetime.now().timestamp())}_{file.filename.replace(' ', '_')}"
+        dest_path = os.path.join("uploads", safe_name)
+        with open(dest_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        file_url = f"/uploads/{safe_name}"
+        file_name = file.filename
+    db.add(LibraryResource(title=title, category=category, description=description, file_url=file_url, file_name=file_name, is_public=int(is_public)))
+    db.commit()
+    return RedirectResponse(url="/dashboard", status_code=303)
+
+@app.post("/api/coach/toggle-resource-access")
+async def toggle_resource_access(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    res = db.query(LibraryResource).filter(LibraryResource.id == int(payload["resource_id"])).first()
+    allowed = json.loads(res.allowed_user_ids) if res.allowed_user_ids else []
+    uid = int(payload["student_id"])
+    if payload["enabled"] and uid not in allowed:
+        allowed.append(uid)
+    elif not payload["enabled"] and uid in allowed:
+        allowed.remove(uid)
+    res.allowed_user_ids = json.dumps(allowed)
+    db.commit()
+    return {"status": "ok"}
+
+@app.delete("/api/coach/delete-resource/{res_id}")
+async def delete_resource(res_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    res = db.query(LibraryResource).filter(LibraryResource.id == res_id).first()
+    if res:
+        db.delete(res)
+        db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/create-company")
+async def create_company(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    db.add(Company(name=payload["name"], industry=payload.get("industry", "Empresarial")))
+    db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/assign-relations")
+async def assign_relations(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    student = db.query(User).filter(User.id == int(payload["student_id"])).first()
+    if "role" in payload and payload["role"] in ["alumno", "empresa_admin"]:
+        student.role = payload["role"]
+    if "company_id" in payload:
+        student.company_id = int(payload["company_id"]) if payload["company_id"] else None
+    if "partner_id" in payload:
+        new_partner_id = int(payload["partner_id"]) if payload["partner_id"] else None
+        student.partner_id = new_partner_id
+        if new_partner_id:
+            partner = db.query(User).filter(User.id == new_partner_id).first()
+            if partner:
+                partner.partner_id = student.id
+    db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/update-permissions")
+async def update_student_permissions(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    prog = db.query(UserProgress).filter(UserProgress.user_id == int(payload["student_id"])).first()
+    prog.permissions = json.dumps(payload["permissions"])
+    db.commit()
+    return {"status": "ok"}
+
+@app.post("/api/coach/create-activity")
+async def create_activity(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    payload = await request.json()
+    target_u = payload.get("target_user_id")
+    target_c = payload.get("target_company_id")
+    db.add(DailyActivity(title=payload["title"], area=payload.get("area", "CRECIMIENTO PERSONAL"), instructions=payload["instructions"], target_user_id=int(target_u) if target_u else None, target_company_id=int(target_c) if target_c else None))
+    db.commit()
+    return {"status": "ok"}
+
+@app.delete("/api/coach/delete-activity/{activity_id}")
+async def delete_activity(activity_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user or user.role != "coach":
+        raise HTTPException(status_code=403, detail="No autorizado")
+    act = db.query(DailyActivity).filter(DailyActivity.id == activity_id).first()
+    if act:
+        db.delete(act)
+        db.commit()
+    return {"status": "ok"}

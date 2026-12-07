@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación 360° de Liderazgo · {{ target_user.full_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6">
+    <div class="border-b border-slate-800 pb-4">
+      <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Método Cañongo · Feedback 360° Confidencial</span>
+      <h1 class="text-2xl font-extrabold mt-1">Evaluación de Liderazgo: {{ target_user.full_name }}</h1>
+      <p class="text-xs text-slate-400 mt-1">Tus respuestas son 100% anónimas y se promediarán para apoyar su desarrollo ejecutivo.</p>
+    </div>
+
+    {% if submitted %}
+    <div class="bg-emerald-950/50 border border-emerald-500/40 rounded-2xl p-6 text-center space-y-2">
+      <div class="text-3xl">✅</div>
+      <h2 class="text-lg font-bold text-emerald-300">¡Gracias por tu retroalimentación!</h2>
+      <p class="text-xs text-slate-300">Tu evaluación anónima ha sido registrada correctamente.</p>
+    </div>
+    {% else %}
+    <form method="POST" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {% set competencies = [
+          "Visión Estratégica", "Delegación y Empoderamiento", "Inteligencia Emocional",
+          "Comunicación Ejecutiva", "Gestión de Conflictos", "Innovación y Cambio",
+          "Ejecución y Resultados", "Desarrollo de Talento"
+        ] %}
+        {% for comp in competencies %}
+        <div class="bg-slate-800/70 border border-slate-700 p-3.5 rounded-xl">
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span>{{ comp }}</span>
+            <span id="lbl-{{ loop.index0 }}" class="text-amber-400">7 / 10</span>
+          </div>
+          <input type="range" name="score_{{ loop.index0 }}" min="1" max="10" value="7"
+            oninput="document.getElementById('lbl-{{ loop.index0 }}').innerText = this.value + ' / 10'"
+            class="w-full accent-amber-500 cursor-pointer" />
+        </div>
+        {% endfor %}
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">1. ¿Cuál consideras que es su mayor fortaleza como líder?</label>
+        <input type="text" name="strength" required placeholder="Escribe brevemente..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">2. ¿Qué única mejora elevaría aún más el impacto de su liderazgo?</label>
+        <input type="text" name="improvement" required placeholder="Sugerencia constructiva..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+      </div>
+
+      <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer transition">
+        Enviar Evaluación Anónima
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</body>
+</html>

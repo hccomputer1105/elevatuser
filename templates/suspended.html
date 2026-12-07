@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suscripción Vencida · ElevaTuVida | Método Cañongo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+  <div class="w-full max-w-lg bg-slate-900 border border-rose-500/40 rounded-3xl p-8 shadow-2xl text-center space-y-6">
+    <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-3xl">
+      🔒
+    </div>
+
+    <div>
+      <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Método Cañongo · ElevaTuVida</span>
+      <h1 class="text-2xl font-extrabold mt-1">Tu suscripción requiere renovación</h1>
+      <p class="text-sm text-slate-300 mt-2">
+        Hola, <strong>{{ user.full_name }}</strong>. Tu acceso a la plataforma se encuentra temporalmente pausado
+        (fecha de corte: <span class="text-rose-400 font-semibold">{{ expires_at }}</span>).
+      </p>
+    </div>
+
+    <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-4 text-xs text-slate-300 text-left space-y-1.5">
+      <p class="text-emerald-400 font-bold">✓ Tu progreso está 100% respaldado</p>
+      <p>Tu Rueda de la Vida, Mapa de Sueños, ejercicios y avances siguen guardados de forma segura. En cuanto se confirme tu pago, tu Coach reactivará tu acceso de inmediato.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+      <a href="https://wa.me/?text=Hola%20Coach,%20soy%20{{ user.full_name }}%20({{ user.email }}).%20Quiero%20renovar%20mi%20suscripci%C3%B3n%20en%20ElevaTuVida." target="_blank"
+        class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+        💬 Reportar Pago por WhatsApp
+      </a>
+      <a href="/logout"
+        class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+        Cerrar Sesión
+      </a>
+    </div>
+  </div>
+</body>
+</html>

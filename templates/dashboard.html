@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ElevaTuVida · Método Cañongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row">
+    <!-- Barra Lateral -->
+    <aside class="w-full md:w-72 bg-slate-900 border-b md:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0">
+      <div>
+        <div class="mb-5">
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Método Cañongo</span>
+          <h2 class="text-xl font-extrabold text-white">ElevaTuVida</h2>
+          <p class="text-xs text-slate-400 mt-1">Hola, <strong class="text-slate-200">{{ user.full_name }}</strong></p>
+          {% if user.role == 'coach' %}
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-amber-500 text-slate-950">👑 Administrador · Coach</span>
+          {% elif user.role == 'empresa_admin' %}
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">🏢 Director / Sponsor Empresa</span>
+          {% else %}
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🎯 Participante</span>
+          {% endif %}
+        </div>
+
+        <nav class="space-y-1 text-sm" id="nav-menu">
+          {% if user.role == 'coach' %}
+          <button onclick="showTab('coach')" data-tab="coach" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition">👑 Admin · Alumnos y Libros</button>
+          <button onclick="showTab('coach_evolution')" data-tab="coach_evolution" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 font-semibold transition">📈 Evolución y Reportes PDF</button>
+          <button onclick="showTab('initial_session')" data-tab="initial_session" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 font-semibold transition">🎙️ Sesiones 1 a 1 (Coach)</button>
+          {% endif %}
+
+          {% if user.role in ['coach', 'empresa_admin'] %}
+          <button onclick="showTab('company_dash')" data-tab="company_dash" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'empresa_admin' else 'text-purple-300 hover:bg-slate-800' }} transition">🏢 Dashboard Consultoría B2B</button>
+          {% endif %}
+
+          <button onclick="showTab('daily')" data-tab="daily" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'alumno' else 'text-slate-300 hover:bg-slate-800' }} transition flex justify-between items-center">
+            <span>🔥 Actividades y Cita</span>
+            <span id="badge-pending" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold">0</span>
+          </button>
+
+          <button onclick="showTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition">📊 Mi Evolución</button>
+
+          {% if perms.library %}
+          <button onclick="showTab('library')" data-tab="library" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center">
+            <span>📚 Libros y Material</span>
+            <span id="badge-books" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
+          </button>
+          {% endif %}
+
+          <div class="pt-2.5 mt-2 border-t border-slate-800">
+            <span class="px-3 text-[10px] uppercase tracking-wider text-amber-400/80 font-bold">Diagnósticos Visuales</span>
+            {% if perms.wheel %}<button onclick="showTab('wheel')" data-tab="wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎡 Rueda de la Vida</button>{% endif %}
+            {% if perms.vision %}<button onclick="showTab('vision')" data-tab="vision" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🗺️ Mapa de Vida 2026</button>{% endif %}
+            {% if perms.tool_ikigai %}<button onclick="showTab('tool_ikigai')" data-tab="tool_ikigai" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧭 Brújula Ikigai</button>{% endif %}
+            {% if perms.tool_leadership_wheel %}<button onclick="showTab('tool_leadership_wheel')" data-tab="tool_leadership_wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎖️ Rueda Liderazgo + 360°</button>{% endif %}
+            {% if perms.abcd %}<button onclick="showTab('action')" data-tab="action" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⏱️ Plan ABCD</button>{% endif %}
+          </div>
+
+          {% if perms.ex_circle or perms.ex_levels or perms.ex_focus %}
+          <div class="pt-2.5 mt-2 border-t border-slate-800">
+            <span class="px-3 text-[10px] uppercase tracking-wider text-sky-400/80 font-bold">Ejercicios Guiados</span>
+            {% if perms.ex_circle %}<button onclick="showTab('ex_circle')" data-tab="ex_circle" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⭕ Círculo de la Excelencia</button>{% endif %}
+            {% if perms.ex_levels %}<button onclick="showTab('ex_levels')" data-tab="ex_levels" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🪜 Niveles Lógicos</button>{% endif %}
+            {% if perms.ex_focus %}<button onclick="showTab('ex_focus')" data-tab="ex_focus" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎯 Focalización (7 Días)</button>{% endif %}
+          </div>
+          {% endif %}
+
+          {% if perms.mod_personal or perms.mod_org or perms.mod_couple %}
+          <div class="pt-2.5 mt-2 border-t border-slate-800">
+            <span class="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Programas de Coaching</span>
+            {% if perms.mod_personal %}<button onclick="showTab('mod_personal')" data-tab="mod_personal" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧠 Desarrollo Personal</button>{% endif %}
+            {% if perms.mod_org %}<button onclick="showTab('mod_org')" data-tab="mod_org" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🏢 Coaching Organizacional</button>{% endif %}
+            {% if perms.mod_couple %}<button onclick="showTab('mod_couple')" data-tab="mod_couple" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">❤️ Coaching de Pareja</button>{% endif %}
+          </div>
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800 mt-4 space-y-2">
+        {% if user.role != 'coach' %}
+        <div class="text-[11px] text-amber-300 text-center">⏳ Suscripción: {{ days_left }} días vigentes</div>
+        {% endif %}
+        <div id="sync-status" class="text-[11px] text-emerald-400 text-center">● Guardado automático activo</div>
+        <a href="/logout" class="block w-full text-center py-2 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-xs text-slate-300 transition">Cerrar Sesión</a>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 p-5 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+
+      <!-- 1. PANEL ADMINISTRADOR (COACH) -->
+      {% if user.role == 'coach' %}
+      <section id="tab-coach" class="tab-section space-y-8">
+        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
+          <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Centro de Control · Coach Administrador</span>
+          <h1 class="text-2xl md:text-3xl font-bold mt-1">Gestión de Participantes, Suscripciones y Biblioteca</h1>
+        </div>
+
+        <!-- Subir Libros -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+          <h3 class="text-lg font-bold text-amber-400">📚 Subir Libros y Material de Apoyo (PDF / Guías)</h3>
+          <form action="/api/coach/upload-resource" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input name="title" type="text" required placeholder="Título del Libro o Manual" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <select name="category" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+              <option value="Desarrollo Personal">Desarrollo Personal</option>
+              <option value="Coaching Organizacional">Coaching Organizacional</option>
+              <option value="Coaching de Pareja">Coaching de Pareja</option>
+              <option value="Manual de Trabajo">Manual de Trabajo</option>
+            </select>
+            <input name="file" type="file" accept=".pdf,.epub,.doc,.docx,.xlsx,.zip" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300" />
+            <select name="is_public" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+              <option value="0">🔒 Solo alumnos que yo habilite</option>
+              <option value="1">🌎 Visible para todos los alumnos</option>
+            </select>
+            <input name="description" type="text" placeholder="Descripción o instrucciones de lectura..." class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <input name="external_url" type="url" placeholder="O enlace externo (Google Drive / PDF)" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">⬆️ Publicar Material</button>
+          </form>
+          <div id="coach-resources-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+        </div>
+
+        <!-- Crear Empresa B2B -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-purple-400">🏢 Registrar Nueva Empresa Cliente (Consultoría Organizacional)</h3>
+          <form onsubmit="createCompany(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="comp-name" type="text" required placeholder="Nombre de la Empresa" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <input id="comp-industry" type="text" placeholder="Sector / Industria" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <button type="submit" class="py-2 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-sm cursor-pointer">+ Crear Empresa</button>
+          </form>
+        </div>
+
+        <!-- Lista de Alumnos -->
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-white">👥 Participantes · Suscripción, Permisos y Vínculos</h3>
+          <div id="coach-students-grid" class="grid grid-cols-1 gap-6"></div>
+        </div>
+
+        <!-- Publicar Actividades -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="publishActivity(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-amber-400">➕ Publicar Actividad Diaria</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-slate-400 mb-1">Destinatario</label><select id="act-target" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Área / Enfoque</label><select id="act-area" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select></div>
+            </div>
+            <input id="act-title" type="text" required placeholder="Título de la Actividad" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <textarea id="act-instructions" rows="3" required placeholder="Instrucciones..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">Publicar Actividad</button>
+          </form>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold">📋 Actividades Diarias Activas</h3>
+            <div id="coach-activities-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD DE EVOLUCIÓN + FEEDBACK DEL COACH + PDF -->
+      <section id="tab-coach_evolution" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">Auditoría, Retroalimentación y Entregables</span>
+            <h1 class="text-2xl md:text-3xl font-bold mt-1">📈 Evolución Individual por Participante</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="evo-student-select" onchange="renderCoachStudentEvolution()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm font-semibold text-white outline-none"></select>
+            <button onclick="downloadStudentPDFReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg">📄 Descargar Reporte PDF</button>
+          </div>
+        </div>
+        <div id="coach-evo-content" class="space-y-6"></div>
+      </section>
+
+      <!-- 3. SESIONES 1 A 1 DEL COACH -->
+      <section id="tab-initial_session" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Bitácora Confidencial del Coach</span>
+            <h1 class="text-2xl font-bold mt-1">🎙️ Sesiones de Coaching (Inicial y Seguimientos)</h1>
+            <p class="text-xs text-slate-400 mt-1">Al guardar la sesión, los compromisos y la fecha de próxima cita se envían automáticamente al panel del alumno.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="session-student-select" onchange="renderStudentSessionsHistory()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-sm font-semibold text-white outline-none"></select>
+            <button type="button" onclick="fillSessionExample()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 cursor-pointer">💡 Cargar Ejemplo Guía</button>
+          </div>
+        </div>
+
+        <div id="student-sessions-history-box" class="space-y-3"></div>
+
+        <form id="initial-session-form" onsubmit="saveCoachingSession(event)" class="space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+              <h3 class="text-lg font-bold text-amber-400">Nueva Ficha de Sesión · Fase I: Descubrir el Objetivo</h3>
+              <select id="session-type" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
+                <option value="Sesión 1 · Evaluación Inicial">Sesión 1 · Evaluación Inicial</option>
+                <option value="Sesión de Seguimiento">Sesión de Seguimiento</option>
+                <option value="Sesión Ejecutiva / Cierre">Sesión Ejecutiva / Cierre</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-xs text-slate-300 mb-1">1. ¿Qué área te gustaría trabajar hoy?</label><input id="s-q1" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">2. ¿Tienes algún objetivo en mente?</label><input id="s-q2" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">3. ¿Concretamente qué quieres conseguir?</label><textarea id="s-q3" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">4. ¿Qué indicadores te dirán que lo lograste?</label><textarea id="s-q4" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-sky-400">Fase II · Explorar la Situación Actual</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-xs text-slate-300 mb-1">5. ¿Cómo es tu situación en este momento?</label><textarea id="s-q5" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">6. ¿Qué obstáculos o conflictos encuentras?</label><textarea id="s-q6" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">7. ¿Cómo te percibes a ti mismo?</label><input id="s-q7" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">8. ¿A quiénes afectas con esta situación?</label><input id="s-q8" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div class="md:col-span-2"><label class="block text-xs text-slate-300 mb-1">9. ¿Cómo se sienten estas personas?</label><input id="s-q9" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-purple-400">Fase III y IV · Plan de Acción, Compromiso y Próxima Cita</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-xs text-slate-300 mb-1">10. ¿Cómo podrías arreglar esta situación?</label><textarea id="s-q10" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">11. ¿Qué necesitarías para hacerlo?</label><textarea id="s-q11" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-amber-300 font-semibold mb-1">12. Acciones concretas (se envían como checklist al alumno, una por línea):</label><textarea id="s-q12" rows="3" class="w-full p-3 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">13. ¿Cómo te enfocarías a que suceda?</label><input id="s-q13" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">14. ¿Cuándo vas a lograr tu objetivo?</label><input id="s-q14" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">15. Plan B si no se logra con lo planificado:</label><input id="s-q15" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">16. ¿Qué sientes al imaginar que ya lo lograste?</label><input id="s-q16" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div class="space-y-2">
+                <label class="block text-xs text-amber-300 font-semibold">📅 Fecha/Hora Próxima Cita (visible para el alumno):</label>
+                <input id="s-followup" type="text" placeholder="Ej. Viernes 18 Dic · 10:00 AM" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none" />
+                <input id="s-meeting-link" type="url" placeholder="Enlace Zoom / Google Meet (opcional)" class="w-full px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+            </div>
+            <div class="pt-3 flex justify-end">
+              <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">💾 Guardar Sesión y Enviar Acuerdos al Alumno</button>
+            </div>
+          </div>
+        </form>
+      </section>
+      {% endif %}
+
+      <!-- DASHBOARD B2B -->
+      {% if user.role in ['coach', 'empresa_admin'] %}
+      <section id="tab-company_dash" class="tab-section {{ '' if user.role == 'empresa_admin' else 'hidden' }} space-y-6">
+        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6">
+          <h1 class="text-2xl md:text-3xl font-bold">🏢 Dashboard Ejecutivo Organizacional</h1>
+        </div>
+        <div id="companies-overview-grid" class="grid grid-cols-1 gap-6"></div>
+      </section>
+      {% endif %}
+
+      <!-- ACTIVIDADES DIARIAS + TARJETA DE PRÓXIMA SESIÓN Y ACUERDOS -->
+      <section id="tab-daily" class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6">
+        <div id="student-next-session-card"></div>
+
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-sky-400 font-bold">Acompañamiento Diario</span>
+            <h1 class="text-2xl font-bold mt-1">Mis Actividades Diarias</h1>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0">
+            <div id="daily-progress-stat" class="text-xl font-extrabold text-emerald-400">0 / 0</div>
+            <div class="text-[11px] text-slate-400">Completadas</div>
+          </div>
+        </div>
+        <div id="daily-activities-feed" class="space-y-4"></div>
+      </section>
+
+      <!-- MI EVOLUCIÓN -->
+      <section id="tab-dashboard" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h1 class="text-2xl md:text-3xl font-bold">Bienvenido, {{ user.full_name }} · Visión 2026</h1>
+            <p class="text-sm text-slate-400 mt-1">Mide tu evolución real comparando tu punto de partida con tu estado actual.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {% if perms.wheel %}<button onclick="captureWheelBaseline()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">📸 Fijar Línea Base (Día 1)</button>{% endif %}
+            <button onclick="printMyExecutiveReport()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer">📄 Descargar Mi Reporte PDF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Promedio Rueda de la Vida</span><div id="kpi-wheel-avg" class="text-3xl font-extrabold text-amber-400 mt-1">5.3 / 10</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Apertura Aprendizaje</span><div id="kpi-mod-personal" class="text-3xl font-extrabold text-sky-400 mt-1">0%</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Coaching Organizacional</span><div id="kpi-mod-org" class="text-3xl font-extrabold text-purple-400 mt-1">0%</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400">Coaching de Pareja</span><div id="kpi-mod-couple" class="text-3xl font-extrabold text-rose-400 mt-1">0%</div></div>
+        </div>
+
+        {% if perms.wheel %}
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl">
+          <h3 class="font-bold text-base mb-1">Comparativa de Evolución · Línea Base (Día 1) vs. Actual</h3>
+          <div class="h-72 flex items-center justify-center"><canvas id="dashRadarChart"></canvas></div>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- BIBLIOTECA -->
+      {% if perms.library %}
+      <section id="tab-library" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-amber-950/50 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
+          <h1 class="text-2xl font-bold">📚 Biblioteca de Libros y Material Descargable</h1>
+        </div>
+        <div id="student-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+      {% endif %}
+
+      <!-- RUEDA DE LA VIDA -->
+      {% if perms.wheel %}
+      <section id="tab-wheel" class="tab-section hidden space-y-6">
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-2xl font-bold text-white">🎡 Rueda de la Vida Interactiva</h2>
+            <div class="flex gap-2 text-xs">
+              <span class="px-3 py-1 rounded bg-rose-950/60 border border-rose-800 text-rose-300">0-3: NADA</span>
+              <span class="px-3 py-1 rounded bg-amber-950/60 border border-amber-800 text-amber-300">4-7: INTERMEDIO</span>
+              <span class="px-3 py-1 rounded bg-emerald-950/60 border border-emerald-800 text-emerald-300">8-10: MÁXIMO</span>
+            </div>
+          </div>
+          <div class="bg-slate-800/70 border-l-4 border-amber-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-amber-300 text-sm block mb-1">💡 ¿Para qué sirve la Rueda de la Vida?</strong>
+            Es una radiografía visual de tu equilibrio actual en las 10 áreas fundamentales de tu existencia. Permite detectar qué áreas están "desinfladas" (puntajes ≤ 4) frenando el avance de las demás, ayudándote a elegir con claridad dónde enfocar tu energía este mes.
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" id="wheel-sliders"></div>
+          <div class="lg:col-span-2 space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-72 flex items-center justify-center"><canvas id="wheelRadarChart"></canvas></div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-64"><canvas id="wheelBarChart"></canvas></div></div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- MAPA DE VIDA CON SUBIDA DE FOTOS PROPIAS -->
+      {% if perms.vision %}
+      <section id="tab-vision" class="tab-section hidden space-y-6">
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-3">
+          <h2 class="text-2xl font-bold text-white">🗺️ Mapa de Vida · {{ user.full_name }}</h2>
+          <div class="bg-slate-800/70 border-l-4 border-emerald-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-emerald-300 text-sm block mb-1">💡 ¿Para qué sirve el Mapa de Vida (Vision Board)?</strong>
+            Traduce tus deseos en imágenes y afirmaciones concretas por área, activando tu enfoque selectivo para reconocer oportunidades diarias, sostener tu motivación y medir tu porcentaje real de avance.
+          </div>
+        </div>
+
+        <form onsubmit="addVisionItem(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+          <input id="vis-area" type="text" required placeholder="Área (Ej. Negocio, Salud, Familia)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <input id="vis-title" type="text" required placeholder="Meta / Afirmación" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <div>
+            <label class="block text-[10px] text-amber-300 mb-0.5">📸 Sube tu foto (PC o Celular):</label>
+            <input id="vis-file" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white cursor-pointer" />
+          </div>
+          <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">+ Agregar al Mapa</button>
+        </form>
+        <div id="vision-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+      {% endif %}
+
+      <!-- BRÚJULA IKIGAI -->
+      {% if perms.tool_ikigai %}
+      <section id="tab-tool_ikigai" class="tab-section hidden space-y-6">
+        <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3">
+          <h1 class="text-2xl font-bold text-white">🧭 Brújula Ikigai: Alineación de Propósito y Vocación</h1>
+          <div class="bg-slate-800/70 border-l-4 border-sky-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-sky-300 text-sm block mb-1">💡 ¿Para qué sirve la Brújula Ikigai?</strong>
+            Te ayuda a encontrar el punto exacto donde convergen tu pasión, tu talento natural, el impacto que aportas a otros y tu prosperidad económica.
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-rose-400"><span>1. Lo que AMAS hacer</span><span id="iki-v1">6/10</span></div><input id="iki-s1" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-rose-500" /><textarea id="iki-t1" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-amber-400"><span>2. En lo que eres BUENO</span><span id="iki-v2">6/10</span></div><input id="iki-s2" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-amber-500" /><textarea id="iki-t2" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-emerald-400"><span>3. Lo que el MUNDO NECESITA</span><span id="iki-v3">6/10</span></div><input id="iki-s3" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-emerald-500" /><textarea id="iki-t3" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-sky-400"><span>4. Por lo que te pueden PAGAR</span><span id="iki-v4">6/10</span></div><input id="iki-s4" type="range" min="1" max="10" value="6" oninput="saveIkigai()" class="w-full accent-sky-500" /><textarea id="iki-t4" rows="3" oninput="saveIkigai()" class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+        </div>
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-2">
+          <label class="block text-xs font-bold uppercase text-amber-400">✨ Declaración Central de mi Ikigai:</label>
+          <input id="iki-purpose" type="text" oninput="saveIkigai()" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- RUEDA DEL LIDERAZGO + EVALUACIÓN 360° -->
+      {% if perms.tool_leadership_wheel %}
+      <section id="tab-tool_leadership_wheel" class="tab-section hidden space-y-6">
+        <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap justify-between items-start gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-purple-400 font-bold">Diagnóstico Ejecutivo + Feedback de Equipo</span>
+              <h1 class="text-2xl font-bold text-white">🎖️ Rueda del Liderazgo y Evaluación 360°</h1>
+            </div>
+            <div class="bg-slate-800 border border-purple-500/40 p-3 rounded-xl text-xs space-y-1">
+              <div class="font-bold text-purple-300">🔗 Enlace 360° Anónimo para tu Equipo:</div>
+              <div class="flex items-center gap-2">
+                <input id="link-360-input" type="text" readonly value="" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 w-56" />
+                <button type="button" onclick="copy360Link()" class="px-3 py-1 rounded bg-purple-500 text-slate-950 font-bold cursor-pointer">Copiar</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400">Comparte ese enlace con 3 a 5 colaboradores (no necesitan crear cuenta). Sus respuestas anónimas aparecerán superpuestas en morado frente a tu autoevaluación.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div id="lead-wheel-sliders" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"></div>
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex items-center justify-center">
+              <div class="h-80 w-full flex items-center justify-center"><canvas id="leadRadarChart"></canvas></div>
+            </div>
+            <div id="feedback-360-comments" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- PLAN ABCD -->
+      {% if perms.abcd %}
+      <section id="tab-action" class="tab-section hidden space-y-6">
+        <h2 class="text-2xl font-bold">Matriz de Gestión del Tiempo (ABCD)</h2>
+        <form onsubmit="addAbcdTask(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input id="task-name" type="text" required placeholder="Tarea" class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <select id="task-type" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+            <option value="A">Tipo A · Hacer Ya</option><option value="B">Tipo B · Programar</option><option value="C">Tipo C · Delegar</option><option value="D">Tipo D · Ignorar</option>
+          </select>
+          <input id="task-planned" type="number" min="1" required placeholder="Min. previstos" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer">+ Añadir</button>
+        </form>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-800/70 text-slate-300 text-xs uppercase">
+              <tr><th class="p-3.5">Tarea</th><th class="p-3.5">Tipo</th><th class="p-3.5">Previsto</th><th class="p-3.5">Dedicado</th><th class="p-3.5">Eficiencia</th><th class="p-3.5">Acción</th></tr>
+            </thead>
+            <tbody id="abcd-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- EJERCICIOS GUIADOS -->
+      {% if perms.ex_circle %}
+      <section id="tab-ex_circle" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6"><h1 class="text-2xl font-bold">⭕ Círculo de la Excelencia</h1></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+            <div id="circle-visual" class="w-44 h-44 rounded-full border-8 border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center p-4 transition-all"><span class="text-[10px] uppercase text-slate-300">Mi Círculo</span><strong id="circle-preview-resources" class="text-xs text-white mt-1">Confianza · Liderazgo · Fe</strong></div>
+            <div class="flex justify-center gap-2">
+              <button type="button" onclick="setCircleColor('#fbbf24', 'rgba(251,191,36,0.35)')" class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#38bdf8', 'rgba(56,189,248,0.35)')" class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#34d399', 'rgba(52,211,153,0.35)')" class="w-6 h-6 rounded-full bg-emerald-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#c084fc', 'rgba(192,132,252,0.35)')" class="w-6 h-6 rounded-full bg-purple-400 cursor-pointer"></button>
+            </div>
+          </div>
+          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div><label class="block text-xs text-amber-300 mb-1">1. Recursos y talentos en tu círculo:</label><input id="cir-resources" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+            <div><label class="block text-xs text-sky-300 mb-1">2. Experiencia cumbre (Ancla):</label><textarea id="cir-memory" rows="3" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div><label class="block text-xs text-purple-300 mb-1">3. Situación donde lo activarás:</label><input id="cir-situation" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+            <div><label class="block text-xs text-emerald-300 mb-1">4. Acompasamiento a futuro:</label><textarea id="cir-feeling" rows="2" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if perms.ex_levels %}
+      <section id="tab-ex_levels" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"><h1 class="text-2xl font-bold">🪜 Ejercicio de Alineación de los Niveles Lógicos</h1></div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div><label class="block text-xs font-bold text-amber-400 mb-1">Paso 1 · Objetivo:</label><input id="lvl-goal" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 2 · Medio Ambiente</span><textarea id="lvl-env" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 3 · Conductas</span><textarea id="lvl-beh" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-indigo-400">Paso 4 · Capacidades</span><textarea id="lvl-cap" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-purple-400">Paso 5 · Creencias y Valores</span><textarea id="lvl-bel" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-amber-400">Paso 6 · Identidad</span><textarea id="lvl-id" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-emerald-400">Paso 7 · Trascendencia</span><textarea id="lvl-spi" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+          </div>
+          <div><label class="block text-xs font-bold text-emerald-300 mb-1">Pasos 8 y 9 · Integración:</label><input id="lvl-integration" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if perms.ex_focus %}
+      <section id="tab-ex_focus" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex justify-between items-center">
+          <h1 class="text-2xl font-bold">🎯 Focalización de la Atención (7 Días)</h1>
+          <button type="button" onclick="resetFocusChallenge()" class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold cursor-pointer">↻ Reiniciar Día 1</button>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div id="focus-days-grid" class="grid grid-cols-2 sm:grid-cols-7 gap-2.5"></div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-rose-400">1. Reformulación</h3><textarea id="foc-reframe" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-amber-400">2. Ritual Mañana</h3><textarea id="foc-morning" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-sky-400">3. Ritual Noche</h3><textarea id="foc-night" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- PROGRAMAS DE COACHING -->
+      <section id="tab-mod_personal" class="tab-section hidden space-y-6"></section>
+      <section id="tab-mod_org" class="tab-section hidden space-y-6"></section>
+      <section id="tab-mod_couple" class="tab-section hidden space-y-6"></section>
+    </main>
+
+    <script>
+      const AREAS = ["CRECIMIENTO PERSONAL", "NEGOCIO", "FAMILIA", "SALUD", "AMIGOS", "RECREACION", "AMOR", "CONTRIBUCION", "FINANZAS", "ESPIRITUAL"];
+      const LEAD_AREAS = ["Visión Estratégica", "Delegación y Empoderamiento", "Inteligencia Emocional", "Comunicación Ejecutiva", "Gestión de Conflictos", "Innovación y Cambio", "Ejecución y Resultados", "Desarrollo de Talento"];
+
+      const PERM_LABELS = {
+        wheel: "🎡 Rueda de la Vida", vision: "🗺️ Mapa de Vida", tool_ikigai: "🧭 Brújula Ikigai",
+        tool_leadership_wheel: "🎖️ Rueda Liderazgo + 360°", abcd: "⏱️ Plan ABCD", library: "📚 Biblioteca Libros",
+        ex_circle: "⭕ Círculo Excelencia", ex_levels: "🪜 Niveles Lógicos", ex_focus: "🎯 Focalización 7d",
+        mod_personal: "🧠 Mód. Personal", mod_org: "🏢 Mód. Empresa", mod_couple: "❤️ Mód. Pareja"
+      };
+
+      const LEARNING_ENEMIES = [
+        "1. Incapacidad de admitir 'No sé'", "2. Creer que 'dado quien soy, no puedo aprender esto'",
+        "3. Fenómeno de la ceguera (no saber que no sé)", "4. Querer tener siempre la razón",
+        "5. Resignación ('esto nunca va a cambiar')", "6. Trivialidad (tomarse todo a la ligera)",
+        "7. Gravedad / Solemnidad excesiva", "8. Excluir el cuerpo y la postura del aprendizaje",
+        "9. Excluir las emociones y estados de ánimo", "10. Confundir 'tener información' con 'saber hacer'",
+        "11. No dar autoridad a nadie para que me enseñe", "12. No darse tiempo para practicar",
+        "13. Desconfianza crónica", "14. Impaciencia (querer resultados sin proceso)",
+        "15. Olvidar el cuerpo emocional de la gratitud"
+      ];
+      const SER_DOMAINS = ["Cuerpo y Energía", "Gestión Emocional", "Logro de Resultados", "Familia y Vínculos", "Profesión / Negocio"];
+      const COUPLE_DIAGNOSTIC_ITEMS = [
+        { text: "1. Expreso mis molestias sin atacar el carácter de mi pareja" },
+        { text: "2. Mantengo el respeto y admiración en momentos de desacuerdo" },
+        { text: "3. Escucho sin ponerme a la defensiva ni contraatacar" },
+        { text: "4. Permanezco presente emocionalmente sin aplicar 'ley del hielo'" },
+        { text: "5. Respondo con interés a los intentos de conexión diaria" },
+        { text: "6. Conversamos con claridad sobre finanzas y responsabilidades" },
+        { text: "7. Dedicamos tiempo de calidad exclusivo cada semana" },
+        { text: "8. Compartimos metas claras como proyecto de vida en común" }
+      ];
+      const ORG_DIAGNOSTIC_ITEMS = [
+        "1. Claridad Estratégica: Todo el equipo conoce las prioridades del trimestre",
+        "2. Seguridad Psicológica: Se expresan ideas o errores sin temor",
+        "3. Delegación Efectiva: Los líderes empoderan sin micromanagement",
+        "4. Accountability: Las promesas y plazos se cumplen",
+        "5. Coordinación entre Áreas: Pedidos y ofertas fluyen sin fricción",
+        "6. Gestión Constructiva de Conflictos: Foco en soluciones",
+        "7. Desarrollo de Talento: Acompañamiento y feedback continuo",
+        "8. Sostenibilidad y Energía: Ritmo saludable sin burnout"
+      ];
+
+      let state = {
+        wheel_scores: {{ progress.wheel_scores | safe }},
+        wheel_baseline: {{ (progress.wheel_baseline if progress.wheel_baseline else '{}') | safe }},
+        vision_board: {{ progress.vision_board | safe }},
+        abcd_tasks: {{ progress.abcd_tasks | safe }},
+        coaching_modules: {{ progress.coaching_modules | safe }},
+        pn_exercises: {{ progress.pn_exercises | safe }},
+        completed_activities: {{ progress.completed_activities | safe }},
+        active_commitments: {{ (progress.active_commitments if progress.active_commitments else '{}') | safe }}
+      };
+
+      const userToken360 = "{{ user.token_360 or '' }}";
+      const feedback360List = {{ (progress.feedback_360 if progress.feedback_360 else '[]') | safe }};
+      const userPerms = {{ perms_json | safe }};
+      const activitiesList = {{ activities_json | safe }};
+      const resourcesList = {{ resources_json | safe }};
+      const companiesList = {{ companies_json | safe }};
+      const partnerComparison = {{ partner_json | safe }};
+      const studentsList = {{ students_json | safe }};
+
+      if (!Object.keys(state.wheel_baseline).length) state.wheel_baseline = { ...state.wheel_scores };
+      if (!state.vision_board.length) state.vision_board = [{ area: "NEGOCIO", title: "Escalar mi proyecto y liderazgo", progress: 45, img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80" }];
+      if (!state.abcd_tasks.length) state.abcd_tasks = [{ name: "Planear mi semana y revisar metas", type: "A", planned: 45, actual: 45 }];
+
+      let radarDash, radarMain, barMain, coachEvoChart, leadRadarChart;
+
+      async function syncToServer() {
+        const badge = document.getElementById("sync-status");
+        badge.innerText = "↻ Guardando...";
+        await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
+        badge.innerText = "● Guardado automático activo";
+        updateKPIs();
+      }
+
+      function showTab(tabId) {
+        document.querySelectorAll(".tab-section").forEach((s) => s.classList.add("hidden"));
+        const target = document.getElementById("tab-" + tabId);
+        if (target) target.classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.className = active
+            ? "nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition flex justify-between items-center"
+            : "nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center";
+        });
+      }
+
+      function captureWheelBaseline() {
+        state.wheel_baseline = { ...state.wheel_scores };
+        updateCharts();
+        syncToServer();
+        alert("¡Línea base (Día 1) actualizada!");
+      }
+
+      // --- TARJETA DE PRÓXIMA SESIÓN Y ACUERDOS VISIBLES PARA EL ALUMNO ---
+      function renderStudentNextSessionCard() {
+        const box = document.getElementById("student-next-session-card");
+        if (!box) return;
+        const c = state.active_commitments;
+        if (!c || !c.next_date) return;
+
+        box.innerHTML = `
+          <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">📅 Tu Próxima Sesión 1 a 1 con el Coach</span>
+                <h2 class="text-xl font-bold text-white mt-0.5">${c.next_date}</h2>
+                ${c.goal ? `<p class="text-xs text-slate-300 mt-1"><strong>Objetivo activo:</strong> ${c.goal}</p>` : ""}
+              </div>
+              ${c.meeting_link ? `<a href="${c.meeting_link}" target="_blank" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">🎥 Entrar a Videollamada</a>` : ""}
+            </div>
+            ${c.items && c.items.length ? `
+              <div class="pt-3 border-t border-slate-800 space-y-2">
+                <div class="text-xs font-semibold text-emerald-300">✅ Tus Acuerdos y Compromisos para esta semana:</div>
+                ${c.items.map((it, idx) => `
+                  <label class="flex items-center gap-2.5 bg-slate-800/70 p-2.5 rounded-xl text-xs cursor-pointer">
+                    <input type="checkbox" ${it.done ? "checked" : ""} onchange="toggleCommitmentItem(${idx}, this.checked)" class="accent-emerald-500 w-4 h-4" />
+                    <span class="${it.done ? "line-through text-slate-500" : "text-slate-200"}">${it.text}</span>
+                  </label>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      function toggleCommitmentItem(idx, checked) {
+        state.active_commitments.items[idx].done = checked;
+        renderStudentNextSessionCard();
+        syncToServer();
+      }
+
+      // --- SUBIDA DE FOTOS PROPIAS AL MAPA DE VIDA ---
+      function compressImageToDataURL(file, maxWidth = 700) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const scale = Math.min(1, maxWidth / img.width);
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function addVisionItem(e) {
+        e.preventDefault();
+        const fileInput = document.getElementById("vis-file");
+        let imgData = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80";
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          imgData = await compressImageToDataURL(fileInput.files[0]);
+        }
+        state.vision_board.push({
+          area: document.getElementById("vis-area").value.toUpperCase(),
+          title: document.getElementById("vis-title").value,
+          img: imgData,
+          progress: 10
+        });
+        e.target.reset();
+        renderVisionBoard();
+        syncToServer();
+      }
+
+      function renderVisionBoard() {
+        const g = document.getElementById("vision-grid");
+        if (!g) return;
+        g.innerHTML = state.vision_board.map((item, idx) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <img src="${item.img}" class="w-full h-44 object-cover" />
+            <div class="p-4 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">${item.area}</span>
+                <span class="text-xs font-bold text-emerald-400">${item.progress}%</span>
+              </div>
+              <h4 class="font-bold text-base">${item.title}</h4>
+              <input type="range" min="0" max="100" value="${item.progress}" onchange="updateVisionProgress(${idx}, this.value)" class="w-full accent-emerald-500" />
+              <button onclick="removeVision(${idx})" class="text-[11px] text-rose-400 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      function updateVisionProgress(idx, val) { state.vision_board[idx].progress = parseInt(val); renderVisionBoard(); syncToServer(); }
+      function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoard(); syncToServer(); }
+
+      // --- BRÚJULA IKIGAI ---
+      function initIkigai() {
+        if (!document.getElementById("iki-purpose")) return;
+        const ik = state.pn_exercises.ikigai || { s1: 6, t1: "", s2: 6, t2: "", s3: 6, t3: "", s4: 6, t4: "", purpose: "" };
+        state.pn_exercises.ikigai = ik;
+        [1, 2, 3, 4].forEach((n) => {
+          document.getElementById("iki-s" + n).value = ik["s" + n] || 6;
+          document.getElementById("iki-v" + n).innerText = (ik["s" + n] || 6) + "/10";
+          document.getElementById("iki-t" + n).value = ik["t" + n] || "";
+        });
+        document.getElementById("iki-purpose").value = ik.purpose || "";
+      }
+      function saveIkigai() {
+        const ik = { purpose: document.getElementById("iki-purpose").value };
+        [1, 2, 3, 4].forEach((n) => {
+          ik["s" + n] = parseInt(document.getElementById("iki-s" + n).value);
+          document.getElementById("iki-v" + n).innerText = ik["s" + n] + "/10";
+          ik["t" + n] = document.getElementById("iki-t" + n).value;
+        });
+        state.pn_exercises.ikigai = ik;
+        syncToServer();
+      }
+
+      // --- RUEDA DEL LIDERAZGO + EVALUACIÓN 360° ---
+      function initLeadershipWheel() {
+        const container = document.getElementById("lead-wheel-sliders");
+        if (!container) return;
+        const linkInp = document.getElementById("link-360-input");
+        if (linkInp) linkInp.value = `${window.location.origin}/360/${userToken360}`;
+
+        if (!state.pn_exercises.leadership_wheel) {
+          state.pn_exercises.leadership_wheel = { "Visión Estratégica": 6, "Delegación y Empoderamiento": 5, "Inteligencia Emocional": 6, "Comunicación Ejecutiva": 6, "Gestión de Conflictos": 5, "Innovación y Cambio": 6, "Ejecución y Resultados": 7, "Desarrollo de Talento": 5 };
+        }
+        renderLeadershipWheelSliders();
+
+        const selfVals = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 5);
+        const datasets = [{ label: "Autoevaluación", data: selfVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }];
+
+        if (feedback360List.length > 0) {
+          const teamAvgVals = LEAD_AREAS.map((comp) => {
+            const sum = feedback360List.reduce((acc, item) => acc + (item.scores[comp] || 0), 0);
+            return +(sum / feedback360List.length).toFixed(1);
+          });
+          datasets.push({ label: `Equipo 360° (${feedback360List.length} resp.)`, data: teamAvgVals, backgroundColor: "rgba(192, 132, 252, 0.25)", borderColor: "#c084fc" });
+
+          const commentsBox = document.getElementById("feedback-360-comments");
+          if (commentsBox) {
+            commentsBox.innerHTML = `<h4 class="text-xs font-bold text-purple-300 uppercase">Comentarios Anónimos del Equipo (${feedback360List.length}):</h4>` +
+              feedback360List.map((f) => `<div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-xs"><span class="text-emerald-400 font-bold">Fortaleza:</span> ${f.strength} · <span class="text-amber-300 font-bold">Mejora:</span> ${f.improvement}</div>`).join("");
+          }
+        }
+
+        leadRadarChart = new Chart(document.getElementById("leadRadarChart"), {
+          type: "radar",
+          data: { labels: LEAD_AREAS, datasets },
+          options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 10 } } } } }
+        });
+      }
+      function copy360Link() {
+        const inp = document.getElementById("link-360-input");
+        inp.select();
+        navigator.clipboard.writeText(inp.value);
+        alert("¡Enlace 360° copiado! Compártelo con tu equipo.");
+      }
+      function renderLeadershipWheelSliders() {
+        const container = document.getElementById("lead-wheel-sliders");
+        if (!container) return;
+        const lw = state.pn_exercises.leadership_wheel;
+        container.innerHTML = LEAD_AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${lw[a] ?? 5}/10</span></div><input type="range" min="0" max="10" value="${lw[a] ?? 5}" oninput="updateLeadWheel('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join("");
+      }
+      function updateLeadWheel(area, val) {
+        state.pn_exercises.leadership_wheel[area] = parseInt(val);
+        renderLeadershipWheelSliders();
+        leadRadarChart.data.datasets[0].data = LEAD_AREAS.map((a) => state.pn_exercises.leadership_wheel[a] ?? 5);
+        leadRadarChart.update();
+        syncToServer();
+      }
+
+      // --- ACTIVIDADES DIARIAS CON FEEDBACK DEL COACH ---
+      function renderDailyActivities() {
+        const feed = document.getElementById("daily-activities-feed");
+        const total = activitiesList.length;
+        const doneCount = activitiesList.filter((a) => state.completed_activities[a.id]?.done).length;
+        document.getElementById("badge-pending").innerText = total - doneCount;
+        document.getElementById("badge-pending").classList.toggle("hidden", total - doneCount === 0);
+        document.getElementById("daily-progress-stat").innerText = `${doneCount} / ${total}`;
+
+        feed.innerHTML = activitiesList.map((act) => {
+          const rec = state.completed_activities[act.id] || { done: false, answer: "", coach_feedback: "" };
+          return `
+            <div class="bg-slate-900 border ${rec.done ? "border-emerald-500/40" : "border-slate-800"} rounded-2xl p-6 space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-bold uppercase">${act.area}</span>
+                <span class="text-xs font-bold ${rec.done ? "text-emerald-300" : "text-slate-400"}">${rec.done ? "✅ Completada" : "⏳ Pendiente"}</span>
+              </div>
+              <h3 class="text-lg font-bold">${act.title}</h3>
+              <p class="text-sm text-slate-300">${act.instructions}</p>
+              <textarea id="act-ans-${act.id}" rows="2" placeholder="Escribe tu respuesta..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${rec.answer || ""}</textarea>
+              ${rec.coach_feedback ? `<div class="bg-amber-950/40 border border-amber-500/40 p-3 rounded-xl text-xs text-amber-200"><strong>💬 Retroalimentación de tu Coach:</strong> ${rec.coach_feedback}</div>` : ""}
+              <div class="flex justify-end">
+                <button onclick="toggleCompleteActivity(${act.id})" class="px-5 py-2 rounded-xl font-bold text-xs cursor-pointer bg-emerald-500 text-slate-950">✓ Guardar y Completar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      function toggleCompleteActivity(actId) {
+        const prev = state.completed_activities[actId] || {};
+        state.completed_activities[actId] = { ...prev, done: true, answer: document.getElementById(`act-ans-${actId}`).value, date: new Date().toLocaleDateString() };
+        renderDailyActivities();
+        syncToServer();
+      }
+
+      // --- DASHBOARD EVOLUCIÓN DEL COACH + ENVÍO DE FEEDBACK ---
+      function initCoachEvolutionTab() {
+        const sel = document.getElementById("evo-student-select");
+        if (!sel) return;
+        const nonCoaches = studentsList.filter((s) => s.role !== "coach");
+        if (!nonCoaches.length) {
+          sel.innerHTML = '<option value="">Sin participantes registrados</option>';
+          return;
+        }
+        sel.innerHTML = nonCoaches.map((s) => `<option value="${s.id}">👤 ${s.full_name} (${s.email})</option>`).join("");
+        renderCoachStudentEvolution();
+      }
+
+      function renderCoachStudentEvolution() {
+        const sel = document.getElementById("evo-student-select");
+        const box = document.getElementById("coach-evo-content");
+        if (!sel || !sel.value || !box) return;
+        const s = studentsList.find((x) => x.id == sel.value);
+        if (!s) return;
+
+        const baseVals = AREAS.map((a) => s.wheel_baseline[a] ?? 5);
+        const curVals = AREAS.map((a) => s.wheel_scores[a] ?? 5);
+        const baseAvg = (baseVals.reduce((a, b) => a + b, 0) / baseVals.length).toFixed(1);
+        const diffAvg = (s.wheel_avg - baseAvg).toFixed(1);
+
+        const completedActsHtml = Object.entries(s.completed_activities || {}).map(([actId, info]) => {
+          const act = activitiesList.find((a) => a.id == actId);
+          return `<div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 text-xs space-y-2">
+            <div class="font-bold text-emerald-400">✅ ${act ? act.title : "Actividad #" + actId} (${info.date || ""})</div>
+            <p class="text-slate-200">"${info.answer || "Completada"}"</p>
+            <div class="flex gap-2">
+              <input id="fb-inp-${s.id}-${actId}" type="text" value="${info.coach_feedback || ""}" placeholder="Escribe retroalimentación para el alumno..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none" />
+              <button type="button" onclick="sendCoachFeedback(${s.id}, '${actId}')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer">Enviar</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Rueda (Actual vs Día 1)</span><div class="text-2xl font-extrabold text-amber-400 mt-1">${s.wheel_avg}/10 <span class="text-xs ${diffAvg >= 0 ? "text-emerald-400" : "text-rose-400"}">(${diffAvg >= 0 ? "+" + diffAvg : diffAvg})</span></div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Apertura Personal</span><div class="text-2xl font-extrabold text-sky-400 mt-1">${getModulePct(s.coaching_modules, "mod_personal")}%</div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Madurez Organizacional</span><div class="text-2xl font-extrabold text-purple-400 mt-1">${getModulePct(s.coaching_modules, "mod_org")}%</div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Salud Relacional</span><div class="text-2xl font-extrabold text-rose-400 mt-1">${getModulePct(s.coaching_modules, "mod_couple")}%</div></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <h3 class="font-bold text-base mb-1">Comparativa Rueda de la Vida · Día 1 vs. Actual</h3>
+              <div class="h-72 flex items-center justify-center"><canvas id="coachEvoRadar"></canvas></div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[380px] overflow-y-auto">
+              <h3 class="font-bold text-base text-amber-400">Entregas y Retroalimentación Directa</h3>
+              ${completedActsHtml || '<p class="text-xs text-slate-500">Sin actividades entregadas aún.</p>'}
+            </div>
+          </div>
+        `;
+
+        if (coachEvoChart) coachEvoChart.destroy();
+        coachEvoChart = new Chart(document.getElementById("coachEvoRadar"), {
+          type: "radar",
+          data: { labels: AREAS, datasets: [{ label: "Actual", data: curVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }, { label: "Día 1", data: baseVals, backgroundColor: "rgba(148, 163, 184, 0.1)", borderColor: "#94a3b8", borderDash: [4, 4] }] },
+          options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 9 } } } } }
+        });
+      }
+
+      async function sendCoachFeedback(studentId, activityId) {
+        const feedback = document.getElementById(`fb-inp-${studentId}-${activityId}`).value;
+        await fetch("/api/coach/activity-feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student_id: studentId, activity_id: activityId, feedback })
+        });
+        alert("¡Retroalimentación enviada al panel del participante!");
+      }
+
+      // --- BIBLIOTECA, MÓDULOS Y DEMÁS FUNCIONES ---
+      function renderStudentLibrary() {
+        const badge = document.getElementById("badge-books");
+        if (badge) badge.innerText = resourcesList.length;
+        const grid = document.getElementById("student-library-grid");
+        if (!grid) return;
+        grid.innerHTML = resourcesList.length ? resourcesList.map((r) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div><span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">${r.category}</span><h3 class="text-lg font-bold text-white mt-2">${r.title}</h3><p class="text-xs text-slate-400 mt-1">${r.description || ""}</p></div>
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between"><span class="text-[11px] text-slate-500 truncate max-w-[140px]">${r.file_name}</span><a href="${r.file_url}" target="_blank" download class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">⬇️ Descargar</a></div>
+          </div>
+        `).join("") : '<div class="col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Sin materiales habilitados aún.</div>';
+      }
+
+      function generatePrintableHTMLReport(participantName, wheelBase, wheelCur, modsObj, pnEx, completedActs, visionBoard) {
+        const curVals = AREAS.map((a) => wheelCur[a] ?? 5);
+        const baseVals = AREAS.map((a) => wheelBase[a] ?? 5);
+        const curAvg = (curVals.reduce((a, b) => a + b, 0) / curVals.length).toFixed(1);
+        const baseAvg = (baseVals.reduce((a, b) => a + b, 0) / baseVals.length).toFixed(1);
+        const win = window.open("", "_blank");
+        win.document.write(`<html><head><title>Reporte · ${participantName}</title><style>body{font-family:Arial,sans-serif;padding:36px;color:#0f172a}.header{border-bottom:3px solid #d97706;padding-bottom:12px;margin-bottom:20px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#f1f5f9}.box{border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px}</style></head><body><div class="header"><small>MÉTODO CAÑONGO · REPORTE DE EVOLUCIÓN</small><h1>${participantName}</h1><p>Rueda: ${curAvg}/10 (Inicio: ${baseAvg}/10) · Fecha: ${new Date().toLocaleDateString()}</p></div><table><thead><tr><th>Área</th><th>Día 1</th><th>Actual</th><th>Evolución</th></tr></thead><tbody>${AREAS.map((a) => { const b = wheelBase[a] ?? 5; const c = wheelCur[a] ?? 5; return `<tr><td>${a}</td><td>${b}/10</td><td>${c}/10</td><td>${c - b >= 0 ? "+" + (c - b) : c - b}</td></tr>`; }).join("")}</tbody></table><h3>Ejercicios y Actividades</h3>${Object.entries(completedActs || {}).map(([id, info]) => `<div class="box"><strong>Actividad #${id}:</strong> ${info.answer || "Completada"}</div>`).join("")}<script>window.onload=()=>window.print();<\/script></body></html>`);
+        win.document.close();
+      }
+      function downloadStudentPDFReport() { const sel = document.getElementById("evo-student-select"); if (!sel || !sel.value) return; const s = studentsList.find((x) => x.id == sel.value); generatePrintableHTMLReport(s.full_name, s.wheel_baseline, s.wheel_scores, s.coaching_modules, s.pn_exercises, s.completed_activities, s.vision_board); }
+      function printMyExecutiveReport() { generatePrintableHTMLReport("{{ user.full_name }}", state.wheel_baseline, state.wheel_scores, state.coaching_modules, state.pn_exercises, state.completed_activities, state.vision_board); }
+
+      // Módulos 1, 2, 3
+      function getPersonalData() {
+        if (!state.coaching_modules.mod_personal || !state.coaching_modules.mod_personal.enemies) {
+          state.coaching_modules.mod_personal = { subtab: "tests", enemies: Array(15).fill(2), domains: { "Cuerpo y Energía": 6, "Gestión Emocional": 5, "Logro de Resultados": 6, "Familia y Vínculos": 6, "Profesión / Negocio": 5 }, osar: { result: "", action: "", level: "1er Nivel", new_observer: "" }, coherence: { lang: 6, body: 6, emo: 5, lang_note: "", body_note: "", emo_note: "" }, mood_protocol: { current_mood: "", fact_assertion: "", grounded_judgment: "", new_conversations: "" }, breakdown: { complaint: "", declaration: "", gap_action: "" } };
+        }
+        return state.coaching_modules.mod_personal;
+      }
+      function renderPersonalOntologicalModule() {
+        const container = document.getElementById("tab-mod_personal");
+        if (!container) return;
+        const p = getPersonalData();
+        const opennessPct = Math.max(0, Math.min(100, Math.round(((75 - p.enemies.reduce((a, b) => a + b, 0)) / 60) * 100)));
+        container.innerHTML = `<div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🧠 Desarrollo Personal Ontológico</h1><div class="text-2xl font-extrabold text-sky-400">${opennessPct}%</div></div><div class="flex flex-wrap gap-2"><button onclick="switchPersonalSubtab('tests')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "tests" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">1. 15 Enemigos y Brecha</button><button onclick="switchPersonalSubtab('osar')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "osar" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">2. OSAR y Coherencia</button><button onclick="switchPersonalSubtab('mood')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "mood" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">3. Estado de Ánimo</button><button onclick="switchPersonalSubtab('breakdown')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "breakdown" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">4. Quiebres</button></div><div class="${p.subtab === "tests" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[420px] overflow-y-auto">${LEARNING_ENEMIES.map((enemy, idx) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${enemy}</span><span class="text-sky-400 font-bold">${p.enemies[idx]}/5</span></div><input type="range" min="1" max="5" value="${p.enemies[idx]}" oninput="updateEnemyScore(${idx}, this.value)" class="w-full accent-sky-500" /></div>`).join("")}</div><div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">${SER_DOMAINS.map((dom) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-bold mb-1"><span>${dom}</span><span class="text-amber-400">${p.domains[dom] ?? 5}/10</span></div><input type="range" min="1" max="10" value="${p.domains[dom] ?? 5}" oninput="updateSerDomain('${dom}', this.value)" class="w-full accent-amber-500" /></div>`).join("")}</div></div><div class="${p.subtab === "osar" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.osar.result}" oninput="savePersonalField('osar','result',this.value)" placeholder="Resultado (R)" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('osar','new_observer',this.value)" placeholder="Nuevo Observador (O+S)" class="p-3 rounded-xl bg-slate-800 text-sm">${p.osar.new_observer}</textarea></div><div class="${p.subtab === "mood" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.mood_protocol.current_mood}" oninput="savePersonalField('mood_protocol','current_mood',this.value)" placeholder="Estado de ánimo" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('mood_protocol','new_conversations',this.value)" placeholder="Nuevas conversaciones" class="p-3 rounded-xl bg-slate-800 text-sm">${p.mood_protocol.new_conversations}</textarea></div><div class="${p.subtab === "breakdown" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-6 rounded-2xl"><textarea rows="3" oninput="savePersonalField('breakdown','complaint',this.value)" placeholder="Queja" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.complaint}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','declaration',this.value)" placeholder="Declaración de Quiebre" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.declaration}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','gap_action',this.value)" placeholder="Acción cierre brecha" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.gap_action}</textarea></div>`;
+      }
+      function switchPersonalSubtab(s) { getPersonalData().subtab = s; renderPersonalOntologicalModule(); }
+      function updateEnemyScore(i, v) { getPersonalData().enemies[i] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
+      function updateSerDomain(d, v) { getPersonalData().domains[d] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
+      function savePersonalField(s, k, v) { getPersonalData()[s][k] = v; syncToServer(); }
+
+      function getCoupleData() {
+        if (!state.coaching_modules.mod_couple || !state.coaching_modules.mod_couple.scores || state.coaching_modules.mod_couple.scores.length < 8) {
+          state.coaching_modules.mod_couple = { subtab: "diag", scores: [3,3,3,3,3,3,3,3], languages: { need: "" }, difficult_talk: { fact: "", feeling: "", request: "" }, agreements: { gratitude: "", weekly_ritual: "", commitment: "" } };
+        }
+        return state.coaching_modules.mod_couple;
+      }
+      function renderCoupleModule() {
+        const container = document.getElementById("tab-mod_couple");
+        if (!container) return;
+        const c = getCoupleData();
+        const pct = Math.round((c.scores.reduce((a, b) => a + b, 0) / 40) * 100);
+        container.innerHTML = `<div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">❤️ Coaching de Pareja</h1><div class="text-2xl font-extrabold text-rose-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${COUPLE_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item.text}</span><span class="text-rose-400 font-bold">${c.scores[idx]}/5</span></div><input type="range" min="1" max="5" value="${c.scores[idx]}" oninput="updateCoupleScore(${idx}, this.value)" class="w-full accent-rose-500" /></div>`).join("")}</div>`;
+      }
+      function updateCoupleScore(i, v) { getCoupleData().scores[i] = parseInt(v); renderCoupleModule(); syncToServer(); }
+
+      function getOrgData() {
+        if (!state.coaching_modules.mod_org || !state.coaching_modules.mod_org.scores || state.coaching_modules.mod_org.scores.length < 8) {
+          state.coaching_modules.mod_org = { subtab: "culture", scores: [3,3,3,3,3,3,3,3], okrs: { objective: "" } };
+        }
+        return state.coaching_modules.mod_org;
+      }
+      function renderOrgModule() {
+        const container = document.getElementById("tab-mod_org");
+        if (!container) return;
+        const o = getOrgData();
+        const pct = Math.round((o.scores.reduce((a, b) => a + b, 0) / 40) * 100);
+        container.innerHTML = `<div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🏢 Coaching Organizacional</h1><div class="text-2xl font-extrabold text-purple-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${ORG_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item}</span><span class="text-purple-300 font-bold">${o.scores[idx]}/5</span></div><input type="range" min="1" max="5" value="${o.scores[idx]}" oninput="updateOrgScore(${idx}, this.value)" class="w-full accent-purple-500" /></div>`).join("")}</div>`;
+      }
+      function updateOrgScore(i, v) { getOrgData().scores[i] = parseInt(v); renderOrgModule(); syncToServer(); }
+      function renderCoachingModules() { renderPersonalOntologicalModule(); renderOrgModule(); renderCoupleModule(); }
+
+      // Ejercicios Guiados
+      function initCircleExercise() { if (!document.getElementById("cir-resources")) return; const c = state.pn_exercises.circle || { color: "#fbbf24", resources: "", memory: "", situation: "", feeling: "" }; state.pn_exercises.circle = c; document.getElementById("cir-resources").value = c.resources || ""; document.getElementById("cir-memory").value = c.memory || ""; document.getElementById("cir-situation").value = c.situation || ""; document.getElementById("cir-feeling").value = c.feeling || ""; }
+      function setCircleColor(hex, glow) { const vis = document.getElementById("circle-visual"); if (!vis) return; vis.style.borderColor = hex; state.pn_exercises.circle.color = hex; syncToServer(); }
+      function saveCircleExercise() { state.pn_exercises.circle = { ...state.pn_exercises.circle, resources: document.getElementById("cir-resources").value, memory: document.getElementById("cir-memory").value, situation: document.getElementById("cir-situation").value, feeling: document.getElementById("cir-feeling").value }; syncToServer(); }
+      function initLevelsExercise() { if (!document.getElementById("lvl-goal")) return; const l = state.pn_exercises.levels || {}; ["goal", "env", "beh", "cap", "bel", "id", "spi", "integration"].forEach((k) => { const el = document.getElementById("lvl-" + k); if (el) el.value = l[k] || ""; }); }
+      function saveLevelsExercise() { const l = {}; ["goal", "env", "beh", "cap", "bel", "id", "spi", "integration"].forEach((k) => { l[k] = document.getElementById("lvl-" + k).value; }); state.pn_exercises.levels = l; syncToServer(); }
+      function initFocusExercise() { if (!document.getElementById("focus-days-grid")) return; const f = state.pn_exercises.focus || { days: [false,false,false,false,false,false,false], reframe: "", morning: "", night: "" }; state.pn_exercises.focus = f; document.getElementById("foc-reframe").value = f.reframe || ""; document.getElementById("foc-morning").value = f.morning || ""; document.getElementById("foc-night").value = f.night || ""; renderFocusDays(); }
+      function renderFocusDays() { const grid = document.getElementById("focus-days-grid"); if (!grid) return; grid.innerHTML = (state.pn_exercises.focus.days || []).map((done, i) => `<button type="button" onclick="toggleFocusDay(${i})" class="p-3 rounded-xl border text-center ${done ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold" : "bg-slate-800 border-slate-700 text-slate-400"}"><div class="text-xs">Día ${i + 1}</div><div>${done ? "✅" : "⭕"}</div></button>`).join(""); }
+      function toggleFocusDay(idx) { state.pn_exercises.focus.days[idx] = !state.pn_exercises.focus.days[idx]; renderFocusDays(); syncToServer(); }
+      function resetFocusChallenge() { state.pn_exercises.focus.days = [false,false,false,false,false,false,false]; renderFocusDays(); syncToServer(); }
+      function saveFocusExercise() { state.pn_exercises.focus = { ...state.pn_exercises.focus, reframe: document.getElementById("foc-reframe").value, morning: document.getElementById("foc-morning").value, night: document.getElementById("foc-night").value }; syncToServer(); }
+
+      // Rueda, ABCD, KPIs y Admin
+      function renderWheelControls() { const c = document.getElementById("wheel-sliders"); if (!c) return; c.innerHTML = AREAS.map((a) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-semibold mb-1"><span>${a}</span><span class="text-amber-400">${state.wheel_scores[a] ?? 5}/10</span></div><input type="range" min="0" max="10" value="${state.wheel_scores[a] ?? 5}" oninput="updateWheelScore('${a}', this.value)" class="w-full accent-amber-500" /></div>`).join(""); }
+      function updateWheelScore(area, val) { state.wheel_scores[area] = parseInt(val); renderWheelControls(); updateCharts(); syncToServer(); }
+      function initCharts() {
+        if (!userPerms.wheel) return;
+        const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 5);
+        const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 5);
+        radarDash = new Chart(document.getElementById("dashRadarChart"), { type: "radar", data: { labels: AREAS, datasets: [{ label: "Actual", data: curVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }, { label: "Día 1", data: baseVals, backgroundColor: "rgba(148, 163, 184, 0.1)", borderColor: "#94a3b8", borderDash: [4, 4] }] }, options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 9 } } } } } });
+        radarMain = new Chart(document.getElementById("wheelRadarChart"), { type: "radar", data: { labels: AREAS, datasets: [{ data: curVals, backgroundColor: "rgba(245, 158, 11, 0.25)", borderColor: "#f59e0b" }] }, options: { scales: { r: { min: 0, max: 10, ticks: { display: false }, grid: { color: "#334155" }, pointLabels: { color: "#e2e8f0", font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+        barMain = new Chart(document.getElementById("wheelBarChart"), { type: "bar", data: { labels: AREAS, datasets: [{ data: curVals.map((v) => v * 100), backgroundColor: "#f97316" }] }, options: { scales: { y: { min: 0, max: 1000 }, x: { ticks: { font: { size: 9 } } } }, plugins: { legend: { display: false } } } });
+      }
+      function updateCharts() { if (!userPerms.wheel) return; const curVals = AREAS.map((a) => state.wheel_scores[a] ?? 5); const baseVals = AREAS.map((a) => state.wheel_baseline[a] ?? 5); radarDash.data.datasets[0].data = curVals; radarDash.data.datasets[1].data = baseVals; radarDash.update(); radarMain.data.datasets[0].data = curVals; radarMain.update(); barMain.data.datasets[0].data = curVals.map((v) => v * 100); barMain.update(); }
+
+      function renderAbcdTable() { const tb = document.getElementById("abcd-tbody"); if (!tb) return; tb.innerHTML = state.abcd_tasks.map((t, idx) => { const eff = t.actual > 0 ? Math.round((t.planned / t.actual) * 100) + "%" : "Pendiente"; return `<tr><td class="p-3.5">${t.name}</td><td class="p-3.5 font-bold text-amber-400">Tipo ${t.type}</td><td class="p-3.5">${t.planned}m</td><td class="p-3.5"><input type="number" value="${t.actual}" onchange="updateActualTime(${idx}, this.value)" class="w-16 px-2 py-1 rounded bg-slate-800 text-xs" /></td><td class="p-3.5 text-emerald-400 font-bold">${eff}</td><td class="p-3.5"><button onclick="removeTask(${idx})" class="text-xs text-rose-400">Borrar</button></td></tr>`; }).join(""); }
+      function addAbcdTask(e) { e.preventDefault(); state.abcd_tasks.push({ name: document.getElementById("task-name").value, type: document.getElementById("task-type").value, planned: parseInt(document.getElementById("task-planned").value), actual: 0 }); e.target.reset(); renderAbcdTable(); syncToServer(); }
+      function updateActualTime(idx, val) { state.abcd_tasks[idx].actual = parseInt(val) || 0; renderAbcdTable(); syncToServer(); }
+      function removeTask(idx) { state.abcd_tasks.splice(idx, 1); renderAbcdTable(); syncToServer(); }
+
+      function getModulePct(modsObj, key) {
+        if (key === "mod_personal") { const enemies = modsObj?.mod_personal?.enemies; if (!enemies || !enemies.length) return 0; return Math.max(0, Math.min(100, Math.round(((75 - enemies.reduce((a, b) => a + b, 0)) / 60) * 100))); }
+        const s = modsObj?.[key]?.scores; return s && s.length ? Math.round((s.reduce((a, b) => a + b, 0) / (s.length * 5)) * 100) : 0;
+      }
+      function updateKPIs() {
+        const vals = AREAS.map((a) => state.wheel_scores[a] ?? 5);
+        document.getElementById("kpi-wheel-avg").innerText = `${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / 10`;
+        document.getElementById("kpi-mod-personal").innerText = `${getModulePct(state.coaching_modules, "mod_personal")}%`;
+        document.getElementById("kpi-mod-org").innerText = `${getModulePct(state.coaching_modules, "mod_org")}%`;
+        document.getElementById("kpi-mod-couple").innerText = `${getModulePct(state.coaching_modules, "mod_couple")}%`;
+      }
+      function renderCompanyDashboard() { const grid = document.getElementById("companies-overview-grid"); if (!grid) return; grid.innerHTML = companiesList.length ? companiesList.map((c) => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6"><h3 class="text-xl font-bold">${c.name}</h3><p class="text-xs text-purple-400">Rueda Equipo: ${c.avg_wheel}/10 · Alineación Org: ${c.avg_org_pct}%</p></div>`).join("") : '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Sin empresas registradas.</div>'; }
+
+      function renderCoachAdmin() {
+        const studentsGrid = document.getElementById("coach-students-grid");
+        if (!studentsGrid) return;
+        const nonCoaches = studentsList.filter((s) => s.role !== "coach");
+        const resAdminList = document.getElementById("coach-resources-admin-list");
+        if (resAdminList) {
+          resAdminList.innerHTML = resourcesList.length ? resourcesList.map((r) => `
+            <div class="bg-slate-800/70 border border-slate-700 rounded-xl p-4 space-y-3">
+              <div class="flex justify-between items-start"><div><span class="text-[10px] font-bold text-amber-400">${r.category}</span><h4 class="font-bold text-sm text-white">${r.title}</h4></div><button onclick="deleteResource(${r.id})" class="text-xs text-rose-400">Eliminar</button></div>
+              ${!r.is_public ? `<div class="flex flex-wrap gap-2">${nonCoaches.map((st) => `<label class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-lg text-xs cursor-pointer"><input type="checkbox" ${r.allowed_user_ids.includes(st.id) ? "checked" : ""} onchange="toggleResourceAccess(${r.id}, ${st.id}, this.checked)" class="accent-amber-500" /><span>${st.full_name}</span></label>`).join("")}</div>` : ""}
+            </div>
+          `).join("") : "";
+        }
+
+        const areaSelect = document.getElementById("act-area");
+        const targetSelect = document.getElementById("act-target");
+        areaSelect.innerHTML = ["DESARROLLO PERSONAL", "COACHING ORGANIZACIONAL", "COACHING DE PAREJA", ...AREAS].map((a) => `<option value="${a}">${a}</option>`).join("");
+        targetSelect.innerHTML = '<option value="">🌎 Todos los participantes</option>';
+        companiesList.forEach((c) => { targetSelect.innerHTML += `<option value="comp_${c.id}">🏢 Empresa: ${c.name}</option>`; });
+        nonCoaches.forEach((s) => { targetSelect.innerHTML += `<option value="user_${s.id}">👤 Individual: ${s.full_name}</option>`; });
+
+        document.getElementById("coach-activities-list").innerHTML = activitiesList.map((a) => `<div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 flex justify-between items-center"><div><span class="text-[10px] font-bold text-amber-400">${a.area}</span><h4 class="font-bold text-sm">${a.title}</h4></div><button onclick="deleteActivity(${a.id})" class="text-xs text-rose-400">Eliminar</button></div>`).join("");
+
+        studentsGrid.innerHTML = nonCoaches.length ? nonCoaches.map((s) => {
+          const togglesHtml = Object.entries(PERM_LABELS).map(([pKey, pLabel]) => `<label class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs cursor-pointer"><input type="checkbox" ${s.permissions[pKey] ? "checked" : ""} onchange="toggleStudentPerm(${s.id}, '${pKey}', this.checked)" class="accent-amber-500" /><span>${pLabel}</span></label>`).join("");
+          const statusBadge = s.sub_valid ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">🟢 Activo (${s.days_left} días)</span>` : `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">🔴 Vencido</span>`;
+          return `
+            <div class="bg-slate-900 border ${s.sub_valid ? "border-slate-800" : "border-rose-500/50"} rounded-2xl p-6 space-y-4">
+              <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-800 pb-4">
+                <div><div class="flex items-center gap-2"><h4 class="font-bold text-lg text-white">${s.full_name}</h4>${statusBadge}</div><p class="text-xs text-slate-400">${s.email}</p></div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">Rueda: ${s.wheel_avg}/10</span></div>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-amber-300">💳 Vencimiento:</span>
+                  <input type="date" value="${s.subscription_expires_at}" onchange="updateSubscription(${s.id}, {expires_at: this.value})" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white" />
+                  <button type="button" onclick="updateSubscription(${s.id}, {add_days: 30})" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold cursor-pointer">+30 Días</button>
+                  <button type="button" onclick="updateSubscription(${s.id}, {add_days: 365})" class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold cursor-pointer">+1 Año</button>
+                </div>
+                <div>${s.is_active === 1 ? `<button type="button" onclick="updateSubscription(${s.id}, {is_active: false})" class="px-3 py-1.5 rounded-lg bg-rose-950/70 border border-rose-700 text-rose-300 font-bold cursor-pointer">⏸️ Suspender</button>` : `<button type="button" onclick="updateSubscription(${s.id}, {is_active: true})" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">▶️ Reactivar</button>`}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-800/40 p-3.5 rounded-xl border border-slate-800 text-xs">
+                <div><label class="block text-slate-400 mb-1">Tipo de Cuenta:</label><select onchange="updateRelations(${s.id}, {role: this.value})" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700"><option value="alumno" ${s.role === "alumno" ? "selected" : ""}>🎯 Participante</option><option value="empresa_admin" ${s.role === "empresa_admin" ? "selected" : ""}>🏢 Director Empresa</option></select></div>
+                <div><label class="block text-slate-400 mb-1">Empresa B2B:</label><select onchange="updateRelations(${s.id}, {company_id: this.value})" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700"><option value="">-- Independiente --</option>${companiesList.map((c) => `<option value="${c.id}" ${s.company_id == c.id ? "selected" : ""}>🏢 ${c.name}</option>`).join("")}</select></div>
+                <div><label class="block text-slate-400 mb-1">Pareja Vinculada:</label><select onchange="updateRelations(${s.id}, {partner_id: this.value})" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700"><option value="">-- Sin pareja --</option>${nonCoaches.filter((o) => o.id !== s.id).map((o) => `<option value="${o.id}" ${s.partner_id == o.id ? "selected" : ""}>❤️ ${o.full_name}</option>`).join("")}</select></div>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${togglesHtml}</div>
+            </div>
+          `;
+        }).join("") : '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Aún no hay alumnos registrados.</div>';
+      }
+
+      async function updateSubscription(studentId, payload) { await fetch("/api/coach/update-subscription", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: studentId, ...payload }) }); location.reload(); }
+      async function toggleResourceAccess(resId, studentId, enabled) { await fetch("/api/coach/toggle-resource-access", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resource_id: resId, student_id: studentId, enabled }) }); }
+      async function deleteResource(resId) { await fetch(`/api/coach/delete-resource/${resId}`, { method: "DELETE" }); location.reload(); }
+      async function createCompany(e) { e.preventDefault(); await fetch("/api/coach/create-company", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: document.getElementById("comp-name").value, industry: document.getElementById("comp-industry").value }) }); location.reload(); }
+      async function updateRelations(studentId, fields) { await fetch("/api/coach/assign-relations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: studentId, ...fields }) }); location.reload(); }
+      async function toggleStudentPerm(studentId, permKey, isEnabled) { const student = studentsList.find((s) => s.id === studentId); student.permissions[permKey] = isEnabled; await fetch("/api/coach/update-permissions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: studentId, permissions: student.permissions }) }); }
+      async function publishActivity(e) { e.preventDefault(); const rawTarget = document.getElementById("act-target").value; let target_user_id = null, target_company_id = null; if (rawTarget.startsWith("user_")) target_user_id = rawTarget.replace("user_", ""); if (rawTarget.startsWith("comp_")) target_company_id = rawTarget.replace("comp_", ""); await fetch("/api/coach/create-activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_user_id, target_company_id, area: document.getElementById("act-area").value, title: document.getElementById("act-title").value, instructions: document.getElementById("act-instructions").value }) }); location.reload(); }
+      async function deleteActivity(id) { await fetch(`/api/coach/delete-activity/${id}`, { method: "DELETE" }); location.reload(); }
+
+      const SESSION_FIELDS = ["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12","q13","q14","q15","q16","followup"];
+      function initInitialSessionPanel() { const sel = document.getElementById("session-student-select"); if (!sel) return; const nonCoaches = studentsList.filter((s) => s.role !== "coach"); sel.innerHTML = nonCoaches.length ? nonCoaches.map((s) => `<option value="${s.id}">👤 ${s.full_name}</option>`).join("") : '<option value="">Sin participantes</option>'; renderStudentSessionsHistory(); }
+      function renderStudentSessionsHistory() { const sel = document.getElementById("session-student-select"); const box = document.getElementById("student-sessions-history-box"); if (!sel || !sel.value || !box) return; const st = studentsList.find((s) => s.id == sel.value); box.innerHTML = (st?.sessions_history || []).map((h) => `<div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 text-xs space-y-1"><div class="flex justify-between font-bold text-emerald-400"><span>${h.session_type}</span><span>${h.date}</span></div><p class="text-slate-200"><strong>Área / Objetivo:</strong> ${h.answers.q1 || "-"} — ${h.answers.q2 || "-"}</p><p class="text-amber-300"><strong>Próxima cita:</strong> ${h.answers.followup || "-"}</p></div>`).join(""); }
+      function fillSessionExample() { const ex = { q1: "Familia", q2: "Comunicación efectiva con mis hermanos", q3: "Aumentar comunicación y confianza", q4: "Confianza restablecida", q5: "Comunicación baja", q6: "Falta de espacios de diálogo", q7: "Frustración", q8: "Familia", q9: "Incapacitados", q10: "Creando ambientes y escucha activa", q11: "Acción hoy", q12: "Escucha activa semanal\nEscribirles hoy por teléfono", q13: "Acción diaria", q14: "1 mes", q15: "Pedir retroalimentación", q16: "Satisfacción", followup: "Viernes 18 Dic · 10:00 AM" }; SESSION_FIELDS.forEach((f) => { const el = document.getElementById("s-" + f); if (el) el.value = ex[f] || ""; }); }
+      async function saveCoachingSession(e) {
+        e.preventDefault();
+        const studentId = document.getElementById("session-student-select").value;
+        if (!studentId) return alert("Registra primero al menos un participante.");
+        const answers = { meeting_link: document.getElementById("s-meeting-link").value };
+        SESSION_FIELDS.forEach((f) => { answers[f] = document.getElementById("s-" + f).value; });
+        await fetch("/api/coach/save-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ student_id: studentId, session_type: document.getElementById("session-type").value, answers }) });
+        location.reload();
+      }
+
+      // Inicialización global
+      renderStudentNextSessionCard();
+      initIkigai();
+      initLeadershipWheel();
+      initCircleExercise();
+      initLevelsExercise();
+      initFocusExercise();
+      renderCoachingModules();
+      renderDailyActivities();
+      renderStudentLibrary();
+      renderWheelControls();
+      initCharts();
+      renderVisionBoard();
+      renderAbcdTable();
+      updateKPIs();
+      renderCompanyDashboard();
+      renderCoachAdmin();
+      initCoachEvolutionTab();
+      initInitialSessionPanel();
+    </script>
+  </body>
+</html>
