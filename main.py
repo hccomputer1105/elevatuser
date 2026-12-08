@@ -165,6 +165,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
         "wheel": True, "vision": True, "abcd": True, "library": True,
         "tool_ikigai": True, "tool_leadership_wheel": True,
         "mod_personal": True, "mod_org": True, "mod_couple": True,
+        "mod_constellations": True,
         "ex_circle": True, "ex_levels": True, "ex_focus": True
     }
     if user.role == "coach":

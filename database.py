@@ -20,6 +20,7 @@ DEFAULT_PERMISSIONS = (
     '{"wheel": true, "vision": true, "abcd": true, "library": true, '
     '"tool_ikigai": true, "tool_leadership_wheel": false, '
     '"mod_personal": true, "mod_org": false, "mod_couple": false, '
+    '"mod_constellations": false, '
     '"ex_circle": false, "ex_levels": false, "ex_focus": false}'
 )
 

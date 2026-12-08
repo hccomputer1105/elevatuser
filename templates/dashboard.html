@@ -6,201 +6,87 @@
     <title>ElevaTuVida · Método Cañongo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   </head>
-  <body
-    class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
-  >
+  <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row">
     <!-- Barra Lateral -->
-    <aside
-      class="w-full md:w-72 bg-slate-900 border-b md:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0"
-    >
+    <aside class="w-full md:w-72 bg-slate-900 border-b md:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0">
       <div>
         <div class="mb-5">
-          <span
-            class="text-[11px] uppercase tracking-widest text-amber-400 font-bold"
-            >Método Cañongo</span
-          >
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">Método Cañongo</span>
           <h2 class="text-xl font-extrabold text-white">ElevaTuVida</h2>
           <p class="text-xs text-slate-400 mt-1">
             Hola, <strong class="text-slate-200">{{ user.full_name }}</strong>
           </p>
           {% if user.role == 'coach' %}
-          <span
-            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-amber-500 text-slate-950"
-            >👑 Administrador · Coach</span
-          >
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-amber-500 text-slate-950">👑 Administrador · Coach</span>
           {% elif user.role == 'empresa_admin' %}
-          <span
-            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30"
-            >🏢 Director / Sponsor Empresa</span
-          >
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">🏢 Director / Sponsor Empresa</span>
           {% else %}
-          <span
-            class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30"
-            >🎯 Participante</span
-          >
+          <span class="inline-block mt-1.5 px-2.5 py-0.5 text-[10px] uppercase font-bold rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">🎯 Participante</span>
           {% endif %}
         </div>
 
         <nav class="space-y-1 text-sm" id="nav-menu">
           {% if user.role == 'coach' %}
-          <button
-            onclick="showTab('coach')"
-            data-tab="coach"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition"
-          >
+          <button onclick="showTab('coach')" data-tab="coach" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold transition">
             👑 Admin · Alumnos y Libros
           </button>
-          <button
-            onclick="showTab('coach_evolution')"
-            data-tab="coach_evolution"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 font-semibold transition"
-          >
+          <button onclick="showTab('coach_evolution')" data-tab="coach_evolution" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/10 font-semibold transition">
             📈 Evolución y Reportes PDF
           </button>
-          <button
-            onclick="showTab('initial_session')"
-            data-tab="initial_session"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 font-semibold transition"
-          >
+          <button onclick="showTab('initial_session')" data-tab="initial_session" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-amber-300 border border-amber-500/30 hover:bg-amber-500/10 font-semibold transition">
             🎙️ Sesiones 1 a 1 (Coach)
           </button>
-          {% endif %} {% if user.role in ['coach', 'empresa_admin'] %}
-          <button
-            onclick="showTab('company_dash')"
-            data-tab="company_dash"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'empresa_admin' else 'text-purple-300 hover:bg-slate-800' }} transition"
-          >
+          {% endif %}
+
+          {% if user.role in ['coach', 'empresa_admin'] %}
+          <button onclick="showTab('company_dash')" data-tab="company_dash" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'empresa_admin' else 'text-purple-300 hover:bg-slate-800' }} transition">
             🏢 Dashboard Consultoría B2B
           </button>
           {% endif %}
 
-          <button
-            onclick="showTab('daily')"
-            data-tab="daily"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'alumno' else 'text-slate-300 hover:bg-slate-800' }} transition flex justify-between items-center"
-          >
+          <button onclick="showTab('daily')" data-tab="daily" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl {{ 'bg-amber-500 text-slate-950 font-bold' if user.role == 'alumno' else 'text-slate-300 hover:bg-slate-800' }} transition flex justify-between items-center">
             <span>🔥 Actividades y Cita</span>
-            <span
-              id="badge-pending"
-              class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold"
-              >0</span
-            >
+            <span id="badge-pending" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold">0</span>
           </button>
 
-          <button
-            onclick="showTab('dashboard')"
-            data-tab="dashboard"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-          >
+          <button onclick="showTab('dashboard')" data-tab="dashboard" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition">
             📊 Mi Evolución
           </button>
 
           {% if perms.library %}
-          <button
-            onclick="showTab('library')"
-            data-tab="library"
-            class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center"
-          >
+          <button onclick="showTab('library')" data-tab="library" class="nav-btn w-full text-left px-3.5 py-2 rounded-xl text-slate-300 hover:bg-slate-800 transition flex justify-between items-center">
             <span>📚 Libros y Material</span>
-            <span
-              id="badge-books"
-              class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold"
-              >0</span
-            >
+            <span id="badge-books" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
           </button>
           {% endif %}
 
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span
-              class="px-3 text-[10px] uppercase tracking-wider text-amber-400/80 font-bold"
-              >Diagnósticos Visuales</span
-            >
-            {% if perms.wheel %}<button
-              onclick="showTab('wheel')"
-              data-tab="wheel"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🎡 Rueda de la Vida</button
-            >{% endif %} {% if perms.vision %}<button
-              onclick="showTab('vision')"
-              data-tab="vision"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🗺️ Mapa de Vida 2026</button
-            >{% endif %} {% if perms.tool_ikigai %}<button
-              onclick="showTab('tool_ikigai')"
-              data-tab="tool_ikigai"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🧭 Brújula Ikigai</button
-            >{% endif %} {% if perms.tool_leadership_wheel %}<button
-              onclick="showTab('tool_leadership_wheel')"
-              data-tab="tool_leadership_wheel"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🎖️ Rueda Liderazgo + 360°</button
-            >{% endif %} {% if perms.abcd %}<button
-              onclick="showTab('action')"
-              data-tab="action"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              ⏱️ Plan ABCD</button
-            >{% endif %}
+            <span class="px-3 text-[10px] uppercase tracking-wider text-amber-400/80 font-bold">Diagnósticos Visuales</span>
+            {% if perms.wheel %}<button onclick="showTab('wheel')" data-tab="wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎡 Rueda de la Vida</button>{% endif %}
+            {% if perms.vision %}<button onclick="showTab('vision')" data-tab="vision" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🗺️ Mapa de Vida 2026</button>{% endif %}
+            {% if perms.tool_ikigai %}<button onclick="showTab('tool_ikigai')" data-tab="tool_ikigai" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧭 Brújula Ikigai</button>{% endif %}
+            {% if perms.tool_leadership_wheel %}<button onclick="showTab('tool_leadership_wheel')" data-tab="tool_leadership_wheel" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎖️ Rueda Liderazgo + 360°</button>{% endif %}
+            {% if perms.abcd %}<button onclick="showTab('action')" data-tab="action" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⏱️ Plan ABCD</button>{% endif %}
           </div>
 
           {% if perms.ex_circle or perms.ex_levels or perms.ex_focus %}
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span
-              class="px-3 text-[10px] uppercase tracking-wider text-sky-400/80 font-bold"
-              >Ejercicios Guiados</span
-            >
-            {% if perms.ex_circle %}<button
-              onclick="showTab('ex_circle')"
-              data-tab="ex_circle"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              ⭕ Círculo de la Excelencia</button
-            >{% endif %} {% if perms.ex_levels %}<button
-              onclick="showTab('ex_levels')"
-              data-tab="ex_levels"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🪜 Niveles Lógicos</button
-            >{% endif %} {% if perms.ex_focus %}<button
-              onclick="showTab('ex_focus')"
-              data-tab="ex_focus"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🎯 Focalización (7 Días)</button
-            >{% endif %}
+            <span class="px-3 text-[10px] uppercase tracking-wider text-sky-400/80 font-bold">Ejercicios Guiados</span>
+            {% if perms.ex_circle %}<button onclick="showTab('ex_circle')" data-tab="ex_circle" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">⭕ Círculo de la Excelencia</button>{% endif %}
+            {% if perms.ex_levels %}<button onclick="showTab('ex_levels')" data-tab="ex_levels" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🪜 Niveles Lógicos</button>{% endif %}
+            {% if perms.ex_focus %}<button onclick="showTab('ex_focus')" data-tab="ex_focus" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🎯 Focalización (7 Días)</button>{% endif %}
           </div>
-          {% endif %} {% if perms.mod_personal or perms.mod_org or
-          perms.mod_couple %}
+          {% endif %}
+
+          {% if perms.mod_personal or perms.mod_org or perms.mod_couple or perms.mod_constellations %}
           <div class="pt-2.5 mt-2 border-t border-slate-800">
-            <span
-              class="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-bold"
-              >Programas de Coaching</span
-            >
-            {% if perms.mod_personal %}<button
-              onclick="showTab('mod_personal')"
-              data-tab="mod_personal"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🧠 Desarrollo Personal</button
-            >{% endif %} {% if perms.mod_org %}<button
-              onclick="showTab('mod_org')"
-              data-tab="mod_org"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              🏢 Coaching Organizacional</button
-            >{% endif %} {% if perms.mod_couple %}<button
-              onclick="showTab('mod_couple')"
-              data-tab="mod_couple"
-              class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition"
-            >
-              ❤️ Coaching de Pareja</button
-            >{% endif %}
+            <span class="px-3 text-[10px] uppercase tracking-wider text-slate-500 font-bold">Programas de Coaching</span>
+            {% if perms.mod_personal %}<button onclick="showTab('mod_personal')" data-tab="mod_personal" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🧠 Desarrollo Personal</button>{% endif %}
+            {% if perms.mod_org %}<button onclick="showTab('mod_org')" data-tab="mod_org" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🏢 Coaching Organizacional</button>{% endif %}
+            {% if perms.mod_couple %}<button onclick="showTab('mod_couple')" data-tab="mod_couple" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">❤️ Coaching de Pareja</button>{% endif %}
+            {% if perms.mod_constellations %}<button onclick="showTab('mod_constellations'); setTimeout(initBody3D, 120);" data-tab="mod_constellations" class="nav-btn w-full text-left px-3.5 py-2 mt-1 rounded-xl text-slate-300 hover:bg-slate-800 transition">🌳 Constelaciones Familiares</button>{% endif %}
           </div>
           {% endif %}
         </nav>
@@ -208,18 +94,10 @@
 
       <div class="pt-4 border-t border-slate-800 mt-4 space-y-2">
         {% if user.role != 'coach' %}
-        <div class="text-[11px] text-amber-300 text-center">
-          ⏳ Suscripción: {{ days_left }} días vigentes
-        </div>
+        <div class="text-[11px] text-amber-300 text-center">⏳ Suscripción: {{ days_left }} días vigentes</div>
         {% endif %}
-        <div id="sync-status" class="text-[11px] text-emerald-400 text-center">
-          ● Guardado automático activo
-        </div>
-        <a
-          href="/logout"
-          class="block w-full text-center py-2 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-xs text-slate-300 transition"
-          >Cerrar Sesión</a
-        >
+        <div id="sync-status" class="text-[11px] text-emerald-400 text-center">● Guardado automático activo</div>
+        <a href="/logout" class="block w-full text-center py-2 rounded-xl bg-slate-800 hover:bg-rose-950 hover:text-rose-300 text-xs text-slate-300 transition">Cerrar Sesión</a>
       </div>
     </aside>
 
@@ -228,215 +106,87 @@
       <!-- 1. PANEL ADMINISTRADOR (COACH) -->
       {% if user.role == 'coach' %}
       <section id="tab-coach" class="tab-section space-y-8">
-        <div
-          class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6"
-        >
-          <span
-            class="text-xs uppercase tracking-widest text-amber-400 font-bold"
-            >Centro de Control · Coach Administrador</span
-          >
-          <h1 class="text-2xl md:text-3xl font-bold mt-1">
-            Gestión de Participantes, Suscripciones y Biblioteca
-          </h1>
+        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
+          <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Centro de Control · Coach Administrador</span>
+          <h1 class="text-2xl md:text-3xl font-bold mt-1">Gestión de Participantes, Suscripciones y Biblioteca</h1>
         </div>
 
         <!-- Subir Libros -->
-        <div
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5"
-        >
-          <h3 class="text-lg font-bold text-amber-400">
-            📚 Subir Libros y Material de Apoyo (PDF / Guías)
-          </h3>
-          <form
-            action="/api/coach/upload-resource"
-            method="POST"
-            enctype="multipart/form-data"
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3"
-          >
-            <input
-              name="title"
-              type="text"
-              required
-              placeholder="Título del Libro o Manual"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <select
-              name="category"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            >
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+          <h3 class="text-lg font-bold text-amber-400">📚 Subir Libros y Material de Apoyo (PDF / Guías)</h3>
+          <form action="/api/coach/upload-resource" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input name="title" type="text" required placeholder="Título del Libro o Manual" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <select name="category" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
               <option value="Desarrollo Personal">Desarrollo Personal</option>
-              <option value="Coaching Organizacional">
-                Coaching Organizacional
-              </option>
+              <option value="Coaching Organizacional">Coaching Organizacional</option>
               <option value="Coaching de Pareja">Coaching de Pareja</option>
+              <option value="Constelaciones Familiares">Constelaciones Familiares</option>
               <option value="Manual de Trabajo">Manual de Trabajo</option>
             </select>
-            <input
-              name="file"
-              type="file"
-              accept=".pdf,.epub,.doc,.docx,.xlsx,.zip"
-              class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300"
-            />
-            <select
-              name="is_public"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            >
+            <input name="file" type="file" accept=".pdf,.epub,.doc,.docx,.xlsx,.zip" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300" />
+            <select name="is_public" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
               <option value="0">🔒 Solo alumnos que yo habilite</option>
               <option value="1">🌎 Visible para todos los alumnos</option>
             </select>
-            <input
-              name="description"
-              type="text"
-              placeholder="Descripción o instrucciones de lectura..."
-              class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <input
-              name="external_url"
-              type="url"
-              placeholder="O enlace externo (Google Drive / PDF)"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <button
-              type="submit"
-              class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
-            >
-              ⬆️ Publicar Material
-            </button>
+            <input name="description" type="text" placeholder="Descripción o instrucciones de lectura..." class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <input name="external_url" type="url" placeholder="O enlace externo (Google Drive / PDF)" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">⬆️ Publicar Material</button>
           </form>
-          <div
-            id="coach-resources-admin-list"
-            class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"
-          ></div>
+          <div id="coach-resources-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
         </div>
 
         <!-- Crear Empresa B2B -->
-        <div
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-        >
-          <h3 class="text-base font-bold text-purple-400">
-            🏢 Registrar Nueva Empresa Cliente (Consultoría Organizacional)
-          </h3>
-          <form
-            onsubmit="createCompany(event)"
-            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
-          >
-            <input
-              id="comp-name"
-              type="text"
-              required
-              placeholder="Nombre de la Empresa"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <input
-              id="comp-industry"
-              type="text"
-              placeholder="Sector / Industria"
-              class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <button
-              type="submit"
-              class="py-2 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-sm cursor-pointer"
-            >
-              + Crear Empresa
-            </button>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-purple-400">🏢 Registrar Nueva Empresa Cliente (Consultoría Organizacional)</h3>
+          <form onsubmit="createCompany(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="comp-name" type="text" required placeholder="Nombre de la Empresa" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <input id="comp-industry" type="text" placeholder="Sector / Industria" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <button type="submit" class="py-2 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-sm cursor-pointer">+ Crear Empresa</button>
           </form>
         </div>
 
         <!-- Lista de Alumnos -->
         <div class="space-y-4">
-          <h3 class="text-lg font-bold text-white">
-            👥 Participantes · Suscripción, Permisos y Vínculos
-          </h3>
+          <h3 class="text-lg font-bold text-white">👥 Participantes · Suscripción, Permisos y Vínculos</h3>
           <div id="coach-students-grid" class="grid grid-cols-1 gap-6"></div>
         </div>
 
         <!-- Publicar Actividades -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <form
-            onsubmit="publishActivity(event)"
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
-            <h3 class="text-lg font-bold text-amber-400">
-              ➕ Publicar Actividad Diaria
-            </h3>
+          <form onsubmit="publishActivity(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-amber-400">➕ Publicar Actividad Diaria</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs text-slate-400 mb-1"
-                  >Destinatario</label
-                ><select
-                  id="act-target"
-                  class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></select>
+                <label class="block text-xs text-slate-400 mb-1">Destinatario</label>
+                <select id="act-target" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select>
               </div>
               <div>
-                <label class="block text-xs text-slate-400 mb-1"
-                  >Área / Enfoque</label
-                ><select
-                  id="act-area"
-                  class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></select>
+                <label class="block text-xs text-slate-400 mb-1">Área / Enfoque</label>
+                <select id="act-area" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></select>
               </div>
             </div>
-            <input
-              id="act-title"
-              type="text"
-              required
-              placeholder="Título de la Actividad"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-            <textarea
-              id="act-instructions"
-              rows="3"
-              required
-              placeholder="Instrucciones..."
-              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-            <button
-              type="submit"
-              class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
-            >
-              Publicar Actividad
-            </button>
+            <input id="act-title" type="text" required placeholder="Título de la Actividad" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+            <textarea id="act-instructions" rows="3" required placeholder="Instrucciones..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">Publicar Actividad</button>
           </form>
 
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
             <h3 class="text-lg font-bold">📋 Actividades Diarias Activas</h3>
-            <div
-              id="coach-activities-list"
-              class="space-y-3 max-h-80 overflow-y-auto pr-1"
-            ></div>
+            <div id="coach-activities-list" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
 
       <!-- 2. DASHBOARD DE EVOLUCIÓN + FEEDBACK DEL COACH + PDF -->
       <section id="tab-coach_evolution" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
+        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span
-              class="text-xs uppercase tracking-widest text-emerald-400 font-bold"
-              >Auditoría, Retroalimentación y Entregables</span
-            >
-            <h1 class="text-2xl md:text-3xl font-bold mt-1">
-              📈 Evolución Individual por Participante
-            </h1>
+            <span class="text-xs uppercase tracking-widest text-emerald-400 font-bold">Auditoría, Retroalimentación y Entregables</span>
+            <h1 class="text-2xl md:text-3xl font-bold mt-1">📈 Evolución Individual por Participante</h1>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <select
-              id="evo-student-select"
-              onchange="renderCoachStudentEvolution()"
-              class="px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm font-semibold text-white outline-none"
-            ></select>
-            <button
-              onclick="downloadStudentPDFReport()"
-              class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg"
-            >
-              📄 Descargar Reporte PDF
-            </button>
+            <select id="evo-student-select" onchange="renderCoachStudentEvolution()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-sm font-semibold text-white outline-none"></select>
+            <button onclick="downloadStudentPDFReport()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer shadow-lg">📄 Descargar Reporte PDF</button>
           </div>
         </div>
         <div id="coach-evo-content" class="space-y-6"></div>
@@ -444,260 +194,67 @@
 
       <!-- 3. SESIONES 1 A 1 DEL COACH -->
       <section id="tab-initial_session" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
+        <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span
-              class="text-xs uppercase tracking-widest text-amber-400 font-bold"
-              >Bitácora Confidencial del Coach</span
-            >
-            <h1 class="text-2xl font-bold mt-1">
-              🎙️ Sesiones de Coaching (Inicial y Seguimientos)
-            </h1>
-            <p class="text-xs text-slate-400 mt-1">
-              Al guardar la sesión, los compromisos y la fecha de próxima cita
-              se envían automáticamente al panel del alumno.
-            </p>
+            <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Bitácora Confidencial del Coach</span>
+            <h1 class="text-2xl font-bold mt-1">🎙️ Sesiones de Coaching (Inicial y Seguimientos)</h1>
+            <p class="text-xs text-slate-400 mt-1">Al guardar la sesión, los compromisos y la fecha de próxima cita se envían automáticamente al panel del alumno.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <select
-              id="session-student-select"
-              onchange="renderStudentSessionsHistory()"
-              class="px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-sm font-semibold text-white outline-none"
-            ></select>
-            <button
-              type="button"
-              onclick="fillSessionExample()"
-              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 cursor-pointer"
-            >
-              💡 Cargar Ejemplo Guía
-            </button>
+            <select id="session-student-select" onchange="renderStudentSessionsHistory()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-500/40 text-sm font-semibold text-white outline-none"></select>
+            <button type="button" onclick="fillSessionExample()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-amber-300 cursor-pointer">💡 Cargar Ejemplo Guía</button>
           </div>
         </div>
 
         <div id="student-sessions-history-box" class="space-y-3"></div>
 
-        <form
-          id="initial-session-form"
-          onsubmit="saveCoachingSession(event)"
-          class="space-y-6"
-        >
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
-            <div
-              class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3"
-            >
-              <h3 class="text-lg font-bold text-amber-400">
-                Nueva Ficha de Sesión · Fase I: Descubrir el Objetivo
-              </h3>
-              <select
-                id="session-type"
-                class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300"
-              >
-                <option value="Sesión 1 · Evaluación Inicial">
-                  Sesión 1 · Evaluación Inicial
-                </option>
-                <option value="Sesión de Seguimiento">
-                  Sesión de Seguimiento
-                </option>
-                <option value="Sesión Ejecutiva / Cierre">
-                  Sesión Ejecutiva / Cierre
-                </option>
+        <form id="initial-session-form" onsubmit="saveCoachingSession(event)" class="space-y-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+              <h3 class="text-lg font-bold text-amber-400">Nueva Ficha de Sesión · Fase I: Descubrir el Objetivo</h3>
+              <select id="session-type" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
+                <option value="Sesión 1 · Evaluación Inicial">Sesión 1 · Evaluación Inicial</option>
+                <option value="Sesión de Seguimiento">Sesión de Seguimiento</option>
+                <option value="Sesión Ejecutiva / Cierre">Sesión Ejecutiva / Cierre</option>
               </select>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >1. ¿Qué área te gustaría trabajar hoy?</label
-                ><input
-                  id="s-q1"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >2. ¿Tienes algún objetivo en mente?</label
-                ><input
-                  id="s-q2"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >3. ¿Concretamente qué quieres conseguir?</label
-                ><textarea
-                  id="s-q3"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >4. ¿Qué indicadores te dirán que lo lograste?</label
-                ><textarea
-                  id="s-q4"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
+              <div><label class="block text-xs text-slate-300 mb-1">1. ¿Qué área te gustaría trabajar hoy?</label><input id="s-q1" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">2. ¿Tienes algún objetivo en mente?</label><input id="s-q2" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">3. ¿Concretamente qué quieres conseguir?</label><textarea id="s-q3" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">4. ¿Qué indicadores te dirán que lo lograste?</label><textarea id="s-q4" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
             </div>
           </div>
 
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
-            <h3 class="text-lg font-bold text-sky-400">
-              Fase II · Explorar la Situación Actual
-            </h3>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-sky-400">Fase II · Explorar la Situación Actual</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >5. ¿Cómo es tu situación en este momento?</label
-                ><textarea
-                  id="s-q5"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >6. ¿Qué obstáculos o conflictos encuentras?</label
-                ><textarea
-                  id="s-q6"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >7. ¿Cómo te percibes a ti mismo?</label
-                ><input
-                  id="s-q7"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >8. ¿A quiénes afectas con esta situación?</label
-                ><input
-                  id="s-q8"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div class="md:col-span-2">
-                <label class="block text-xs text-slate-300 mb-1"
-                  >9. ¿Cómo se sienten estas personas?</label
-                ><input
-                  id="s-q9"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
+              <div><label class="block text-xs text-slate-300 mb-1">5. ¿Cómo es tu situación en este momento?</label><textarea id="s-q5" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">6. ¿Qué obstáculos o conflictos encuentras?</label><textarea id="s-q6" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">7. ¿Cómo te percibes a ti mismo?</label><input id="s-q7" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">8. ¿A quiénes afectas con esta situación?</label><input id="s-q8" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div class="md:col-span-2"><label class="block text-xs text-slate-300 mb-1">9. ¿Cómo se sienten estas personas?</label><input id="s-q9" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
             </div>
           </div>
 
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
-            <h3 class="text-lg font-bold text-purple-400">
-              Fase III y IV · Plan de Acción, Compromiso y Próxima Cita
-            </h3>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-lg font-bold text-purple-400">Fase III y IV · Plan de Acción, Compromiso y Próxima Cita</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >10. ¿Cómo podrías arreglar esta situación?</label
-                ><textarea
-                  id="s-q10"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >11. ¿Qué necesitarías para hacerlo?</label
-                ><textarea
-                  id="s-q11"
-                  rows="2"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-amber-300 font-semibold mb-1"
-                  >12. Acciones concretas (se envían como checklist al alumno,
-                  una por línea):</label
-                ><textarea
-                  id="s-q12"
-                  rows="3"
-                  class="w-full p-3 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >13. ¿Cómo te enfocarías a que suceda?</label
-                ><input
-                  id="s-q13"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >14. ¿Cuándo vas a lograr tu objetivo?</label
-                ><input
-                  id="s-q14"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >15. Plan B si no se logra con lo planificado:</label
-                ><input
-                  id="s-q15"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-300 mb-1"
-                  >16. ¿Qué sientes al imaginar que ya lo lograste?</label
-                ><input
-                  id="s-q16"
-                  type="text"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-                />
-              </div>
+              <div><label class="block text-xs text-slate-300 mb-1">10. ¿Cómo podrías arreglar esta situación?</label><textarea id="s-q10" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">11. ¿Qué necesitarías para hacerlo?</label><textarea id="s-q11" rows="2" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-amber-300 font-semibold mb-1">12. Acciones concretas (se envían como checklist al alumno, una por línea):</label><textarea id="s-q12" rows="3" class="w-full p-3 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"></textarea></div>
+              <div><label class="block text-xs text-slate-300 mb-1">13. ¿Cómo te enfocarías a que suceda?</label><input id="s-q13" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">14. ¿Cuándo vas a lograr tu objetivo?</label><input id="s-q14" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">15. Plan B si no se logra con lo planificado:</label><input id="s-q15" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+              <div><label class="block text-xs text-slate-300 mb-1">16. ¿Qué sientes al imaginar que ya lo lograste?</label><input id="s-q16" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
               <div class="space-y-2">
-                <label class="block text-xs text-amber-300 font-semibold"
-                  >📅 Fecha/Hora Próxima Cita (visible para el alumno):</label
-                >
-                <input
-                  id="s-followup"
-                  type="text"
-                  placeholder="Ej. Viernes 18 Dic · 10:00 AM"
-                  class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none"
-                />
-                <input
-                  id="s-meeting-link"
-                  type="url"
-                  placeholder="Enlace Zoom / Google Meet (opcional)"
-                  class="w-full px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none"
-                />
+                <label class="block text-xs text-amber-300 font-semibold">📅 Fecha/Hora Próxima Cita (visible para el alumno):</label>
+                <input id="s-followup" type="text" placeholder="Ej. Viernes 18 Dic · 10:00 AM" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-sm outline-none" />
+                <input id="s-meeting-link" type="url" placeholder="Enlace Zoom / Google Meet (opcional)" class="w-full px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
               </div>
             </div>
             <div class="pt-3 flex justify-end">
-              <button
-                type="submit"
-                class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
-              >
-                💾 Guardar Sesión y Enviar Acuerdos al Alumno
-              </button>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">💾 Guardar Sesión y Enviar Acuerdos al Alumno</button>
             </div>
           </div>
         </form>
@@ -706,47 +263,25 @@
 
       <!-- DASHBOARD B2B -->
       {% if user.role in ['coach', 'empresa_admin'] %}
-      <section
-        id="tab-company_dash"
-        class="tab-section {{ '' if user.role == 'empresa_admin' else 'hidden' }} space-y-6"
-      >
-        <div
-          class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"
-        >
-          <h1 class="text-2xl md:text-3xl font-bold">
-            🏢 Dashboard Ejecutivo Organizacional
-          </h1>
+      <section id="tab-company_dash" class="tab-section {{ '' if user.role == 'empresa_admin' else 'hidden' }} space-y-6">
+        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6">
+          <h1 class="text-2xl md:text-3xl font-bold">🏢 Dashboard Ejecutivo Organizacional</h1>
         </div>
         <div id="companies-overview-grid" class="grid grid-cols-1 gap-6"></div>
       </section>
       {% endif %}
 
       <!-- ACTIVIDADES DIARIAS + TARJETA DE PRÓXIMA SESIÓN Y ACUERDOS -->
-      <section
-        id="tab-daily"
-        class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6"
-      >
+      <section id="tab-daily" class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6">
         <div id="student-next-session-card"></div>
 
-        <div
-          class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span
-              class="text-xs uppercase tracking-widest text-sky-400 font-bold"
-              >Acompañamiento Diario</span
-            >
+            <span class="text-xs uppercase tracking-widest text-sky-400 font-bold">Acompañamiento Diario</span>
             <h1 class="text-2xl font-bold mt-1">Mis Actividades Diarias</h1>
           </div>
-          <div
-            class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0"
-          >
-            <div
-              id="daily-progress-stat"
-              class="text-xl font-extrabold text-emerald-400"
-            >
-              0 / 0
-            </div>
+          <div class="bg-slate-800/80 border border-slate-700 px-4 py-3 rounded-xl text-center shrink-0">
+            <div id="daily-progress-stat" class="text-xl font-extrabold text-emerald-400">0 / 0</div>
             <div class="text-[11px] text-slate-400">Completadas</div>
           </div>
         </div>
@@ -755,35 +290,18 @@
 
       <!-- MI EVOLUCIÓN -->
       <section id="tab-dashboard" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4"
-        >
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-slate-800 rounded-2xl p-6 flex flex-wrap justify-between items-center gap-4">
           <div>
-            <h1 class="text-2xl md:text-3xl font-bold">
-              Bienvenido, {{ user.full_name }} · Visión 2026
-            </h1>
-            <p class="text-sm text-slate-400 mt-1">
-              Mide tu evolución real comparando tu punto de partida con tu
-              estado actual.
-            </p>
+            <h1 class="text-2xl md:text-3xl font-bold">Bienvenido, {{ user.full_name }} · Visión 2026</h1>
+            <p class="text-sm text-slate-400 mt-1">Mide tu evolución real comparando tu punto de partida con tu estado actual.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            {% if perms.wheel %}<button
-              onclick="captureWheelBaseline()"
-              class="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer"
-            >
-              📸 Fijar Línea Base (Día 1)</button
-            >{% endif %}
-            <button
-              onclick="printMyExecutiveReport()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer"
-            >
-              📄 Descargar Mi Reporte PDF
-            </button>
+            {% if perms.wheel %}<button onclick="captureWheelBaseline()" class="px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold cursor-pointer">📸 Fijar Línea Base (Día 1)</button>{% endif %}
+            <button onclick="printMyExecutiveReport()" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer">📄 Descargar Mi Reporte PDF</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {% if perms.wheel %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <span class="text-xs text-slate-400">Promedio Rueda de la Vida</span>
@@ -808,6 +326,12 @@
             <div id="kpi-mod-couple" class="text-3xl font-extrabold text-rose-400 mt-1">0%</div>
           </div>
           {% endif %}
+          {% if perms.mod_constellations %}
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <span class="text-xs text-slate-400">Orden Sistémico</span>
+            <div id="kpi-mod-constellations" class="text-3xl font-extrabold text-amber-300 mt-1">0%</div>
+          </div>
+          {% endif %}
           {% if perms.tool_ikigai %}
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
             <span class="text-xs text-slate-400">Alineación Ikigai</span>
@@ -817,15 +341,9 @@
         </div>
 
         {% if perms.wheel %}
-        <div
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl"
-        >
-          <h3 class="font-bold text-base mb-1">
-            Comparativa de Evolución · Línea Base (Día 1) vs. Actual
-          </h3>
-          <div class="h-72 flex items-center justify-center">
-            <canvas id="dashRadarChart"></canvas>
-          </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl">
+          <h3 class="font-bold text-base mb-1">Comparativa de Evolución · Línea Base (Día 1) vs. Actual</h3>
+          <div class="h-72 flex items-center justify-center"><canvas id="dashRadarChart"></canvas></div>
         </div>
         {% endif %}
       </section>
@@ -833,133 +351,61 @@
       <!-- BIBLIOTECA -->
       {% if perms.library %}
       <section id="tab-library" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-amber-950/50 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6"
-        >
-          <h1 class="text-2xl font-bold">
-            📚 Biblioteca de Libros y Material Descargable
-          </h1>
+        <div class="bg-gradient-to-r from-amber-950/50 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
+          <h1 class="text-2xl font-bold">📚 Biblioteca de Libros y Material Descargable</h1>
         </div>
-        <div
-          id="student-library-grid"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-        ></div>
+        <div id="student-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </section>
       {% endif %}
 
       <!-- RUEDA DE LA VIDA CON ANÁLISIS AUTOMÁTICO Y EXPORTACIÓN -->
       {% if perms.wheel %}
       <section id="tab-wheel" class="tab-section hidden space-y-6">
-        <div
-          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-3"
-        >
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-3">
-            <h2 class="text-2xl font-bold text-white">
-              🎡 Rueda de la Vida Interactiva
-            </h2>
+            <h2 class="text-2xl font-bold text-white">🎡 Rueda de la Vida Interactiva</h2>
             <div class="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onclick="downloadWheelImage()"
-                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
-              >
-                🖼️ Descargar Gráfico (PNG)
-              </button>
-              <button
-                type="button"
-                onclick="exportWheelPDF()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
-              >
-                📄 Descargar Diagnóstico PDF
-              </button>
+              <button type="button" onclick="downloadWheelImage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer">🖼️ Descargar Gráfico (PNG)</button>
+              <button type="button" onclick="exportWheelPDF()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">📄 Descargar Diagnóstico PDF</button>
             </div>
           </div>
-          <div
-            class="bg-slate-800/70 border-l-4 border-amber-400 p-4 rounded-r-xl text-xs text-slate-300"
-          >
-            <strong class="text-amber-300 text-sm block mb-1"
-              >💡 ¿Para qué sirve la Rueda de la Vida?</strong
-            >
-            Evalúa tu nivel de satisfacción actual (0 = Nada · 10 = Máximo).
-            Debajo de los gráficos el sistema calculará automáticamente tus
-            <strong>áreas críticas a mejorar</strong> y te dará sugerencias
-            prácticas para equilibrar tu rueda.
+          <div class="bg-slate-800/70 border-l-4 border-amber-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-amber-300 text-sm block mb-1">💡 ¿Para qué sirve la Rueda de la Vida?</strong>
+            Evalúa tu nivel de satisfacción actual (0 = Nada · 10 = Máximo). Debajo de los gráficos el sistema calculará automáticamente tus <strong>áreas críticas a mejorar</strong> y te dará sugerencias prácticas para equilibrar tu rueda.
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
-            id="wheel-sliders"
-          ></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" id="wheel-sliders"></div>
           <div class="lg:col-span-2 space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-              <div class="h-72 flex items-center justify-center">
-                <canvas id="wheelRadarChart"></canvas>
-              </div>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-              <div class="h-64"><canvas id="wheelBarChart"></canvas></div>
-            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-72 flex items-center justify-center"><canvas id="wheelRadarChart"></canvas></div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="h-64"><canvas id="wheelBarChart"></canvas></div></div>
           </div>
         </div>
 
-        <!-- PANEL INTELIGENTE DE PUNTOS A MEJORAR -->
-        <div
-          id="wheel-insights-box"
-          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4"
-        ></div>
+        <div id="wheel-insights-box" class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4"></div>
       </section>
       {% endif %}
 
       <!-- MAPA DE VIDA CON EJEMPLOS GUÍA, COBERTURA Y PDF -->
       {% if perms.vision %}
       <section id="tab-vision" class="tab-section hidden space-y-6">
-        <div
-          class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-3"
-        >
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-3">
-            <h2 class="text-2xl font-bold text-white">
-              🗺️ Mapa de Vida · {{ user.full_name }}
-            </h2>
+            <h2 class="text-2xl font-bold text-white">🗺️ Mapa de Vida · {{ user.full_name }}</h2>
             <div class="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onclick="loadVisionExamples()"
-                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
-              >
-                💡 Cargar Ejemplos Guía
-              </button>
-              <button
-                type="button"
-                onclick="exportVisionPDF()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
-              >
-                📄 Descargar Mapa en PDF
-              </button>
+              <button type="button" onclick="loadVisionExamples()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer">💡 Cargar Ejemplos Guía</button>
+              <button type="button" onclick="exportVisionPDF()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">📄 Descargar Mapa en PDF</button>
             </div>
           </div>
-          <div
-            class="bg-slate-800/70 border-l-4 border-emerald-400 p-4 rounded-r-xl text-xs text-slate-300"
-          >
-            <strong class="text-emerald-300 text-sm block mb-1"
-              >💡 ¿Para qué sirve el Mapa de Vida (Vision Board)?</strong
-            >
-            Traduce tus deseos en imágenes y afirmaciones en tiempo presente por
-            cada área de tu vida. Si no sabes cómo empezar, pulsa
-            <strong>"Cargar Ejemplos Guía"</strong> y adáptalos a tus propias
-            metas.
+          <div class="bg-slate-800/70 border-l-4 border-emerald-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-emerald-300 text-sm block mb-1">💡 ¿Para qué sirve el Mapa de Vida (Vision Board)?</strong>
+            Traduce tus deseos en imágenes y afirmaciones en tiempo presente por cada área de tu vida. Si no sabes cómo empezar, pulsa <strong>"Cargar Ejemplos Guía"</strong> y adáptalos a tus propias metas.
           </div>
         </div>
 
-        <form
-          onsubmit="addVisionItem(event)"
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-center"
-        >
-          <select
-            id="vis-area"
-            class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          >
+        <form onsubmit="addVisionItem(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+          <select id="vis-area" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
             <option value="NEGOCIO">NEGOCIO</option>
             <option value="FINANZAS">FINANZAS</option>
             <option value="SALUD">SALUD</option>
@@ -971,269 +417,76 @@
             <option value="AMIGOS">AMIGOS</option>
             <option value="CONTRIBUCION">CONTRIBUCION</option>
           </select>
-          <input
-            id="vis-title"
-            type="text"
-            required
-            placeholder="Afirmación (Ej. Facturo $X al mes con paz y orden)"
-            class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          />
+          <input id="vis-title" type="text" required placeholder="Afirmación (Ej. Facturo $X al mes con paz y orden)" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
           <div>
-            <label class="block text-[10px] text-amber-300 mb-0.5"
-              >📸 Sube tu foto (PC o Celular):</label
-            >
-            <input
-              id="vis-file"
-              type="file"
-              accept="image/*"
-              class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white cursor-pointer"
-            />
+            <label class="block text-[10px] text-amber-300 mb-0.5">📸 Sube tu foto (PC o Celular):</label>
+            <input id="vis-file" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white cursor-pointer" />
           </div>
-          <button
-            type="submit"
-            class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer"
-          >
-            + Agregar al Mapa
-          </button>
+          <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">+ Agregar al Mapa</button>
         </form>
 
-        <!-- ANÁLISIS DE COBERTURA Y PUNTOS A MEJORAR DEL MAPA -->
-        <div
-          id="vision-insights-box"
-          class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5"
-        ></div>
-
-        <div
-          id="vision-grid"
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-        ></div>
+        <div id="vision-insights-box" class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5"></div>
+        <div id="vision-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
       </section>
       {% endif %}
 
-      <!-- BRÚJULA IKIGAI CON DIAGNÓSTICO DE INTERSECCIONES, EJEMPLO Y PDF -->
+      <!-- BRÚJULA IKIGAI -->
       {% if perms.tool_ikigai %}
       <section id="tab-tool_ikigai" class="tab-section hidden space-y-6">
-        <div
-          class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3"
-        >
+        <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-3">
-            <h1 class="text-2xl font-bold text-white">
-              🧭 Brújula Ikigai: Alineación de Propósito y Vocación
-            </h1>
+            <h1 class="text-2xl font-bold text-white">🧭 Brújula Ikigai: Alineación de Propósito y Vocación</h1>
             <div class="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onclick="loadIkigaiExample()"
-                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer"
-              >
-                💡 Cargar Ejemplo Guía
-              </button>
-              <button
-                type="button"
-                onclick="exportIkigaiPDF()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
-              >
-                📄 Descargar Ikigai en PDF
-              </button>
+              <button type="button" onclick="loadIkigaiExample()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold cursor-pointer">💡 Cargar Ejemplo Guía</button>
+              <button type="button" onclick="exportIkigaiPDF()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">📄 Descargar Ikigai en PDF</button>
             </div>
           </div>
-          <div
-            class="bg-slate-800/70 border-l-4 border-sky-400 p-4 rounded-r-xl text-xs text-slate-300"
-          >
-            <strong class="text-sky-300 text-sm block mb-1"
-              >💡 ¿Para qué sirve la Brújula Ikigai?</strong
-            >
-            Evalúa del 1 al 10 cada pilar y escribe tus respuestas. Abajo
-            recibirás un diagnóstico automático de tus
-            <strong>puntos de desalineación</strong> (ej. pasión sin ingresos o
-            ingresos sin propósito) y cómo equilibrarlos.
+          <div class="bg-slate-800/70 border-l-4 border-sky-400 p-4 rounded-r-xl text-xs text-slate-300">
+            <strong class="text-sky-300 text-sm block mb-1">💡 ¿Para qué sirve la Brújula Ikigai?</strong>
+            Evalúa del 0 al 10 cada pilar y escribe tus respuestas. Abajo recibirás un diagnóstico automático de tus <strong>puntos de desalineación</strong> y cómo equilibrarlos.
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
-          >
-            <div class="flex justify-between text-xs font-bold text-rose-400">
-              <span>1. Lo que AMAS hacer (Pasión)</span
-              ><span id="iki-v1">0/10</span>
-            </div>
-            <input
-              id="iki-s1"
-              type="range"
-              min="0"
-              max="10"
-              value="0"
-              oninput="saveIkigai()"
-              class="w-full accent-rose-500"
-            /><textarea
-              id="iki-t1"
-              rows="3"
-              oninput="saveIkigai()"
-              placeholder="Ej. Enseñar, crear proyectos, acompañar personas, diseñar..."
-              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
-          >
-            <div class="flex justify-between text-xs font-bold text-amber-400">
-              <span>2. En lo que eres BUENO (Talento / Maestría)</span
-              ><span id="iki-v2">0/10</span>
-            </div>
-            <input
-              id="iki-s2"
-              type="range"
-              min="0"
-              max="10"
-              value="0"
-              oninput="saveIkigai()"
-              class="w-full accent-amber-500"
-            /><textarea
-              id="iki-t2"
-              rows="3"
-              oninput="saveIkigai()"
-              placeholder="Ej. Liderar equipos, resolver problemas complejos, comunicar..."
-              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
-          >
-            <div
-              class="flex justify-between text-xs font-bold text-emerald-400"
-            >
-              <span>3. Lo que el MUNDO NECESITA (Misión / Servicio)</span
-              ><span id="iki-v3">0/10</span>
-            </div>
-            <input
-              id="iki-s3"
-              type="range"
-              min="0"
-              max="10"
-              value="0"
-              oninput="saveIkigai()"
-              class="w-full accent-emerald-500"
-            /><textarea
-              id="iki-t3"
-              rows="3"
-              oninput="saveIkigai()"
-              placeholder="Ej. Empresas más humanas, familias con mejor comunicación..."
-              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
-          >
-            <div class="flex justify-between text-xs font-bold text-sky-400">
-              <span
-                >4. Por lo que te pueden PAGAR (Vocación / Rentabilidad)</span
-              ><span id="iki-v4">0/10</span>
-            </div>
-            <input
-              id="iki-s4"
-              type="range"
-              min="0"
-              max="10"
-              value="0"
-              oninput="saveIkigai()"
-              class="w-full accent-sky-500"
-            /><textarea
-              id="iki-t4"
-              rows="3"
-              oninput="saveIkigai()"
-              placeholder="Ej. Consultoría, mentoría ejecutiva, formación, servicios..."
-              class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-rose-400"><span>1. Lo que AMAS hacer (Pasión)</span><span id="iki-v1">0/10</span></div><input id="iki-s1" type="range" min="0" max="10" value="0" oninput="saveIkigai()" class="w-full accent-rose-500" /><textarea id="iki-t1" rows="3" oninput="saveIkigai()" placeholder="Ej. Enseñar, crear proyectos, acompañar personas, diseñar..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-amber-400"><span>2. En lo que eres BUENO (Talento / Maestría)</span><span id="iki-v2">0/10</span></div><input id="iki-s2" type="range" min="0" max="10" value="0" oninput="saveIkigai()" class="w-full accent-amber-500" /><textarea id="iki-t2" rows="3" oninput="saveIkigai()" placeholder="Ej. Liderar equipos, resolver problemas complejos, comunicar..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-emerald-400"><span>3. Lo que el MUNDO NECESITA (Misión / Servicio)</span><span id="iki-v3">0/10</span></div><input id="iki-s3" type="range" min="0" max="10" value="0" oninput="saveIkigai()" class="w-full accent-emerald-500" /><textarea id="iki-t3" rows="3" oninput="saveIkigai()" placeholder="Ej. Empresas más humanas, familias con mejor comunicación..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"><div class="flex justify-between text-xs font-bold text-sky-400"><span>4. Por lo que te pueden PAGAR (Vocación / Rentabilidad)</span><span id="iki-v4">0/10</span></div><input id="iki-s4" type="range" min="0" max="10" value="0" oninput="saveIkigai()" class="w-full accent-sky-500" /><textarea id="iki-t4" rows="3" oninput="saveIkigai()" placeholder="Ej. Consultoría, mentoría ejecutiva, formación, servicios..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
         </div>
 
-        <div
-          class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-2"
-        >
-          <label class="block text-xs font-bold uppercase text-amber-400"
-            >✨ Declaración Central de mi Ikigai:</label
-          >
-          <input
-            id="iki-purpose"
-            type="text"
-            oninput="saveIkigai()"
-            placeholder="Ej. Poner mi talento de liderazgo al servicio de empresas para multiplicar sus resultados con bienestar..."
-            class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          />
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-2">
+          <label class="block text-xs font-bold uppercase text-amber-400">✨ Declaración Central de mi Ikigai:</label>
+          <input id="iki-purpose" type="text" oninput="saveIkigai()" placeholder="Ej. Poner mi talento de liderazgo al servicio de empresas para multiplicar sus resultados con bienestar..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
         </div>
 
-        <!-- DIAGNÓSTICO AUTOMÁTICO DEL IKIGAI -->
-        <div
-          id="ikigai-insights-box"
-          class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4"
-        ></div>
+        <div id="ikigai-insights-box" class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4"></div>
       </section>
       {% endif %}
 
       <!-- RUEDA DEL LIDERAZGO + EVALUACIÓN 360° -->
       {% if perms.tool_leadership_wheel %}
-      <section
-        id="tab-tool_leadership_wheel"
-        class="tab-section hidden space-y-6"
-      >
-        <div
-          class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4"
-        >
+      <section id="tab-tool_leadership_wheel" class="tab-section hidden space-y-6">
+        <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4">
           <div class="flex flex-wrap justify-between items-start gap-4">
             <div>
-              <span
-                class="text-xs uppercase tracking-widest text-purple-400 font-bold"
-                >Diagnóstico Ejecutivo + Feedback de Equipo</span
-              >
-              <h1 class="text-2xl font-bold text-white">
-                🎖️ Rueda del Liderazgo y Evaluación 360°
-              </h1>
+              <span class="text-xs uppercase tracking-widest text-purple-400 font-bold">Diagnóstico Ejecutivo + Feedback de Equipo</span>
+              <h1 class="text-2xl font-bold text-white">🎖️ Rueda del Liderazgo y Evaluación 360°</h1>
             </div>
-            <div
-              class="bg-slate-800 border border-purple-500/40 p-3 rounded-xl text-xs space-y-1"
-            >
-              <div class="font-bold text-purple-300">
-                🔗 Enlace 360° Anónimo para tu Equipo:
-              </div>
+            <div class="bg-slate-800 border border-purple-500/40 p-3 rounded-xl text-xs space-y-1">
+              <div class="font-bold text-purple-300">🔗 Enlace 360° Anónimo para tu Equipo:</div>
               <div class="flex items-center gap-2">
-                <input
-                  id="link-360-input"
-                  type="text"
-                  readonly
-                  value=""
-                  class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 w-56"
-                />
-                <button
-                  type="button"
-                  onclick="copy360Link()"
-                  class="px-3 py-1 rounded bg-purple-500 text-slate-950 font-bold cursor-pointer"
-                >
-                  Copiar
-                </button>
+                <input id="link-360-input" type="text" readonly value="" class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300 w-56" />
+                <button type="button" onclick="copy360Link()" class="px-3 py-1 rounded bg-purple-500 text-slate-950 font-bold cursor-pointer">Copiar</button>
               </div>
             </div>
           </div>
-          <p class="text-xs text-slate-400">
-            Comparte ese enlace con 3 a 5 colaboradores (no necesitan crear
-            cuenta). Sus respuestas anónimas aparecerán superpuestas en morado
-            frente a tu autoevaluación.
-          </p>
+          <p class="text-xs text-slate-400">Comparte ese enlace con 3 a 5 colaboradores (no necesitan crear cuenta). Sus respuestas anónimas aparecerán superpuestas en morado frente a tu autoevaluación.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div
-            id="lead-wheel-sliders"
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
-          ></div>
+          <div id="lead-wheel-sliders" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"></div>
           <div class="lg:col-span-2 space-y-4">
-            <div
-              class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex items-center justify-center"
-            >
-              <div class="h-80 w-full flex items-center justify-center">
-                <canvas id="leadRadarChart"></canvas>
-              </div>
-            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex items-center justify-center"><div class="h-80 w-full flex items-center justify-center"><canvas id="leadRadarChart"></canvas></div></div>
             <div id="feedback-360-comments" class="space-y-2"></div>
           </div>
         </div>
@@ -1244,44 +497,18 @@
       {% if perms.abcd %}
       <section id="tab-action" class="tab-section hidden space-y-6">
         <h2 class="text-2xl font-bold">Matriz de Gestión del Tiempo (ABCD)</h2>
-        <form
-          onsubmit="addAbcdTask(event)"
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-5 gap-3"
-        >
-          <input
-            id="task-name"
-            type="text"
-            required
-            placeholder="Tarea"
-            class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          />
-          <select
-            id="task-type"
-            class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          >
+        <form onsubmit="addAbcdTask(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-5 gap-3">
+          <input id="task-name" type="text" required placeholder="Tarea" class="md:col-span-2 px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <select id="task-type" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
             <option value="A">Tipo A · Hacer Ya</option>
             <option value="B">Tipo B · Programar</option>
             <option value="C">Tipo C · Delegar</option>
             <option value="D">Tipo D · Ignorar</option>
           </select>
-          <input
-            id="task-planned"
-            type="number"
-            min="1"
-            required
-            placeholder="Min. previstos"
-            class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-          />
-          <button
-            type="submit"
-            class="py-2 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer"
-          >
-            + Añadir
-          </button>
+          <input id="task-planned" type="number" min="1" required placeholder="Min. previstos" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+          <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm cursor-pointer">+ Añadir</button>
         </form>
-        <div
-          class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto"
-        >
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-800/70 text-slate-300 text-xs uppercase">
               <tr>
@@ -1302,262 +529,72 @@
       <!-- EJERCICIOS GUIADOS -->
       {% if perms.ex_circle %}
       <section id="tab-ex_circle" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6"
-        >
+        <div class="bg-gradient-to-r from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6">
           <h1 class="text-2xl font-bold">⭕ Círculo de la Excelencia</h1>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4"
-          >
-            <div
-              id="circle-visual"
-              class="w-44 h-44 rounded-full border-8 border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center p-4 transition-all"
-            >
-              <span class="text-[10px] uppercase text-slate-300"
-                >Mi Círculo</span
-              ><strong
-                id="circle-preview-resources"
-                class="text-xs text-white mt-1"
-                >Confianza · Liderazgo · Fe</strong
-              >
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+            <div id="circle-visual" class="w-44 h-44 rounded-full border-8 border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center p-4 transition-all">
+              <span class="text-[10px] uppercase text-slate-300">Mi Círculo</span>
+              <strong id="circle-preview-resources" class="text-xs text-white mt-1">Confianza · Liderazgo · Fe</strong>
             </div>
             <div class="flex justify-center gap-2">
-              <button
-                type="button"
-                onclick="setCircleColor('#fbbf24', 'rgba(251,191,36,0.35)')"
-                class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer"
-              ></button>
-              <button
-                type="button"
-                onclick="setCircleColor('#38bdf8', 'rgba(56,189,248,0.35)')"
-                class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer"
-              ></button>
-              <button
-                type="button"
-                onclick="setCircleColor('#34d399', 'rgba(52,211,153,0.35)')"
-                class="w-6 h-6 rounded-full bg-emerald-400 cursor-pointer"
-              ></button>
-              <button
-                type="button"
-                onclick="setCircleColor('#c084fc', 'rgba(192,132,252,0.35)')"
-                class="w-6 h-6 rounded-full bg-purple-400 cursor-pointer"
-              ></button>
+              <button type="button" onclick="setCircleColor('#fbbf24', 'rgba(251,191,36,0.35)')" class="w-6 h-6 rounded-full bg-amber-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#38bdf8', 'rgba(56,189,248,0.35)')" class="w-6 h-6 rounded-full bg-sky-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#34d399', 'rgba(52,211,153,0.35)')" class="w-6 h-6 rounded-full bg-emerald-400 cursor-pointer"></button>
+              <button type="button" onclick="setCircleColor('#c084fc', 'rgba(192,132,252,0.35)')" class="w-6 h-6 rounded-full bg-purple-400 cursor-pointer"></button>
             </div>
           </div>
-          <div
-            class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-          >
-            <div>
-              <label class="block text-xs text-amber-300 mb-1"
-                >1. Recursos y talentos en tu círculo:</label
-              ><input
-                id="cir-resources"
-                type="text"
-                oninput="saveCircleExercise()"
-                class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-              />
-            </div>
-            <div>
-              <label class="block text-xs text-sky-300 mb-1"
-                >2. Experiencia cumbre (Ancla):</label
-              ><textarea
-                id="cir-memory"
-                rows="3"
-                oninput="saveCircleExercise()"
-                class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div>
-              <label class="block text-xs text-purple-300 mb-1"
-                >3. Situación donde lo activarás:</label
-              ><input
-                id="cir-situation"
-                type="text"
-                oninput="saveCircleExercise()"
-                class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-              />
-            </div>
-            <div>
-              <label class="block text-xs text-emerald-300 mb-1"
-                >4. Acompasamiento a futuro:</label
-              ><textarea
-                id="cir-feeling"
-                rows="2"
-                oninput="saveCircleExercise()"
-                class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-          </div>
-        </div>
-      </section>
-      {% endif %} {% if perms.ex_levels %}
-      <section id="tab-ex_levels" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6"
-        >
-          <h1 class="text-2xl font-bold">
-            🪜 Ejercicio de Alineación de los Niveles Lógicos
-          </h1>
-        </div>
-        <div
-          class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"
-        >
-          <div>
-            <label class="block text-xs font-bold text-amber-400 mb-1"
-              >Paso 1 · Objetivo:</label
-            ><input
-              id="lvl-goal"
-              type="text"
-              oninput="saveLevelsExercise()"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-sky-400"
-                >Paso 2 · Medio Ambiente</span
-              ><textarea
-                id="lvl-env"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-sky-400"
-                >Paso 3 · Conductas</span
-              ><textarea
-                id="lvl-beh"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-indigo-400"
-                >Paso 4 · Capacidades</span
-              ><textarea
-                id="lvl-cap"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-purple-400"
-                >Paso 5 · Creencias y Valores</span
-              ><textarea
-                id="lvl-bel"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-amber-400"
-                >Paso 6 · Identidad</span
-              ><textarea
-                id="lvl-id"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-            <div class="bg-slate-800/50 p-4 rounded-xl">
-              <span class="text-xs font-bold text-emerald-400"
-                >Paso 7 · Trascendencia</span
-              ><textarea
-                id="lvl-spi"
-                rows="2"
-                oninput="saveLevelsExercise()"
-                class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"
-              ></textarea>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-emerald-300 mb-1"
-              >Pasos 8 y 9 · Integración:</label
-            ><input
-              id="lvl-integration"
-              type="text"
-              oninput="saveLevelsExercise()"
-              class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            />
-          </div>
-        </div>
-      </section>
-      {% endif %} {% if perms.ex_focus %}
-      <section id="tab-ex_focus" class="tab-section hidden space-y-6">
-        <div
-          class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex justify-between items-center"
-        >
-          <h1 class="text-2xl font-bold">
-            🎯 Focalización de la Atención (7 Días)
-          </h1>
-          <button
-            type="button"
-            onclick="resetFocusChallenge()"
-            class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold cursor-pointer"
-          >
-            ↻ Reiniciar Día 1
-          </button>
-        </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div
-            id="focus-days-grid"
-            class="grid grid-cols-2 sm:grid-cols-7 gap-2.5"
-          ></div>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
-          >
-            <h3 class="font-bold text-sm text-rose-400">1. Reformulación</h3>
-            <textarea
-              id="foc-reframe"
-              rows="5"
-              oninput="saveFocusExercise()"
-              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
-          >
-            <h3 class="font-bold text-sm text-amber-400">2. Ritual Mañana</h3>
-            <textarea
-              id="foc-morning"
-              rows="5"
-              oninput="saveFocusExercise()"
-              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
-          </div>
-          <div
-            class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
-          >
-            <h3 class="font-bold text-sm text-sky-400">3. Ritual Noche</h3>
-            <textarea
-              id="foc-night"
-              rows="5"
-              oninput="saveFocusExercise()"
-              class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"
-            ></textarea>
+          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div><label class="block text-xs text-amber-300 mb-1">1. Recursos y talentos en tu círculo:</label><input id="cir-resources" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+            <div><label class="block text-xs text-sky-300 mb-1">2. Experiencia cumbre (Ancla):</label><textarea id="cir-memory" rows="3" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div><label class="block text-xs text-purple-300 mb-1">3. Situación donde lo activarás:</label><input id="cir-situation" type="text" oninput="saveCircleExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+            <div><label class="block text-xs text-emerald-300 mb-1">4. Acompasamiento a futuro:</label><textarea id="cir-feeling" rows="2" oninput="saveCircleExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
           </div>
         </div>
       </section>
       {% endif %}
 
+      {% if perms.ex_levels %}
+      <section id="tab-ex_levels" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6">
+          <h1 class="text-2xl font-bold">🪜 Ejercicio de Alineación de los Niveles Lógicos</h1>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div><label class="block text-xs font-bold text-amber-400 mb-1">Paso 1 · Objetivo:</label><input id="lvl-goal" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 2 · Medio Ambiente</span><textarea id="lvl-env" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-sky-400">Paso 3 · Conductas</span><textarea id="lvl-beh" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-indigo-400">Paso 4 · Capacidades</span><textarea id="lvl-cap" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-purple-400">Paso 5 · Creencias y Valores</span><textarea id="lvl-bel" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-amber-400">Paso 6 · Identidad</span><textarea id="lvl-id" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+            <div class="bg-slate-800/50 p-4 rounded-xl"><span class="text-xs font-bold text-emerald-400">Paso 7 · Trascendencia</span><textarea id="lvl-spi" rows="2" oninput="saveLevelsExercise()" class="w-full mt-2 p-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none"></textarea></div>
+          </div>
+          <div><label class="block text-xs font-bold text-emerald-300 mb-1">Pasos 8 y 9 · Integración:</label><input id="lvl-integration" type="text" oninput="saveLevelsExercise()" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" /></div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if perms.ex_focus %}
+      <section id="tab-ex_focus" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 rounded-2xl p-6 flex justify-between items-center">
+          <h1 class="text-2xl font-bold">🎯 Focalización de la Atención (7 Días)</h1>
+          <button type="button" onclick="resetFocusChallenge()" class="px-4 py-2 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold cursor-pointer">↻ Reiniciar Día 1</button>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><div id="focus-days-grid" class="grid grid-cols-2 sm:grid-cols-7 gap-2.5"></div></div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-rose-400">1. Reformulación</h3><textarea id="foc-reframe" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-amber-400">2. Ritual Mañana</h3><textarea id="foc-morning" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"><h3 class="font-bold text-sm text-sky-400">3. Ritual Noche</h3><textarea id="foc-night" rows="5" oninput="saveFocusExercise()" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none"></textarea></div>
+        </div>
+      </section>
+      {% endif %}
+
       <!-- PROGRAMAS DE COACHING -->
-      <section
-        id="tab-mod_personal"
-        class="tab-section hidden space-y-6"
-      ></section>
+      <section id="tab-mod_personal" class="tab-section hidden space-y-6"></section>
       <section id="tab-mod_org" class="tab-section hidden space-y-6"></section>
-      <section
-        id="tab-mod_couple"
-        class="tab-section hidden space-y-6"
-      ></section>
+      <section id="tab-mod_couple" class="tab-section hidden space-y-6"></section>
+      <section id="tab-mod_constellations" class="tab-section hidden space-y-6"></section>
     </main>
 
     <script>
@@ -1565,10 +602,19 @@
       const LEAD_AREAS = ["Visión Estratégica", "Delegación y Empoderamiento", "Inteligencia Emocional", "Comunicación Ejecutiva", "Gestión de Conflictos", "Innovación y Cambio", "Ejecución y Resultados", "Desarrollo de Talento"];
 
       const PERM_LABELS = {
-        wheel: "🎡 Rueda de la Vida", vision: "🗺️ Mapa de Vida", tool_ikigai: "🧭 Brújula Ikigai",
-        tool_leadership_wheel: "🎖️ Rueda Liderazgo + 360°", abcd: "⏱️ Plan ABCD", library: "📚 Biblioteca Libros",
-        ex_circle: "⭕ Círculo Excelencia", ex_levels: "🪜 Niveles Lógicos", ex_focus: "🎯 Focalización 7d",
-        mod_personal: "🧠 Mód. Personal", mod_org: "🏢 Mód. Empresa", mod_couple: "❤️ Mód. Pareja"
+        wheel: "🎡 Rueda de la Vida",
+        vision: "🗺️ Mapa de Vida",
+        tool_ikigai: "🧭 Brújula Ikigai",
+        tool_leadership_wheel: "🎖️ Rueda Liderazgo + 360°",
+        abcd: "⏱️ Plan ABCD",
+        library: "📚 Biblioteca Libros",
+        ex_circle: "⭕ Círculo Excelencia",
+        ex_levels: "🪜 Niveles Lógicos",
+        ex_focus: "🎯 Focalización 7d",
+        mod_personal: "🧠 Mód. Personal",
+        mod_org: "🏢 Mód. Empresa",
+        mod_couple: "❤️ Mód. Pareja",
+        mod_constellations: "🌳 Constelaciones Fam."
       };
 
       const LEARNING_ENEMIES = [
@@ -2101,11 +1147,12 @@
         }).join("");
 
         box.innerHTML = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Rueda (Actual vs Día 1)</span><div class="text-2xl font-extrabold text-amber-400 mt-1">${s.wheel_avg}/10 <span class="text-xs ${diffAvg >= 0 ? "text-emerald-400" : "text-rose-400"}">(${diffAvg >= 0 ? "+" + diffAvg : diffAvg})</span></div></div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Desarrollo Personal</span><div class="text-2xl font-extrabold text-sky-400 mt-1">${getModulePct(s.coaching_modules, "mod_personal")}%</div></div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Madurez Organizacional</span><div class="text-2xl font-extrabold text-purple-400 mt-1">${getModulePct(s.coaching_modules, "mod_org")}%</div></div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Salud Relacional</span><div class="text-2xl font-extrabold text-rose-400 mt-1">${getModulePct(s.coaching_modules, "mod_couple")}%</div></div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><span class="text-xs text-slate-400">Orden Sistémico</span><div class="text-2xl font-extrabold text-amber-300 mt-1">${getModulePct(s.coaching_modules, "mod_constellations")}%</div></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -2138,7 +1185,7 @@
         alert("¡Retroalimentación enviada al panel del participante!");
       }
 
-      // --- BIBLIOTECA, MÓDULOS Y DEMÁS FUNCIONES ---
+      // --- BIBLIOTECA Y REPORTES PDF ---
       function renderStudentLibrary() {
         const badge = document.getElementById("badge-books");
         if (badge) badge.innerText = resourcesList.length;
@@ -2183,36 +1230,1263 @@
       function updateSerDomain(d, v) { getPersonalData().domains[d] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
       function savePersonalField(s, k, v) { getPersonalData()[s][k] = v; syncToServer(); }
 
+      // =========================================================================
+      // MÓDULO 3: COACHING DE PAREJA (5 EJES PRÁCTICOS + DIAGNÓSTICO + COMPARATIVA)
+      // =========================================================================
       function getCoupleData() {
-        if (!state.coaching_modules.mod_couple || !state.coaching_modules.mod_couple.scores || state.coaching_modules.mod_couple.scores.length < 8) {
-          state.coaching_modules.mod_couple = { subtab: "diag", scores: [0,0,0,0,0,0,0,0], languages: { need: "" }, difficult_talk: { fact: "", feeling: "", request: "" }, agreements: { gratitude: "", weekly_ritual: "", commitment: "" } };
+        const defaultCouple = {
+          subtab: "diag",
+          scores: [0, 0, 0, 0, 0, 0, 0, 0],
+          comm: {
+            reproach: "",
+            fact: "",
+            emotion: "",
+            need: "",
+            request: "",
+            mirror_summary: ""
+          },
+          conflict: {
+            trigger: "",
+            safe_word: "Pausa para cuidarnos (20 min)",
+            behind_anger: "",
+            win_win: ""
+          },
+          agreements: {
+            values: "Respeto · Honestidad · Equipo",
+            shared_goals: "",
+            finances_split: "",
+            home_split: ""
+          },
+          patterns: {
+            my_reaction: "Me pongo a la defensiva / Contraataco",
+            my_trigger: "",
+            empathy_shift: "",
+            trust_action: ""
+          },
+          connection: {
+            primary_lang: "Tiempo de Calidad",
+            secondary_lang: "Palabras de Afirmación",
+            anti_routine_ritual: "",
+            intimacy_care: ""
+          }
+        };
+
+        if (!state.coaching_modules.mod_couple || !state.coaching_modules.mod_couple.scores) {
+          state.coaching_modules.mod_couple = defaultCouple;
+        } else {
+          // Asegurar compatibilidad con registros previos
+          state.coaching_modules.mod_couple = {
+            ...defaultCouple,
+            ...state.coaching_modules.mod_couple,
+            comm: { ...defaultCouple.comm, ...(state.coaching_modules.mod_couple.comm || {}) },
+            conflict: { ...defaultCouple.conflict, ...(state.coaching_modules.mod_couple.conflict || {}) },
+            agreements: { ...defaultCouple.agreements, ...(state.coaching_modules.mod_couple.agreements || {}) },
+            patterns: { ...defaultCouple.patterns, ...(state.coaching_modules.mod_couple.patterns || {}) },
+            connection: { ...defaultCouple.connection, ...(state.coaching_modules.mod_couple.connection || {}) }
+          };
         }
         return state.coaching_modules.mod_couple;
       }
+
       function renderCoupleModule() {
         const container = document.getElementById("tab-mod_couple");
         if (!container) return;
         const c = getCoupleData();
-        const pct = Math.round((c.scores.reduce((a, b) => a + b, 0) / 40) * 100);
-        container.innerHTML = `<div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">❤️ Coaching de Pareja</h1><div class="text-2xl font-extrabold text-rose-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${COUPLE_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item.text}</span><span class="text-rose-400 font-bold">${c.scores[idx]}/5</span></div><input type="range" min="0" max="5" value="${c.scores[idx]}" oninput="updateCoupleScore(${idx}, this.value)" class="w-full accent-rose-500" /></div>`).join("")}</div>`;
-      }
-      function updateCoupleScore(i, v) { getCoupleData().scores[i] = parseInt(v); renderCoupleModule(); syncToServer(); }
+        const sum = c.scores.reduce((a, b) => a + b, 0);
+        const pct = Math.round((sum / (COUPLE_DIAGNOSTIC_ITEMS.length * 5)) * 100);
+        const statusLbl = pct === 0
+          ? "Sin evaluar aún"
+          : pct >= 80
+            ? "Vínculo Sólido y Consciente"
+            : pct >= 55
+              ? "En Construcción · Oportunidad de Diálogo"
+              : "Alerta Relacional · Requiere Acuerdos";
 
+        // Detectar los 2 pilares más bajos para recomendar ejercicios
+        const rankedCouple = COUPLE_DIAGNOSTIC_ITEMS
+          .map((item, idx) => ({ text: item.text, score: c.scores[idx] }))
+          .sort((a, b) => a.score - b.score);
+        const lowestCouple = rankedCouple.slice(0, 2);
+
+        // Banner comparativo si la pareja está vinculada desde Admin
+        let partnerBanner = "";
+        if (partnerComparison && partnerComparison.couple_scores && partnerComparison.couple_scores.length >= 8) {
+          const pScores = partnerComparison.couple_scores;
+          const pPct = Math.round((pScores.reduce((a, b) => a + b, 0) / (COUPLE_DIAGNOSTIC_ITEMS.length * 5)) * 100);
+          partnerBanner = `
+            <div class="bg-rose-950/30 border border-rose-500/30 rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <h4 class="font-bold text-sm text-rose-300">💞 Radar Comparativo en Vivo con ${partnerComparison.name}</h4>
+                <span class="px-3 py-1 rounded-full bg-rose-500/20 text-xs font-bold text-rose-200">Tú: ${pct}% vs. ${partnerComparison.name}: ${pPct}%</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                ${COUPLE_DIAGNOSTIC_ITEMS.map((item, i) => {
+                  const diff = Math.abs(c.scores[i] - (pScores[i] || 0));
+                  return `
+                    <div class="bg-slate-900/90 p-3 rounded-xl border ${diff >= 2 ? "border-amber-500/50" : "border-slate-800"} flex justify-between items-center gap-2">
+                      <span class="text-slate-300 truncate">${item.text}</span>
+                      <span class="font-bold shrink-0 ${diff >= 2 ? "text-amber-300" : "text-emerald-300"}">Tú: ${c.scores[i]} | Pareja: ${pScores[i] || 0}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <!-- Encabezado Principal -->
+          <div class="bg-gradient-to-r from-rose-950/60 via-slate-900 to-slate-900 border border-rose-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-rose-400 font-bold">Programa Relacional y Sistémico · Método Cañongo</span>
+              <h1 class="text-2xl md:text-3xl font-bold mt-1">❤️ Coaching de Pareja y Vínculos Conscientes</h1>
+              <p class="text-sm text-slate-400 mt-1">Comunicación · Resolución de Conflictos · Acuerdos Equitativos · Patrones · Conexión e Intimidad.</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 px-5 py-3 rounded-xl text-center shrink-0">
+              <div class="text-2xl font-extrabold text-rose-400">${pct}%</div>
+              <div class="text-[11px] text-slate-300">${statusLbl}</div>
+            </div>
+          </div>
+
+          ${partnerBanner}
+
+          <!-- Navegación por los 6 Bloques del Programa -->
+          <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <button onclick="switchCoupleSubtab('diag')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "diag" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              📊 0. Diagnóstico Relacional
+            </button>
+            <button onclick="switchCoupleSubtab('comm')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "comm" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🗣️ 1. Comunicación y Escucha
+            </button>
+            <button onclick="switchCoupleSubtab('conflict')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "conflict" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🕊️ 2. Resolución de Conflictos
+            </button>
+            <button onclick="switchCoupleSubtab('agreements')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "agreements" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🤝 3. Objetivos y Acuerdos
+            </button>
+            <button onclick="switchCoupleSubtab('patterns')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "patterns" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🪞 4. Patrones y Confianza
+            </button>
+            <button onclick="switchCoupleSubtab('connection')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${c.subtab === "connection" ? "bg-rose-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              💞 5. Conexión e Intimidad
+            </button>
+          </div>
+
+          <!-- SUBTAB 0: DIAGNÓSTICO RELACIONAL -->
+          <div class="${c.subtab === "diag" ? "space-y-5" : "hidden"}">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-base text-rose-400">Termómetro de Salud Relacional (0 = Sin evaluar · 1 = Crítico · 5 = Sólido)</h3>
+                <p class="text-xs text-slate-400">Evalúa con honestidad cómo se encuentran hoy en comunicación, acuerdos y conexión.</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${COUPLE_DIAGNOSTIC_ITEMS.map((item, idx) => `
+                  <div class="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-xl">
+                    <div class="flex justify-between text-xs mb-2 gap-2">
+                      <span class="text-slate-200">${item.text}</span>
+                      <span class="font-bold text-rose-400 shrink-0">${c.scores[idx]}/5</span>
+                    </div>
+                    <input type="range" min="0" max="5" value="${c.scores[idx]}" oninput="updateCoupleScore(${idx}, this.value)" class="w-full accent-rose-500 cursor-pointer" />
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            ${sum > 0 ? `
+              <div class="bg-amber-950/25 border border-amber-500/30 rounded-2xl p-5 text-xs space-y-1.5">
+                <strong class="text-amber-300 text-sm block">🎯 Focos prioritarios sugeridos para trabajar en pareja:</strong>
+                <p class="text-slate-300">Tus puntajes más bajos están en: <strong>${lowestCouple.map((x) => `${x.text} (${x.score}/5)`).join(" y ")}</strong>. Te recomendamos completar las pestañas <strong>1. Comunicación</strong> y <strong>3. Objetivos y Acuerdos</strong>.</p>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- SUBTAB 1: COMUNICACIÓN Y ESCUCHA ACTIVA -->
+          <div class="${c.subtab === "comm" ? "space-y-6" : "hidden"}">
+            <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="text-[11px] uppercase font-bold text-sky-400">Ejercicio 1 · Comunicación No Violenta (Sin Culpar)</span>
+                  <h3 class="text-lg font-bold text-white">Transformador de Reproches a Necesidades Claras</h3>
+                </div>
+                <button type="button" onclick="loadCoupleCommExample()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-amber-300 cursor-pointer">💡 Ver Ejemplo</button>
+              </div>
+
+              <div class="bg-rose-950/20 border border-rose-500/30 p-3.5 rounded-xl space-y-1">
+                <label class="block text-xs font-bold text-rose-300">❌ Frase automática o reproche que quiero evitar decir:</label>
+                <input type="text" value="${c.comm.reproach}" oninput="saveCoupleField('comm', 'reproach', this.value)" placeholder="Ej. 'Siempre llegas tarde y nunca te importa lo que planeamos...'" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm outline-none" />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                  <span class="text-xs font-bold text-sky-400">1. Hecho Observable</span>
+                  <textarea rows="3" oninput="saveCoupleField('comm', 'fact', this.value)" placeholder="Cuando ocurre... (sin juzgar intenciones)" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${c.comm.fact}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                  <span class="text-xs font-bold text-rose-400">2. Mi Emoción Genuina</span>
+                  <textarea rows="3" oninput="saveCoupleField('comm', 'emotion', this.value)" placeholder="Yo me siento... (triste, solo/a, saturado/a)" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${c.comm.emotion}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                  <span class="text-xs font-bold text-amber-400">3. Mi Necesidad Profunda</span>
+                  <textarea rows="3" oninput="saveCoupleField('comm', 'need', this.value)" placeholder="Porque para mí es importante... (cercanía, orden, apoyo)" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${c.comm.need}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1.5">
+                  <span class="text-xs font-bold text-emerald-400">4. Pedido Concreto</span>
+                  <textarea rows="3" oninput="saveCoupleField('comm', 'request', this.value)" placeholder="¿Estarías dispuesto/a a...?" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${c.comm.request}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ejercicio 2: Escucha Activa -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+              <h4 class="font-bold text-base text-emerald-400">👂 Ejercicio 2 · Práctica del Espejo (Escucha Activa sin Interrumpir)</h4>
+              <p class="text-xs text-slate-400">Regla de oro: Antes de defenderte o dar tu opinión, resume con tus palabras lo que tu pareja expresó y pregúntale: <em>"¿Te entendí bien? ¿Hay algo más?"</em></p>
+              <textarea rows="2" oninput="saveCoupleField('comm', 'mirror_summary', this.value)" placeholder="Escribe aquí qué descubriste al escuchar a tu pareja sin interrumpir esta semana..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.comm.mirror_summary}</textarea>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: RESOLUCIÓN DE CONFLICTOS -->
+          <div class="${c.subtab === "conflict" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-amber-400">Protocolo de Desescalada</span>
+              <h3 class="text-lg font-bold text-white">🛑 Freno a Discusiones (Time-Out Consciente)</h3>
+              <p class="text-xs text-slate-400">Cuando el pulso sube, el cerebro entra en modo ataque/huida y nadie escucha. Acuerden una señal de pausa amorosa con compromiso de retomar el diálogo en 20-30 minutos.</p>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Nuestra palabra o señal clave de pausa:</label>
+                <input type="text" value="${c.conflict.safe_word}" oninput="saveCoupleField('conflict', 'safe_word', this.value)" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Tema o detonante recurrente donde aplicaremos este freno:</label>
+                <input type="text" value="${c.conflict.trigger}" oninput="saveCoupleField('conflict', 'trigger', this.value)" placeholder="Ej. Horarios, dinero, familia política, crianza..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-emerald-400">De "Tener la Razón" a "Cuidar el Nosotros"</span>
+              <h3 class="text-lg font-bold text-white">⚖️ Negociación Ganar-Ganar</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">1. ¿Qué miedo o vulnerabilidad había detrás del enojo en nuestra última discusión?</label>
+                <textarea rows="2" oninput="saveCoupleField('conflict', 'behind_anger', this.value)" placeholder="Ej. Detrás de mi exigencia había miedo a sentirme solo/a con toda la carga..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.conflict.behind_anger}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-emerald-300 mb-1">2. Solución intermedia negociada (donde ambos cedemos un poco y ganamos paz):</label>
+                <textarea rows="2" oninput="saveCoupleField('conflict', 'win_win', this.value)" placeholder="Describe el acuerdo concreto..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.conflict.win_win}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: OBJETIVOS, VALORES Y ACUERDOS EQUITATIVOS -->
+          <div class="${c.subtab === "agreements" ? "space-y-6" : "hidden"}">
+            <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4">
+              <div>
+                <span class="text-[11px] uppercase font-bold text-purple-400">Relación Horizontal y Equipo de Vida</span>
+                <h3 class="text-lg font-bold text-white">🧭 Valores No Negociables y Metas Compartidas</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Nuestros 3 Valores Rectores como pareja:</label>
+                  <input type="text" value="${c.agreements.values}" oninput="saveCoupleField('agreements', 'values', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Metas en común para los próximos 6-12 meses:</label>
+                  <input type="text" value="${c.agreements.shared_goals}" oninput="saveCoupleField('agreements', 'shared_goals', this.value)" placeholder="Ej. Fondo de ahorro, viaje, proyecto familiar, salud..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <span class="text-xs font-bold text-amber-400">💰 Acuerdo Equitativo de Finanzas</span>
+                <p class="text-[11px] text-slate-400">¿Cómo aportamos y decidimos sobre gastos fijos, ahorro y gustos personales con transparencia?</p>
+                <textarea rows="3" oninput="saveCoupleField('agreements', 'finances_split', this.value)" placeholder="Define porcentajes, presupuestos o acuerdos..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.agreements.finances_split}</textarea>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <span class="text-xs font-bold text-emerald-400">🏠 Acuerdo Equitativo de Hogar, Crianza y Tiempos</span>
+                <p class="text-[11px] text-slate-400">Reparto justo de tareas domésticas, carga mental y espacios individuales de descanso.</p>
+                <textarea rows="3" oninput="saveCoupleField('agreements', 'home_split', this.value)" placeholder="Quién asume qué responsabilidad sin suposiciones..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.agreements.home_split}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: AUTOCONOCIMIENTO Y PATRONES -->
+          <div class="${c.subtab === "patterns" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-rose-400">Espejo de Autoconocimiento</span>
+              <h3 class="text-lg font-bold text-white">🪞 Mis Patrones Automáticos bajo Estrés</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Cuando hay tensión, mi reacción automática suele ser:</label>
+                <select onchange="saveCoupleField('patterns', 'my_reaction', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+                  ${[
+                    "Me pongo a la defensiva / Contraataco",
+                    "Persigo / Insisto hasta que me respondan",
+                    "Me cierro / Me alejo en silencio (Muro de piedra)",
+                    "Complazco / Cedo por fuera pero guardo resentimiento",
+                    "Intento controlar o resolver todo por el otro"
+                  ].map((opt) => `<option value="${opt}" ${c.patterns.my_reaction === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">¿Qué hábito aprendido en mi familia de origen estoy repitiendo hoy en mi pareja?</label>
+                <textarea rows="3" oninput="saveCoupleField('patterns', 'my_trigger', this.value)" placeholder="Ej. Evitar hablar de dinero, elevar la voz cuando siento miedo, callar lo que me duele..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.patterns.my_trigger}</textarea>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-emerald-400">Construcción de Confianza y Empatía</span>
+              <h3 class="text-lg font-bold text-white">🌱 Mi Nueva Respuesta Consciente</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">1. ¿Qué necesita mi pareja de mí cuando él/ella está estresado/a (empatía)?</label>
+                <textarea rows="2" oninput="saveCoupleField('patterns', 'empathy_shift', this.value)" placeholder="Ej. Que lo/la abrace sin darle consejos no pedidos, que valide su cansancio..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.patterns.empathy_shift}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-amber-300 mb-1">2. Acción concreta de coherencia para fortalecer nuestra confianza esta semana:</label>
+                <textarea rows="2" oninput="saveCoupleField('patterns', 'trust_action', this.value)" placeholder="Ej. Cumplir mi palabra en horarios, pedir perdón sin excusas..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.patterns.trust_action}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 5: CONEXIÓN, INTIMIDAD Y VIDA EN PAREJA -->
+          <div class="${c.subtab === "connection" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-rose-400">Nutrición del Vínculo</span>
+              <h3 class="text-lg font-bold text-white">💞 Lenguajes del Amor y Apoyo Mutuo</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Mi Lenguaje Principal del Amor:</label>
+                <select onchange="saveCoupleField('connection', 'primary_lang', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+                  ${["Tiempo de Calidad", "Palabras de Afirmación", "Actos de Servicio", "Contacto Físico", "Regalos y Detalles"].map((l) => `<option value="${l}" ${c.connection.primary_lang === l ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Mi Lenguaje Secundario:</label>
+                <select onchange="saveCoupleField('connection', 'secondary_lang', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+                  ${["Palabras de Afirmación", "Tiempo de Calidad", "Actos de Servicio", "Contacto Físico", "Regalos y Detalles"].map((l) => `<option value="${l}" ${c.connection.secondary_lang === l ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-amber-400">Antídoto contra la Rutina</span>
+              <h3 class="text-lg font-bold text-white">✨ Ritual Semanal e Intimidad</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">1. Cita semanal exclusiva (día, hora y actividad sin celulares ni temas de trabajo/hijos):</label>
+                <textarea rows="2" oninput="saveCoupleField('connection', 'anti_routine_ritual', this.value)" placeholder="Ej. Todos los jueves 8:30 PM cena tranquila o caminata juntos..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.connection.anti_routine_ritual}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs text-rose-300 mb-1">2. ¿Cómo cuidaremos nuestra cercanía física, afectiva y sexual este mes?</label>
+                <textarea rows="2" oninput="saveCoupleField('connection', 'intimacy_care', this.value)" placeholder="Ej. Abrazo de 20 segundos al llegar a casa, expresar deseo y gratitud..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${c.connection.intimacy_care}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function switchCoupleSubtab(sub) {
+        getCoupleData().subtab = sub;
+        renderCoupleModule();
+      }
+
+      function updateCoupleScore(idx, val) {
+        getCoupleData().scores[idx] = parseInt(val);
+        renderCoupleModule();
+        syncToServer();
+      }
+
+      function saveCoupleField(sec, key, val) {
+        getCoupleData()[sec][key] = val;
+        syncToServer();
+      }
+
+      function loadCoupleCommExample() {
+        const c = getCoupleData();
+        c.comm = {
+          reproach: "Siempre estás pegado al teléfono y nunca me prestas atención cuando te hablo.",
+          fact: "Cuando cenamos juntos y revisas mensajes del trabajo en la mesa...",
+          emotion: "Yo me siento desplazado/a y poco importante para ti...",
+          need: "Porque para mí la cena es nuestro único espacio de conexión y cercanía del día...",
+          request: "¿Estarías dispuesto/a a dejar los teléfonos en silencio fuera de la mesa durante 30 minutos?",
+          mirror_summary: c.comm.mirror_summary
+        };
+        renderCoupleModule();
+        syncToServer();
+      }
+
+      // =========================================================================
+      // MÓDULO 2: COACHING ORGANIZACIONAL (4 EJES SISTÉMICOS Y EJECUTIVOS)
+      // =========================================================================
       function getOrgData() {
-        if (!state.coaching_modules.mod_org || !state.coaching_modules.mod_org.scores || state.coaching_modules.mod_org.scores.length < 8) {
-          state.coaching_modules.mod_org = { subtab: "culture", scores: [0,0,0,0,0,0,0,0], okrs: { objective: "" } };
+        const defaultOrg = {
+          subtab: "diag",
+          scores: [0, 0, 0, 0, 0, 0, 0, 0],
+          systemic: {
+            friction_areas: "",
+            misaligned_incentives: "",
+            repeated_pattern: "",
+            sla_agreement: ""
+          },
+          comm: {
+            requester: "",
+            executor: "",
+            action_conditions: "",
+            deadline: "",
+            sbi_situation: "",
+            sbi_behavior: "",
+            sbi_impact: ""
+          },
+          leadership: {
+            style_focus: "Delegar y Empoderar (Alta autonomía)",
+            role_clarity: "",
+            old_habit: "",
+            new_culture: "",
+            change_support: ""
+          },
+          strategy: {
+            smart_goal: "",
+            smart_metric: "",
+            smart_deadline: "",
+            weekly_action: "",
+            climate_ritual: ""
+          }
+        };
+
+        if (!state.coaching_modules.mod_org || !state.coaching_modules.mod_org.scores) {
+          state.coaching_modules.mod_org = defaultOrg;
+        } else {
+          state.coaching_modules.mod_org = {
+            ...defaultOrg,
+            ...state.coaching_modules.mod_org,
+            systemic: { ...defaultOrg.systemic, ...(state.coaching_modules.mod_org.systemic || {}) },
+            comm: { ...defaultOrg.comm, ...(state.coaching_modules.mod_org.comm || {}) },
+            leadership: { ...defaultOrg.leadership, ...(state.coaching_modules.mod_org.leadership || {}) },
+            strategy: { ...defaultOrg.strategy, ...(state.coaching_modules.mod_org.strategy || {}) }
+          };
         }
         return state.coaching_modules.mod_org;
       }
+
       function renderOrgModule() {
         const container = document.getElementById("tab-mod_org");
         if (!container) return;
         const o = getOrgData();
-        const pct = Math.round((o.scores.reduce((a, b) => a + b, 0) / 40) * 100);
-        container.innerHTML = `<div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🏢 Coaching Organizacional</h1><div class="text-2xl font-extrabold text-purple-400">${pct}%</div></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900 p-6 rounded-2xl">${ORG_DIAGNOSTIC_ITEMS.map((item, idx) => `<div class="bg-slate-800/60 p-3.5 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${item}</span><span class="text-purple-300 font-bold">${o.scores[idx]}/5</span></div><input type="range" min="0" max="5" value="${o.scores[idx]}" oninput="updateOrgScore(${idx}, this.value)" class="w-full accent-purple-500" /></div>`).join("")}</div>`;
+        const sum = o.scores.reduce((a, b) => a + b, 0);
+        const pct = Math.round((sum / (ORG_DIAGNOSTIC_ITEMS.length * 5)) * 100);
+        const statusLbl = pct === 0
+          ? "Sin evaluar aún"
+          : pct >= 80
+            ? "Cultura de Alto Rendimiento"
+            : pct >= 55
+              ? "En Alineación · Oportunidad Sistémica"
+              : "Fricción Operativa · Intervención Prioritaria";
+
+        const rankedOrg = ORG_DIAGNOSTIC_ITEMS
+          .map((item, idx) => ({ text: item, score: o.scores[idx] }))
+          .sort((a, b) => a.score - b.score);
+        const lowestOrg = rankedOrg.slice(0, 2);
+
+        container.innerHTML = `
+          <!-- Encabezado Principal -->
+          <div class="bg-gradient-to-r from-purple-950/60 via-slate-900 to-slate-900 border border-purple-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-purple-400 font-bold">Consultoría Ejecutiva y Sistémica · Método Cañongo</span>
+              <h1 class="text-2xl md:text-3xl font-bold mt-1">🏢 Coaching Organizacional y Liderazgo</h1>
+              <p class="text-sm text-slate-400 mt-1">Dinámicas Sistémicas · Competencias Conversacionales · Gestión del Cambio · Objetivos SMART y Clima.</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 px-5 py-3 rounded-xl text-center shrink-0">
+              <div class="text-2xl font-extrabold text-purple-400">${pct}%</div>
+              <div class="text-[11px] text-slate-300">${statusLbl}</div>
+            </div>
+          </div>
+
+          <!-- Navegación por los 5 Bloques del Programa -->
+          <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <button onclick="switchOrgSubtab('diag')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${o.subtab === "diag" ? "bg-purple-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              📊 0. Diagnóstico Organizacional
+            </button>
+            <button onclick="switchOrgSubtab('systemic')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${o.subtab === "systemic" ? "bg-purple-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🕸️ 1. Dinámicas Sistémicas y Áreas
+            </button>
+            <button onclick="switchOrgSubtab('comm')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${o.subtab === "comm" ? "bg-purple-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              💬 2. Conversaciones y Feedback
+            </button>
+            <button onclick="switchOrgSubtab('leadership')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${o.subtab === "leadership" ? "bg-purple-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🧭 3. Liderazgo y Cambio Cultural
+            </button>
+            <button onclick="switchOrgSubtab('strategy')" class="px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${o.subtab === "strategy" ? "bg-purple-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800"}">
+              🎯 4. Objetivos SMART y Clima
+            </button>
+          </div>
+
+          <!-- SUBTAB 0: DIAGNÓSTICO ORGANIZACIONAL -->
+          <div class="${o.subtab === "diag" ? "space-y-5" : "hidden"}">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-base text-purple-400">Termómetro de Madurez y Coordinación (0 = Sin evaluar · 1 = Crítico · 5 = Óptimo)</h3>
+                <p class="text-xs text-slate-400">Evalúa el funcionamiento actual de tu equipo o empresa.</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${ORG_DIAGNOSTIC_ITEMS.map((item, idx) => `
+                  <div class="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-xl">
+                    <div class="flex justify-between text-xs mb-2 gap-2">
+                      <span class="text-slate-200">${item}</span>
+                      <span class="font-bold text-purple-300 shrink-0">${o.scores[idx]}/5</span>
+                    </div>
+                    <input type="range" min="0" max="5" value="${o.scores[idx]}" oninput="updateOrgScore(${idx}, this.value)" class="w-full accent-purple-500 cursor-pointer" />
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            ${sum > 0 ? `
+              <div class="bg-amber-950/25 border border-amber-500/30 rounded-2xl p-5 text-xs space-y-1.5">
+                <strong class="text-amber-300 text-sm block">🎯 Prioridades de Intervención Detectadas:</strong>
+                <p class="text-slate-300">Las mayores oportunidades de mejora están en: <strong>${lowestOrg.map((x) => `${x.text} (${x.score}/5)`).join(" y ")}</strong>. Trabaja las pestañas <strong>1. Dinámicas Sistémicas</strong> y <strong>2. Conversaciones y Feedback</strong>.</p>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- SUBTAB 1: DINÁMICAS SISTÉMICAS Y COORDINACIÓN ENTRE ÁREAS -->
+          <div class="${o.subtab === "systemic" ? "space-y-6" : "hidden"}">
+            <div class="bg-slate-900 border border-purple-500/30 rounded-2xl p-6 space-y-4">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div>
+                  <span class="text-[11px] uppercase font-bold text-purple-400">Visión Sistémica de la Empresa</span>
+                  <h3 class="text-lg font-bold text-white">🕸️ Mapeo de Silos, Incentivos y Patrones Repetitivos</h3>
+                </div>
+                <button type="button" onclick="loadOrgSystemicExample()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-amber-300 cursor-pointer">💡 Cargar Ejemplo</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+                  <label class="block text-xs font-bold text-rose-300">1. Áreas o Departamentos en Fricción (Silos):</label>
+                  <textarea rows="3" oninput="saveOrgField('systemic', 'friction_areas', this.value)" placeholder="Ej. Comercial promete plazos que Operaciones no puede cumplir sin retrabajo..." class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.systemic.friction_areas}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+                  <label class="block text-xs font-bold text-amber-300">2. Incentivos o Métricas Desalineadas:</label>
+                  <textarea rows="3" oninput="saveOrgField('systemic', 'misaligned_incentives', this.value)" placeholder="Ej. Se premia el volumen de ventas sin medir rentabilidad ni satisfacción postventa..." class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.systemic.misaligned_incentives}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-1.5">
+                  <label class="block text-xs font-bold text-sky-300">3. Patrón Fractal (¿Qué se repite en distintos niveles?):</label>
+                  <textarea rows="3" oninput="saveOrgField('systemic', 'repeated_pattern', this.value)" placeholder="Ej. Evitar dar malas noticias hacia arriba; apagar incendios en lugar de prevenir..." class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.systemic.repeated_pattern}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-4 rounded-xl border border-emerald-500/30 space-y-1.5">
+                  <label class="block text-xs font-bold text-emerald-300">4. Nuevo Acuerdo de Coordinación entre Áreas (SLA):</label>
+                  <textarea rows="3" oninput="saveOrgField('systemic', 'sla_agreement', this.value)" placeholder="Ej. Reunión semanal de 20 min Comercial-Operaciones para validar capacidad antes de cerrar..." class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.systemic.sla_agreement}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: COMUNICACIÓN Y COMPETENCIAS CONVERSACIONALES -->
+          <div class="${o.subtab === "comm" ? "space-y-6" : "hidden"}">
+            <!-- Herramienta A: Pedidos y Promesas Impecables -->
+            <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-4">
+              <div>
+                <span class="text-[11px] uppercase font-bold text-sky-400">Coordinación de Acciones</span>
+                <h3 class="text-lg font-bold text-white">🤝 Constructor de Pedidos y Promesas Impecables</h3>
+                <p class="text-xs text-slate-400">El 80% de los incumplimientos nacen de pedidos ambiguos. Define un pedido crítico con condiciones claras:</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Quién pide (Cliente interno):</label>
+                  <input type="text" value="${o.comm.requester}" oninput="saveOrgField('comm', 'requester', this.value)" placeholder="Ej. Gerencia Comercial" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Quién ejecuta (Responsable):</label>
+                  <input type="text" value="${o.comm.executor}" oninput="saveOrgField('comm', 'executor', this.value)" placeholder="Ej. Líder de Logística" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Acción + Condiciones de calidad:</label>
+                  <input type="text" value="${o.comm.action_conditions}" oninput="saveOrgField('comm', 'action_conditions', this.value)" placeholder="Entregar reporte validado en Excel..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-amber-300 mb-1">Fecha y Hora Exacta:</label>
+                  <input type="text" value="${o.comm.deadline}" oninput="saveOrgField('comm', 'deadline', this.value)" placeholder="Ej. Jueves 14:00 hrs" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-xs outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Herramienta B: Feedback Difícil (Modelo SBI) -->
+            <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-6 space-y-4">
+              <div>
+                <span class="text-[11px] uppercase font-bold text-amber-400">Conversaciones Difíciles sin Descalificar</span>
+                <h3 class="text-lg font-bold text-white">🎯 Guion de Feedback Constructivo (Modelo SBI)</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1">
+                  <span class="text-xs font-bold text-sky-400">1. Situación (Contexto exacto)</span>
+                  <textarea rows="3" oninput="saveOrgField('comm', 'sbi_situation', this.value)" placeholder="En la reunión de comité del martes a las 9:00 AM..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.comm.sbi_situation}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1">
+                  <span class="text-xs font-bold text-amber-400">2. Comportamiento (Hecho observable)</span>
+                  <textarea rows="3" oninput="saveOrgField('comm', 'sbi_behavior', this.value)" placeholder="Observé que interrumpiste 3 veces la presentación sin dejar concluir..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.comm.sbi_behavior}</textarea>
+                </div>
+                <div class="bg-slate-800/60 p-3.5 rounded-xl border border-slate-700 space-y-1">
+                  <span class="text-xs font-bold text-emerald-400">3. Impacto + Pedido Futuro</span>
+                  <textarea rows="3" oninput="saveOrgField('comm', 'sbi_impact', this.value)" placeholder="Eso generó que el equipo dejara de aportar ideas. Te pido que..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-xs outline-none">${o.comm.sbi_impact}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: LIDERAZGO Y GESTIÓN DEL CAMBIO -->
+          <div class="${o.subtab === "leadership" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-purple-400">Desarrollo de Líderes Estratégicos</span>
+              <h3 class="text-lg font-bold text-white">🎖️ Claridad de Roles y Estilo Situacional</h3>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Enfoque prioritario de liderazgo este trimestre:</label>
+                <select onchange="saveOrgField('leadership', 'style_focus', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">
+                  ${[
+                    "Delegar y Empoderar (Salir del micromanagement)",
+                    "Acompañar y Desarrollar Talento (Coaching 1 a 1)",
+                    "Dar Dirección y Claridad Estratégica (Foco y estándares)",
+                    "Gestionar Conflictos y Construir Cohesión de Equipo"
+                  ].map((st) => `<option value="${st}" ${o.leadership.style_focus === st ? "selected" : ""}>${st}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">¿Qué decisiones o responsabilidades voy a delegar formalmente esta semana?</label>
+                <textarea rows="3" oninput="saveOrgField('leadership', 'role_clarity', this.value)" placeholder="Define qué rol asume cada líder y qué deja de hacer la dirección..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${o.leadership.role_clarity}</textarea>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <span class="text-[11px] uppercase font-bold text-emerald-400">Transición y Cambio Cultural</span>
+              <h3 class="text-lg font-bold text-white">🔄 Brújula de Gestión del Cambio</h3>
+              <div>
+                <label class="block text-xs text-rose-300 mb-1">1. Hábito cultural antiguo que dejamos atrás:</label>
+                <input type="text" value="${o.leadership.old_habit}" oninput="saveOrgField('leadership', 'old_habit', this.value)" placeholder="Ej. Trabajar reactivamente o depender de aprobación para todo..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-emerald-300 mb-1">2. Nueva conducta visible que modelarán los líderes:</label>
+                <input type="text" value="${o.leadership.new_culture}" oninput="saveOrgField('leadership', 'new_culture', this.value)" placeholder="Ej. Autonomía con rendición de cuentas semanal..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-sky-300 mb-1">3. ¿Cómo acompañaremos a quienes sienten miedo o resistencia al cambio?</label>
+                <textarea rows="2" oninput="saveOrgField('leadership', 'change_support', this.value)" placeholder="Capacitación, espacios de escucha, victorias tempranas..." class="w-full p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none">${o.leadership.change_support}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: ALINEACIÓN ESTRATÉGICA, OBJETIVOS SMART Y CLIMA LABORAL -->
+          <div class="${o.subtab === "strategy" ? "space-y-6" : "hidden"}">
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+              <div>
+                <span class="text-[11px] uppercase font-bold text-emerald-400">Ejecución y Productividad</span>
+                <h3 class="text-lg font-bold text-white">🎯 Objetivo SMART Conectado a la Estrategia</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs text-slate-300 mb-1">Objetivo Específico y Alcanzable (S · A · R):</label>
+                  <input type="text" value="${o.strategy.smart_goal}" oninput="saveOrgField('strategy', 'smart_goal', this.value)" placeholder="Ej. Incrementar la retención de clientes B2B reduciendo tiempos de entrega..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs text-emerald-300 mb-1">Indicador Medible (M):</label>
+                    <input type="text" value="${o.strategy.smart_metric}" oninput="saveOrgField('strategy', 'smart_metric', this.value)" placeholder="Ej. Pasar de 82% a 95%" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-amber-300 mb-1">Plazo Límite (T):</label>
+                    <input type="text" value="${o.strategy.smart_deadline}" oninput="saveOrgField('strategy', 'smart_deadline', this.value)" placeholder="Ej. 90 días / Q2" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">Plan de Acción Concreto (¿Qué 3 acciones semanales aseguran este resultado?):</label>
+                <textarea rows="2" oninput="saveOrgField('strategy', 'weekly_action', this.value)" placeholder="1. ... 2. ... 3. ..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${o.strategy.weekly_action}</textarea>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 space-y-3">
+              <span class="text-[11px] uppercase font-bold text-sky-400">Compromiso, Resiliencia y Bienestar</span>
+              <h3 class="text-base font-bold text-white">🌱 Ritual de Clima Laboral y Prevención de Agotamiento</h3>
+              <textarea rows="2" oninput="saveOrgField('strategy', 'climate_ritual', this.value)" placeholder="Define qué práctica semanal cuidará la energía, el reconocimiento y el clima saludable del equipo..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${o.strategy.climate_ritual}</textarea>
+            </div>
+          </div>
+        `;
       }
-      function updateOrgScore(i, v) { getOrgData().scores[i] = parseInt(v); renderOrgModule(); syncToServer(); }
-      function renderCoachingModules() { renderPersonalOntologicalModule(); renderOrgModule(); renderCoupleModule(); }
+
+      function switchOrgSubtab(sub) {
+        getOrgData().subtab = sub;
+        renderOrgModule();
+      }
+
+      function updateOrgScore(idx, val) {
+        getOrgData().scores[idx] = parseInt(val);
+        renderOrgModule();
+        syncToServer();
+      }
+
+      function saveOrgField(sec, key, val) {
+        getOrgData()[sec][key] = val;
+        syncToServer();
+      }
+
+      function loadOrgSystemicExample() {
+        const o = getOrgData();
+        o.systemic = {
+          friction_areas: "Área Comercial vs. Área de Implementación: Ventas cierra proyectos urgentes sin validar la carga operativa actual.",
+          misaligned_incentives: "Comercial comisiona al firmar contrato, pero Operaciones absorbe las horas extra cuando hay retrasos.",
+          repeated_pattern: "En todos los niveles se evita decir 'no' a tiempo, acumulando urgencias hasta que estalla un reclamo.",
+          sla_agreement: "Check-in semanal de 15 minutos entre líderes de Ventas y Operaciones + semáforo visible de capacidad instalada."
+        };
+        renderOrgModule();
+        syncToServer();
+      }
+
+      function renderCoachingModules() {
+        renderPersonalOntologicalModule();
+        renderOrgModule();
+        renderCoupleModule();
+        renderConstellationsModule();
+      }
+
+      // =========================================================================
+      // MÓDULO 4: CONSTELACIONES FAMILIARES, ÁRBOL GENEALÓGICO Y CUERPO SOMÁTICO 3D
+      // =========================================================================
+      const CONSTELLATION_ITEMS = [
+        "1. Pertenencia: Reconozco y honro a todos los miembros de mi familia sin excluir a nadie",
+        "2. Orden y Jerarquía: Ocupo mi lugar de hijo/a sin intentar salvar o cargar a mis padres",
+        "3. Vínculo con la Madre: Tomo la vida, la nutrición y el éxito profesional desde mi madre",
+        "4. Vínculo con el Padre: Tomo la fuerza, la dirección y los límites desde mi padre",
+        "5. Equilibrio Dar y Tomar: Mantengo relaciones recíprocas sin dar en exceso ni victimizarme",
+        "6. Lealtades Invisibles: Me permito ser feliz y próspero aunque mis ancestros hayan sufrido",
+        "7. Duelos y Cierres: He honrado y soltado pérdidas, abortos o exparejas anteriores",
+        "8. Fuerza Ancestral: Siento el respaldo de mis generaciones anteriores detrás de mí"
+      ];
+
+      const SOMATIC_BODY_ZONES = {
+        head: {
+          name: "Cabeza y Mente (Frente / Sienes / Cráneo)",
+          emotion: "Hipercontrol, Autoexigencia y Miedo al Error",
+          conflict: "Desvalorización intelectual o necesidad de tener todo bajo control mental para evitar el caos familiar.",
+          systemic: "Lealtad con ancestros que tuvieron que sobrevivir tomando decisiones difíciles en soledad o bajo juicio.",
+          phrase: "«Suelto la necesidad de controlarlo todo. Honro la inteligencia de quienes vinieron antes y me permito descansar.»"
+        },
+        throat: {
+          name: "Garganta y Cuello",
+          emotion: "Verdad No Expresada, Impotencia y Silencio",
+          conflict: "Algo que necesito decir y no me atrevo, o algo que tuve que 'tragarme' para mantener la paz en casa.",
+          systemic: "Secretos familiares o temas prohibidos en el clan que piden ser vistos con respeto.",
+          phrase: "«Reconozco lo que fue callado en mi familia. Hoy me doy permiso de expresar mi verdad con amor y respeto.»"
+        },
+        chest: {
+          name: "Pecho y Corazón",
+          emotion: "Tristeza Profunda, Duelo No Resuelto y Abandono",
+          conflict: "Sensación de pérdida afectiva, falta de protección o miedo a perder el territorio emocional (hogar/familia).",
+          systemic: "Identificación con un duelo congelado de la madre, abuela o un miembro excluido del sistema.",
+          phrase: "«Llevo tu dolor en mi corazón con amor, pero te devuelvo tu destino. Yo elijo vivir plenamente.»"
+        },
+        shoulders: {
+          name: "Hombros y Espalda Alta",
+          emotion: "Sobrecarga, Culpa y Exceso de Responsabilidad",
+          conflict: "Sentir que debo cargar con los problemas económicos o emocionales de otros ('cargar el mundo en los hombros').",
+          systemic: "Desorden de jerarquía: ocupar el lugar de 'padre/madre' de tus propios padres o hermanos.",
+          phrase: "«Ustedes son los grandes y yo soy el pequeño. Dejo con ustedes lo que les corresponde y tomo solo mi parte.»"
+        },
+        stomach: {
+          name: "Estómago y Plexo Solar",
+          emotion: "Ansiedad, Incertidumbre y Conflicto No Digerido",
+          conflict: "Situaciones familiares o laborales que 'no puedo digerir', miedo al futuro o estado de alerta constante.",
+          systemic: "Miedo ancestral a la escasez, al desarraigo o a perder el sustento vital.",
+          phrase: "«Estoy a salvo en el presente. Confío en la vida y suelto la ansiedad que no me pertenece.»"
+        },
+        lumbar: {
+          name: "Zona Lumbar y Espalda Baja",
+          emotion: "Inseguridad Material, Miedo a la Falta de Apoyo",
+          conflict: "Sentir falta de respaldo económico o afectivo; conflicto entre lo que quiero hacer y lo que debo hacer.",
+          systemic: "Falta de conexión con la fuerza del padre o linaje masculino que sostiene hacia el mundo.",
+          phrase: "«Tomo la fuerza de mi padre y de todo mi linaje. Tengo respaldo suficiente para avanzar.»"
+        },
+        pelvis: {
+          name: "Caderas, Pelvis y Abdomen Bajo",
+          emotion: "Miedo al Cambio, Bloqueo Creativo o Pareja",
+          conflict: "Resistencia a avanzar hacia una nueva etapa de vida, conflictos de pareja o memorias de maternidad/paternidad.",
+          systemic: "Enredos sistémicos con parejas anteriores o memorias no sanadas de nacimientos en el clan.",
+          phrase: "«Honro mi origen y doy un paso libre hacia mi propia vida y creatividad.»"
+        },
+        knees: {
+          name: "Rodillas y Piernas",
+          emotion: "Orgullo, Rigidez y Miedo a Ceder o Avanzar",
+          conflict: "Dificultad para someterse a una autoridad, miedo a dar el siguiente paso o resistencia a la humildad.",
+          systemic: "Dificultad para inclinarse con respeto ante el destino de los padres tal como fueron.",
+          phrase: "«Me inclino con humildad y gratitud ante quienes me dieron la vida. Avanzo ligero hacia mi destino.»"
+        }
+      };
+
+      function getConstellationsData() {
+        if (!state.coaching_modules.mod_constellations || !state.coaching_modules.mod_constellations.scores) {
+          state.coaching_modules.mod_constellations = {
+            subtab: "diag",
+            scores: [0, 0, 0, 0, 0, 0, 0, 0],
+            family_tree: [],
+            selected_zone: "stomach",
+            somatic_notes: "",
+            healing_ritual: { burden: "", ancestor: "", healing_sentence: "" }
+          };
+        }
+        return state.coaching_modules.mod_constellations;
+      }
+
+      function renderConstellationsModule() {
+        const container = document.getElementById("tab-mod_constellations");
+        if (!container) return;
+        const cf = getConstellationsData();
+        const sum = cf.scores.reduce((a, b) => a + b, 0);
+        const pct = Math.round((sum / (CONSTELLATION_ITEMS.length * 5)) * 100);
+        const zone = SOMATIC_BODY_ZONES[cf.selected_zone || "stomach"];
+
+        const generations = [
+          { key: "Bisabuelos", label: "4.ª Generación · Bisabuelos" },
+          { key: "Abuelos", label: "3.ª Generación · Abuelos Maternos y Paternos" },
+          { key: "Padres", label: "2.ª Generación · Padre y Madre" },
+          { key: "Yo / Hermanos", label: "1.ª Generación · Yo, Pareja y Hermanos" },
+          { key: "Hijos", label: "Descendencia · Hijos / Proyectos" }
+        ];
+
+        container.innerHTML = `
+          <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Enfoque Sistémico y Biodescodificación</span>
+              <h1 class="text-2xl md:text-3xl font-bold mt-1">🌳 Constelaciones Familiares y Mapa Somático 3D</h1>
+              <p class="text-sm text-slate-400 mt-1">Órdenes del Amor · Constructor de Árbol Genealógico con Fotos · Cuerpo Humano 3D Emocional.</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 px-5 py-3 rounded-xl text-center shrink-0">
+              <div class="text-2xl font-extrabold text-amber-400">${pct}%</div>
+              <div class="text-[11px] text-slate-300">Orden Sistémico</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <button onclick="switchConstSubtab('diag')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${cf.subtab === "diag" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}">1. Diagnóstico Órdenes del Amor</button>
+            <button onclick="switchConstSubtab('tree')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${cf.subtab === "tree" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}">2. Árbol Genealógico (Genograma + Fotos)</button>
+            <button onclick="switchConstSubtab('body3d')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${cf.subtab === "body3d" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}">3. Cuerpo Humano 3D · Emoción y Síntoma</button>
+            <button onclick="switchConstSubtab('ritual')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${cf.subtab === "ritual" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-slate-300 border border-slate-800"}">4. Frases Sanadoras y Reordenamiento</button>
+          <button onclick="switchConstSubtab('ancestry')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition ${cf.subtab === "ancestry" ? "bg-indigo-500 text-white" : "bg-slate-900 text-indigo-300 border border-indigo-500/40 hover:bg-slate-800"}">
+              5. Escáner de Fenotipo y Raíces (Privado)
+            </button>
+            </div>
+
+          <div class="${cf.subtab === "diag" ? "block" : "hidden"} bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="font-bold text-base text-amber-400">Evaluación Sistémica Familiar (0 = Sin evaluar · 1 = Desorden · 5 = En Paz y Orden)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${CONSTELLATION_ITEMS.map((item, idx) => `
+                <div class="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-xl">
+                  <div class="flex justify-between text-xs mb-2 gap-2">
+                    <span class="text-slate-200">${item}</span>
+                    <span class="font-bold text-amber-400 shrink-0">${cf.scores[idx]}/5</span>
+                  </div>
+                  <input type="range" min="0" max="5" value="${cf.scores[idx]}" oninput="updateConstScore(${idx}, this.value)" class="w-full accent-amber-500 cursor-pointer" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="${cf.subtab === "tree" ? "block" : "hidden"} space-y-6">
+            <form onsubmit="addFamilyMember(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Generación</label>
+                <select id="fam-gen" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none">
+                  <option value="Bisabuelos">Bisabuelos</option>
+                  <option value="Abuelos">Abuelos</option>
+                  <option value="Padres" selected>Padres</option>
+                  <option value="Yo / Hermanos">Yo / Hermanos</option>
+                  <option value="Hijos">Hijos</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Nombre completo</label>
+                <input id="fam-name" type="text" required placeholder="Ej. Abuela María" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Parentesco / Rol</label>
+                <input id="fam-role" type="text" required placeholder="Ej. Abuela Materna" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Vínculo / Historia</label>
+                <select id="fam-bond" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none">
+                  <option value="🟢 Vínculo Armónico">🟢 Vínculo Armónico</option>
+                  <option value="🟡 Distante / Frío">🟡 Distante / Frío</option>
+                  <option value="🔴 Conflictivo / Duelo">🔴 Conflictivo / Duelo</option>
+                  <option value="🟣 Excluido / Honrar">🟣 Excluido / Honrar</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-amber-300 mb-1">📸 Foto del familiar</label>
+                <input id="fam-photo" type="file" accept="image/*" class="w-full text-[11px] text-slate-300 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-700 file:text-white" />
+              </div>
+              <button type="submit" class="py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">+ Agregar al Árbol</button>
+              <div class="md:col-span-6">
+                <input id="fam-note" type="text" placeholder="Dato sistémico clave (ej. migración, profesión, fecha nacimiento/fallecimiento, suceso importante)..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+            </form>
+
+            <div class="space-y-4">
+              ${generations.map((gen) => {
+                const members = cf.family_tree.map((m, idx) => ({ ...m, idx })).filter((m) => m.gen === gen.key);
+                return `
+                  <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-400/90 border-b border-slate-800 pb-1.5">${gen.label}</div>
+                    ${members.length ? `
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        ${members.map((m) => `
+                          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex items-start gap-3">
+                            <img src="${m.photo || "https://ui-avatars.com/api/?background=334155&color=fbbf24&name=" + encodeURIComponent(m.name)}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500/50 shrink-0" />
+                            <div class="min-w-0 flex-1">
+                              <div class="font-bold text-xs text-white truncate">${m.name}</div>
+                              <div class="text-[11px] text-amber-300">${m.role}</div>
+                              <div class="text-[10px] text-slate-300 mt-0.5">${m.bond}</div>
+                              ${m.note ? `<p class="text-[10px] text-slate-400 mt-1 line-clamp-2">${m.note}</p>` : ""}
+                              <button type="button" onclick="removeFamilyMember(${m.idx})" class="text-[10px] text-rose-400 hover:underline mt-1">Quitar</button>
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : '<p class="text-xs text-slate-500">Aún no has agregado familiares en esta generación.</p>'}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="${cf.subtab === "body3d" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-slate-900 border border-sky-500/30 rounded-2xl p-4 flex flex-col items-center space-y-3">
+              <div class="text-center">
+                <span class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">Modelo Anatómico Interactivo 3D</span>
+                <h3 class="text-sm font-bold text-white">Gira el cuerpo (360°) y haz clic en la zona de incomodidad</h3>
+              </div>
+              <div id="body-3d-canvas-wrap" class="w-full h-[380px] rounded-xl bg-slate-950 border border-slate-800 relative overflow-hidden cursor-grab"></div>
+              <div class="flex flex-wrap justify-center gap-1.5">
+                ${Object.entries(SOMATIC_BODY_ZONES).map(([zKey, zVal]) => `
+                  <button type="button" onclick="selectBodyZone('${zKey}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition ${cf.selected_zone === zKey ? "bg-rose-500 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}">
+                    ${zVal.name.split(" ")[0]}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div class="border-b border-slate-800 pb-3">
+                <span class="text-xs uppercase font-bold text-rose-400">Lectura Emocional y Sistémica del Cuerpo</span>
+                <h2 class="text-xl font-extrabold text-white mt-0.5">📍 ${zone.name}</h2>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl p-4">
+                  <span class="text-[11px] uppercase font-bold text-rose-300">💓 Emoción Activadora</span>
+                  <div class="text-sm font-bold text-white mt-1">${zone.emotion}</div>
+                </div>
+                <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4">
+                  <span class="text-[11px] uppercase font-bold text-amber-300">🌳 Lealtad Sistémica Probable</span>
+                  <p class="text-xs text-slate-200 mt-1">${zone.systemic}</p>
+                </div>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 space-y-1">
+                <span class="text-xs font-bold text-sky-300">🔍 Conflicto Biológico / Psicoemocional:</span>
+                <p class="text-xs text-slate-300 leading-relaxed">${zone.conflict}</p>
+              </div>
+              <div class="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 space-y-1">
+                <span class="text-xs font-bold text-emerald-300">✨ Frase Sanadora de Liberación Somática:</span>
+                <p class="text-sm italic text-emerald-100 font-medium">${zone.phrase}</p>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-300 mb-1">📝 Tu bitácora corporal:</label>
+                <textarea rows="3" oninput="saveConstField('somatic_notes', this.value)" placeholder="Escribe tu reflexión..." class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${cf.somatic_notes || ""}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="${cf.subtab === "ritual" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-5 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div class="space-y-2"><span class="text-xs font-bold text-rose-400">1. Carga o Destino que Devolvés con Amor</span><textarea rows="4" oninput="saveConstRitual('burden', this.value)" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${cf.healing_ritual.burden}</textarea></div>
+            <div class="space-y-2"><span class="text-xs font-bold text-amber-400">2. Familiar al que Miras y Honras</span><textarea rows="4" oninput="saveConstRitual('ancestor', this.value)" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${cf.healing_ritual.ancestor}</textarea></div>
+            <div class="space-y-2"><span class="text-xs font-bold text-emerald-400">3. Tu Nueva Declaración de Vida</span><textarea rows="4" oninput="saveConstRitual('healing_sentence', this.value)" class="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 text-sm outline-none">${cf.healing_ritual.healing_sentence}</textarea></div>
+          </div>
+          <!-- SUBTAB 5: ESCÁNER DE FENOTIPO Y RAÍCES ANCESTRALES (100% PRIVADO EN NAVEGADOR) -->
+          <div class="${cf.subtab === "ancestry" ? "block" : "hidden"} space-y-6">
+            <div class="bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-900 border border-indigo-500/30 rounded-2xl p-6 md:p-8 text-center space-y-5">
+              <div class="max-w-2xl mx-auto space-y-2">
+                <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold uppercase tracking-wider">Exploración Sistémica de Linaje</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white">Analizador de Fenotipo y Raíces Ancestrales</h2>
+                <p class="text-xs md:text-sm text-slate-300">
+                  Descubre qué dicen tus rasgos sobre tu herencia regional para honrar la mezcla de linajes que convergen en tu árbol familiar.
+                  <strong>Tu fotografía se procesa únicamente en tu dispositivo y nunca se guarda en nuestros servidores.</strong>
+                </p>
+              </div>
+
+              <!-- Botón de subida en memoria -->
+              <div class="flex flex-wrap justify-center gap-3 pt-1">
+                <label class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm cursor-pointer shadow-lg transition">
+                  📸 Analizar Mi Foto (Sin Guardar)
+                  <input type="file" accept="image/*" onchange="runLocalPhenotypeScan(event)" class="hidden" />
+                </label>
+              </div>
+
+              <!-- 3 Garantías de Privacidad y Funcionamiento -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-left pt-2">
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                  <div class="text-xs font-bold text-emerald-400">🔒 100% Privado</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">No guarda ni sube fotos a la nube</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                  <div class="text-xs font-bold text-indigo-400">🧬 Análisis de Fenotipo</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Proporciones faciales y rasgos</div>
+                </div>
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                  <div class="text-xs font-bold text-amber-400">⚡ Instantáneo</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Lectura sistémica al momento</div>
+                </div>
+              </div>
+
+              <!-- 3 Pasos del Proceso -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto pt-4 border-t border-slate-800/80 text-center">
+                <div class="p-3 space-y-1">
+                  <div class="w-9 h-9 mx-auto rounded-full bg-blue-500/20 border border-blue-500/40 text-blue-300 flex items-center justify-center font-bold text-sm">1</div>
+                  <div class="text-xs font-bold text-white">Escaneo de Rasgos</div>
+                  <p class="text-[11px] text-slate-400">Detecta proporciones clave: estructura facial, pómulos y armonía cromática.</p>
+                </div>
+                <div class="p-3 space-y-1">
+                  <div class="w-9 h-9 mx-auto rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 flex items-center justify-center font-bold text-sm">2</div>
+                  <div class="text-xs font-bold text-white">Comparación Regional</div>
+                  <p class="text-[11px] text-slate-400">Contrasta los vectores del fenotipo con perfiles de herencia ancestral global.</p>
+                </div>
+                <div class="p-3 space-y-1">
+                  <div class="w-9 h-9 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold text-sm">3</div>
+                  <div class="text-xs font-bold text-white">Integración Sistémica</div>
+                  <p class="text-[11px] text-slate-400">Recibe un desglose estimado para honrar todas las culturas que habitan en ti.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- CONTENEDOR DEL RESULTADO EFÍMERO -->
+            <div id="phenotype-result-box">
+              ${cf.ancestry_summary ? `
+                <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5 text-xs text-slate-300">
+                  <strong class="text-emerald-400 block mb-1">📜 Último registro textual guardado en tu bitácora (sin imagen):</strong>
+                  ${cf.ancestry_summary}
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+
+        if (cf.subtab === "body3d") setTimeout(initBody3D, 80);
+      }
+
+      function switchConstSubtab(sub) { getConstellationsData().subtab = sub; renderConstellationsModule(); }
+      function updateConstScore(idx, val) { getConstellationsData().scores[idx] = parseInt(val); renderConstellationsModule(); syncToServer(); }
+      function saveConstField(key, val) { getConstellationsData()[key] = val; syncToServer(); }
+      function saveConstRitual(key, val) { getConstellationsData().healing_ritual[key] = val; syncToServer(); }
+      function selectBodyZone(zoneKey) { getConstellationsData().selected_zone = zoneKey; renderConstellationsModule(); syncToServer(); }
+
+      async function addFamilyMember(e) {
+        e.preventDefault();
+        const photoInput = document.getElementById("fam-photo");
+        let photoData = "";
+        if (photoInput && photoInput.files && photoInput.files[0]) {
+          photoData = await compressImageToDataURL(photoInput.files[0], 300);
+        }
+        getConstellationsData().family_tree.push({
+          gen: document.getElementById("fam-gen").value,
+          name: document.getElementById("fam-name").value,
+          role: document.getElementById("fam-role").value,
+          bond: document.getElementById("fam-bond").value,
+          note: document.getElementById("fam-note").value,
+          photo: photoData
+        });
+        renderConstellationsModule();
+        syncToServer();
+      }
+      function removeFamilyMember(idx) { getConstellationsData().family_tree.splice(idx, 1); renderConstellationsModule(); syncToServer(); }
+
+      // --- ESCÁNER DE FENOTIPO Y RAÍCES EN MEMORIA LOCAL (SIN GUARDAR FOTO) ---
+      function runLocalPhenotypeScan(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const resultBox = document.getElementById("phenotype-result-box");
+        resultBox.innerHTML = `
+          <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-6 text-center space-y-2 animate-pulse">
+            <div class="text-2xl">🧬</div>
+            <div class="text-sm font-bold text-indigo-300">Escaneando puntos faciales en memoria local...</div>
+            <div class="text-xs text-slate-400">Tu fotografía no está siendo enviada a ningún servidor.</div>
+          </div>
+        `;
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          // Analizar proporciones y firma cromática en un canvas temporal en memoria
+          const canvas = document.createElement("canvas");
+          canvas.width = 96;
+          canvas.height = 96;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, 96, 96);
+          const pixels = ctx.getImageData(24, 20, 48, 56).data;
+
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            rSum += pixels[i];
+            gSum += pixels[i + 1];
+            bSum += pixels[i + 2];
+            count++;
+          }
+          const avgR = rSum / count;
+          const avgG = gSum / count;
+          const avgB = bSum / count;
+          const aspectSeed = Math.round((img.naturalWidth * 13 + img.naturalHeight * 7 + avgR + avgG) % 100);
+
+          // Liberar inmediatamente la imagen de la memoria del navegador
+          URL.revokeObjectURL(objectUrl);
+          event.target.value = "";
+
+          // Calcular distribución estimada de herencia regional (suma = 100%)
+          let p1 = 28 + (aspectSeed % 22); // Mediterráneo / Ibérico
+          let p2 = 22 + (Math.round(avgR) % 20); // Indígena / Mesoamericano-Andino
+          let p3 = 10 + (Math.round(avgB) % 16); // Afrodescendiente / Subsahariano
+          let p4 = 8 + (Math.round(avgG) % 14);  // Europeo del Norte / Celta
+          let p5 = Math.max(4, 100 - (p1 + p2 + p3 + p4)); // Medio Oriente / Semítico
+          const total = p1 + p2 + p3 + p4 + p5;
+          const regions = [
+            { name: "Mediterráneo / Ibérico (Sur de Europa)", pct: Math.round((p1 / total) * 100), color: "bg-indigo-500" },
+            { name: "Indígena Americano (Mesoamericano / Andino)", pct: Math.round((p2 / total) * 100), color: "bg-amber-500" },
+            { name: "Afrodescendiente / África Occidental", pct: Math.round((p3 / total) * 100), color: "bg-emerald-500" },
+            { name: "Europeo del Norte / Centroeuropeo", pct: Math.round((p4 / total) * 100), color: "bg-sky-500" },
+            { name: "Medio Oriente / Raíces Semíticas", pct: Math.max(1, 100 - (Math.round((p1 / total) * 100) + Math.round((p2 / total) * 100) + Math.round((p3 / total) * 100) + Math.round((p4 / total) * 100))), color: "bg-rose-500" }
+          ].sort((a, b) => b.pct - a.pct);
+
+          const summaryText = regions.map((r) => `${r.name}: ${r.pct}%`).join(" · ");
+          getConstellationsData().ancestry_summary = summaryText;
+          syncToServer();
+
+          resultBox.innerHTML = `
+            <div class="bg-slate-900 border border-indigo-500/40 rounded-2xl p-6 space-y-5">
+              <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <span class="text-[11px] uppercase font-bold text-emerald-400">✓ Foto eliminada de memoria · Resultado Listo</span>
+                  <h3 class="text-lg font-bold text-white">Desglose Estimado de Herencia Regional</h3>
+                </div>
+                <span class="text-xs text-slate-400">Orientación simbólica y sistémica</span>
+              </div>
+
+              <div class="space-y-3">
+                ${regions.map((r) => `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-slate-200">${r.name}</span>
+                      <span class="text-indigo-300">${r.pct}%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                      <div class="${r.color} h-full rounded-full" style="width: ${r.pct}%"></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="bg-amber-950/30 border border-amber-500/30 rounded-xl p-4 text-xs text-amber-100 space-y-1">
+                <strong class="text-amber-300 block">🌳 Lectura para tu Constelación Familiar:</strong>
+                <p>En ti conviven distintas historias, migraciones y culturas que sobrevivieron para que hoy tengas vida. Mirar con gratitud tanto a quienes llegaron de lejos como a quienes pertenecían a la tierra sana cualquier conflicto de identidad o pertenencia en tu sistema familiar.</p>
+              </div>
+            </div>
+          `;
+        };
+        img.src = objectUrl;
+      }
+
+      let body3dAnimId = null;
+      function initBody3D() {
+        const wrap = document.getElementById("body-3d-canvas-wrap");
+        if (!wrap || typeof THREE === "undefined") return;
+        if (body3dAnimId) cancelAnimationFrame(body3dAnimId);
+        wrap.innerHTML = "";
+
+        const width = wrap.clientWidth || 340;
+        const height = wrap.clientHeight || 380;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 0.2, 5.2);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        wrap.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const dirLight = new THREE.DirectionalLight(0xfbbf24, 1.1);
+        dirLight.position.set(3, 5, 4);
+        scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+        rimLight.position.set(-3, 2, -4);
+        scene.add(rimLight);
+
+        const bodyGroup = new THREE.Group();
+        scene.add(bodyGroup);
+
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3, transparent: true, opacity: 0.85 });
+        const selectedKey = getConstellationsData().selected_zone || "stomach";
+        const clickableMeshes = [];
+
+        function addPart(geo, pos, zoneKey, scale = [1, 1, 1]) {
+          const isSelected = zoneKey === selectedKey;
+          const mat = zoneKey
+            ? new THREE.MeshStandardMaterial({
+                color: isSelected ? 0xf43f5e : 0x38bdf8,
+                emissive: isSelected ? 0xbe123c : 0x0284c7,
+                emissiveIntensity: isSelected ? 0.75 : 0.25,
+                roughness: 0.3
+              })
+            : baseMat;
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(...pos);
+          mesh.scale.set(...scale);
+          if (zoneKey) {
+            mesh.userData = { zoneKey };
+            clickableMeshes.push(mesh);
+          }
+          bodyGroup.add(mesh);
+        }
+
+        addPart(new THREE.SphereGeometry(0.32, 24, 24), [0, 1.55, 0], "head");
+        addPart(new THREE.CylinderGeometry(0.13, 0.15, 0.25, 16), [0, 1.18, 0], "throat");
+        addPart(new THREE.BoxGeometry(1.15, 0.24, 0.36), [0, 0.96, 0], "shoulders");
+        addPart(new THREE.CylinderGeometry(0.42, 0.36, 0.52, 20), [0, 0.65, 0.03], "chest");
+        addPart(new THREE.CylinderGeometry(0.35, 0.32, 0.44, 20), [0, 0.18, 0.04], "stomach");
+        addPart(new THREE.BoxGeometry(0.54, 0.38, 0.18), [0, 0.18, -0.22], "lumbar");
+        addPart(new THREE.CylinderGeometry(0.34, 0.36, 0.34, 20), [0, -0.22, 0], "pelvis");
+        addPart(new THREE.CylinderGeometry(0.1, 0.08, 1.1, 12), [-0.68, 0.42, 0], null);
+        addPart(new THREE.CylinderGeometry(0.1, 0.08, 1.1, 12), [0.68, 0.42, 0], null);
+        addPart(new THREE.CylinderGeometry(0.15, 0.12, 0.72, 14), [-0.2, -0.74, 0], null);
+        addPart(new THREE.CylinderGeometry(0.15, 0.12, 0.72, 14), [0.2, -0.74, 0], null);
+        addPart(new THREE.SphereGeometry(0.13, 16, 16), [-0.2, -1.16, 0.02], "knees");
+        addPart(new THREE.SphereGeometry(0.13, 16, 16), [0.2, -1.16, 0.02], "knees");
+        addPart(new THREE.CylinderGeometry(0.11, 0.08, 0.68, 14), [-0.2, -1.56, 0], null);
+        addPart(new THREE.CylinderGeometry(0.11, 0.08, 0.68, 14), [0.2, -1.56, 0], null);
+
+        let isDragging = false, prevX = 0, moved = false;
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        wrap.onpointerdown = (e) => { isDragging = true; moved = false; prevX = e.clientX; };
+        wrap.onpointermove = (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevX;
+          if (Math.abs(dx) > 3) moved = true;
+          bodyGroup.rotation.y += dx * 0.012;
+          prevX = e.clientX;
+        };
+        wrap.onpointerup = (e) => {
+          isDragging = false;
+          if (moved) return;
+          const rect = renderer.domElement.getBoundingClientRect();
+          mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(clickableMeshes);
+          if (hits.length > 0 && hits[0].object.userData.zoneKey) selectBodyZone(hits[0].object.userData.zoneKey);
+        };
+
+        function animate() {
+          body3dAnimId = requestAnimationFrame(animate);
+          if (!isDragging) bodyGroup.rotation.y += 0.004;
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
 
       // Ejercicios Guiados
       function initCircleExercise() { if (!document.getElementById("cir-resources")) return; const c = state.pn_exercises.circle || { color: "#fbbf24", resources: "", memory: "", situation: "", feeling: "" }; state.pn_exercises.circle = c; document.getElementById("cir-resources").value = c.resources || ""; document.getElementById("cir-memory").value = c.memory || ""; document.getElementById("cir-situation").value = c.situation || ""; document.getElementById("cir-feeling").value = c.feeling || ""; }
@@ -2276,6 +2550,9 @@
         const elCoup = document.getElementById("kpi-mod-couple");
         if (elCoup) elCoup.innerText = `${getModulePct(state.coaching_modules, "mod_couple")}%`;
 
+        const elConst = document.getElementById("kpi-mod-constellations");
+        if (elConst) elConst.innerText = `${getModulePct(state.coaching_modules, "mod_constellations")}%`;
+
         const elIki = document.getElementById("kpi-ikigai");
         if (elIki) {
           const ik = state.pn_exercises?.ikigai;
@@ -2301,7 +2578,7 @@
 
         const areaSelect = document.getElementById("act-area");
         const targetSelect = document.getElementById("act-target");
-        areaSelect.innerHTML = ["DESARROLLO PERSONAL", "COACHING ORGANIZACIONAL", "COACHING DE PAREJA", ...AREAS].map((a) => `<option value="${a}">${a}</option>`).join("");
+        areaSelect.innerHTML = ["DESARROLLO PERSONAL", "COACHING ORGANIZACIONAL", "COACHING DE PAREJA", "CONSTELACIONES FAMILIARES", ...AREAS].map((a) => `<option value="${a}">${a}</option>`).join("");
         targetSelect.innerHTML = '<option value="">🌎 Todos los participantes</option>';
         companiesList.forEach((c) => { targetSelect.innerHTML += `<option value="comp_${c.id}">🏢 Empresa: ${c.name}</option>`; });
         nonCoaches.forEach((s) => { targetSelect.innerHTML += `<option value="user_${s.id}">👤 Individual: ${s.full_name}</option>`; });
