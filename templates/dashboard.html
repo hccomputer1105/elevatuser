@@ -1106,6 +1106,26 @@
           id="vision-insights-box"
           class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5"
         ></div>
+
+        <!-- COLLAGE AUTOMÁTICO EN VIVO (VISION BOARD MURAL) -->
+        <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Mural Visual Automático</span>
+              <h3 class="text-base font-bold text-white">🖼️ Mi Collage de Mapa de Vida (Se arma solo con tus fotos)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="collage-year" onchange="renderVisionCollage()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-amber-300 font-bold outline-none">
+                <option value="2026">Año 2026</option>
+                <option value="2027">Año 2027</option>
+              </select>
+              <button type="button" onclick="downloadVisionCollage()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer">
+                ⬇️ Descargar Collage (PNG)
+              </button>
+            </div>
+          </div>
+          <div id="vision-collage-wrapper" class="relative w-full rounded-2xl overflow-hidden border-2 border-amber-500/40 bg-white shadow-2xl min-h-[260px]"></div>
+        </div>
         <div
           id="vision-grid"
           class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
@@ -1974,10 +1994,121 @@
            `;
          }
 
-         function renderVisionBoard() {
+         function renderVisionCollage() {
+        const wrap = document.getElementById("vision-collage-wrapper");
+        if (!wrap) return;
+        const items = state.vision_board || [];
+        const yearSel = document.getElementById("collage-year");
+        const yearTxt = yearSel ? yearSel.value : "2026";
+        const fullName = "{{ user.full_name }}".toUpperCase();
+
+        if (!items.length) {
+          wrap.innerHTML = '<div class="p-10 text-center text-xs text-slate-600 bg-slate-100">Sube tu primera foto arriba para comenzar a armar tu collage automáticamente.</div>';
+          return;
+        }
+
+        const cols = items.length <= 2 ? 2 : items.length <= 6 ? 3 : 4;
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 md:grid-cols-${cols} gap-1 bg-white p-1">
+            ${items.map((it) => `
+              <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                <img src="${it.img}" crossorigin="anonymous" class="w-full h-full object-cover" />
+              </div>
+            `).join("")}
+          </div>
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+            <div style="text-shadow: 0 3px 10px rgba(0,0,0,0.85), 0 0 2px #000;" class="text-2xl sm:text-4xl md:text-5xl font-black tracking-wider text-amber-400 uppercase leading-tight">
+              ${fullName}
+            </div>
+            <div style="text-shadow: 0 3px 10px rgba(0,0,0,0.85), 0 0 2px #000;" class="text-3xl sm:text-5xl md:text-6xl font-black text-amber-300 mt-1">
+              ${yearTxt}
+            </div>
+          </div>
+        `;
+      }
+
+      async function downloadVisionCollage() {
+        const items = state.vision_board || [];
+        if (!items.length) return alert("Agrega al menos una foto a tu Mapa de Vida primero.");
+        const yearSel = document.getElementById("collage-year");
+        const yearTxt = yearSel ? yearSel.value : "2026";
+        const fullName = "{{ user.full_name }}".toUpperCase();
+
+        const cols = items.length <= 2 ? 2 : items.length <= 6 ? 3 : 4;
+        const rows = Math.ceil(items.length / cols);
+        const cellW = 480;
+        const cellH = 340;
+        const gap = 8;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cols * cellW + (cols + 1) * gap;
+        canvas.height = rows * cellH + (rows + 1) * gap;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const loadImg = (src) => new Promise((resolve) => {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => resolve(im);
+          im.onerror = () => resolve(null);
+          im.src = src;
+        });
+
+        for (let i = 0; i < items.length; i++) {
+          const im = await loadImg(items[i].img);
+          const c = i % cols;
+          const r = Math.floor(i / cols);
+          const x = gap + c * (cellW + gap);
+          const y = gap + r * (cellH + gap);
+          if (im) {
+            const scale = Math.max(cellW / im.width, cellH / im.height);
+            const dw = im.width * scale;
+            const dh = im.height * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, cellW, cellH);
+            ctx.clip();
+            ctx.drawImage(im, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
+            ctx.restore();
+          }
+        }
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.88)";
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetX = 3;
+        ctx.shadowOffsetY = 4;
+
+        const fontSizeName = Math.max(42, Math.floor(canvas.width * 0.048));
+        ctx.font = `900 ${fontSizeName}px Arial, sans-serif`;
+        ctx.fillStyle = "#b45309";
+        ctx.fillText(fullName, canvas.width / 2 + 2, canvas.height / 2 - fontSizeName * 0.55 + 2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillText(fullName, canvas.width / 2, canvas.height / 2 - fontSizeName * 0.55);
+
+        const fontSizeYear = Math.max(54, Math.floor(canvas.width * 0.062));
+        ctx.font = `900 ${fontSizeYear}px Arial, sans-serif`;
+        ctx.fillStyle = "#b45309";
+        ctx.fillText(yearTxt, canvas.width / 2 + 2, canvas.height / 2 + fontSizeYear * 0.55 + 2);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(yearTxt, canvas.width / 2, canvas.height / 2 + fontSizeYear * 0.55);
+        ctx.restore();
+
+        const link = document.createElement("a");
+        link.download = `Mapa_de_Vida_${yearTxt}_${fullName.replace(/\s+/g, "_")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function renderVisionBoard() {
            const g = document.getElementById("vision-grid");
            if (!g) return;
            renderVisionInsights();
+        renderVisionCollage();
            g.innerHTML = state.vision_board.map((item, idx) => `
              <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
                <img src="${item.img}" class="w-full h-44 object-cover" />
