@@ -4832,7 +4832,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">Fecha y Hora sugerida:</label>
-                  <input id="req-date" type="text" required placeholder="Ej. Jueves 17 Dic · 4:00 PM" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                  <input id="req-date" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none [color-scheme:dark]" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">Breve motivo de la sesión:</label>
@@ -4910,9 +4910,11 @@
         if (proofInp && proofInp.files && proofInp.files[0]) {
           proofData = await compressImageToDataURL(proofInp.files[0], 600);
         }
+        const rawDt = document.getElementById("req-date").value;
+        const formattedDt = rawDt ? new Date(rawDt).toLocaleString("es-ES", { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
         const payload = {
           topic: document.getElementById("req-topic").value,
-          preferred_date: document.getElementById("req-date").value,
+          preferred_date: formattedDt,
           notes: document.getElementById("req-notes").value,
           payment_method: document.getElementById("req-pay-method")?.value || "Incluida en Suscripción (Gratis)",
           payment_ref: document.getElementById("req-pay-ref")?.value || "",
@@ -4923,8 +4925,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const out = await res.json();
-        if (!res.ok) return alert(out.error || "Error al enviar solicitud.");
+        const rawText = await res.text();
+        let out = {};
+        try { out = JSON.parse(rawText); } catch (err) { out = { error: rawText }; }
+        if (!res.ok) return alert("No se pudo enviar: " + (out.error || "Error del servidor"));
         alert("✅ ¡Solicitud enviada! Tu Coach la revisará y confirmará en tu panel.");
         location.reload();
       }
