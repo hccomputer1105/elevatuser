@@ -344,80 +344,101 @@ async def update_subscription(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/student/request-session")
 async def student_request_session(request: Request):
-    user = get_current_user(request)
-    if not user:
-        return JSONResponse({"error": "No autorizado"}, status_code=401)
-    data = await request.json()
-    conn = get_db()
-    prog = conn.execute("SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = %s", (user["id"],)).fetchone()
-    comm = json.loads(prog["active_commitments"] or "{}") if prog else {}
-    hist = json.loads(prog["sessions_history"] or "[]") if prog else []
+    try:
+        user = get_current_user(request)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = %s", (user["id"],))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute("INSERT INTO user_progress (user_id) VALUES (%s)", (user["id"],))
+            conn.commit()
+            comm, hist = {}, []
+        else:
+            comm = json.loads(prog["active_commitments"] or "{}") if isinstance(prog, dict) else json.loads(prog[0] or "{}")
+            hist = json.loads(prog["sessions_history"] or "[]") if isinstance(prog, dict) else json.loads(prog[1] or "[]")
 
-    used_count = comm.get("sessions_used", len(hist))
-    extra_credits = comm.get("extra_credits", 0)
-    free_left = max(0, 3 - used_count)
-    requires_payment = (free_left == 0 and extra_credits <= 0)
+        used_count = int(comm.get("sessions_used", len(hist)))
+        extra_credits = int(comm.get("extra_credits", 0))
+        free_left = max(0, 3 - used_count)
+        requires_payment = (free_left == 0 and extra_credits <= 0)
 
-    if requires_payment and not data.get("payment_ref"):
+        if requires_payment and not data.get("payment_ref"):
+            conn.close()
+            return JSONResponse({"error": "Debes ingresar la referencia de pago para solicitar tu sesión adicional."}, status_code=400)
+
+        reqs = comm.get("session_requests", [])
+        import uuid
+        reqs.append({
+            "id": str(uuid.uuid4())[:8],
+            "topic": data.get("topic", "Coaching General"),
+            "preferred_date": data.get("preferred_date", ""),
+            "notes": data.get("notes", ""),
+            "is_paid_session": requires_payment,
+            "payment_method": data.get("payment_method", "Incluida en Suscripción (Gratis)"),
+            "payment_ref": data.get("payment_ref", ""),
+            "payment_proof": data.get("payment_proof", ""),
+            "status": "pending_payment" if requires_payment else "pending_schedule",
+            "created_at": datetime.now().strftime("%d/%m/%Y %H:%M")
+        })
+        comm["session_requests"] = reqs
+        cur.execute("UPDATE user_progress SET active_commitments = %s WHERE user_id = %s", (json.dumps(comm), user["id"]))
+        conn.commit()
         conn.close()
-        return JSONResponse({"error": "Debes ingresar la referencia de pago para solicitar tu sesión adicional."}, status_code=400)
-
-    reqs = comm.get("session_requests", [])
-    import uuid
-    reqs.append({
-        "id": str(uuid.uuid4())[:8],
-        "topic": data.get("topic", "Coaching General"),
-        "preferred_date": data.get("preferred_date", ""),
-        "notes": data.get("notes", ""),
-        "is_paid_session": requires_payment,
-        "payment_method": data.get("payment_method", "Incluida en Suscripción (Gratis)"),
-        "payment_ref": data.get("payment_ref", ""),
-        "payment_proof": data.get("payment_proof", ""),
-        "status": "pending_payment" if requires_payment else "pending_schedule",
-        "created_at": datetime.now().strftime("%d/%m/%Y %H:%M")
-    })
-    comm["session_requests"] = reqs
-    conn.execute("UPDATE user_progress SET active_commitments = %s WHERE user_id = %s", (json.dumps(comm), user["id"]))
-    conn.commit()
-    conn.close()
-    return {"status": "ok"}
+        return {"status": "ok"}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request):
-    user = get_current_user(request)
-    if not user or user["role"] != "coach":
-        return JSONResponse({"error": "No autorizado"}, status_code=403)
-    data = await request.json()
-    student_id = int(data.get("student_id"))
-    req_id = str(data.get("req_id") or "")
-    action = str(data.get("action") or "approve")
+    try:
+        user = get_current_user(request)
+        if not user or user["role"] != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = int(data.get("student_id"))
+        req_id = str(data.get("req_id") or "")
+        action = str(data.get("action") or "approve")
 
-    conn = get_db()
-    prog = conn.execute("SELECT active_commitments FROM user_progress WHERE user_id = %s", (student_id,)).fetchone()
-    comm = json.loads(prog["active_commitments"] or "{}") if prog else {}
+        conn = get_db()
+        cur = conn.cursor()
+        cur.execute("SELECT active_commitments FROM user_progress WHERE user_id = %s", (student_id,))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute("INSERT INTO user_progress (user_id) VALUES (%s)", (student_id,))
+            conn.commit()
+            comm = {}
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+            comm = json.loads(raw_comm or "{}")
 
-    if action == "grant_credit" or not req_id:
-        comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
-    else:
-        reqs = comm.get("session_requests", [])
-        for r in reqs:
-            if str(r.get("id")) == req_id:
-                if action == "approve":
-                    if r.get("is_paid_session") and r.get("status") == "pending_payment":
-                        comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
-                    r["status"] = "approved"
-                    if r.get("preferred_date"):
-                        comm["next_date"] = r["preferred_date"]
-                        comm["goal"] = r.get("topic", comm.get("goal", ""))
-                elif action == "reject":
-                    r["status"] = "rejected"
-        comm["session_requests"] = reqs
+        if action == "grant_credit" or not req_id:
+            comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
+        else:
+            reqs = comm.get("session_requests", [])
+            for r in reqs:
+                if str(r.get("id")) == req_id:
+                    if action == "approve":
+                        if r.get("is_paid_session") and r.get("status") == "pending_payment":
+                            comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
+                        r["status"] = "approved"
+                        if r.get("preferred_date"):
+                            comm["next_date"] = r["preferred_date"]
+                            comm["goal"] = r.get("topic", comm.get("goal", ""))
+                    elif action == "reject":
+                        r["status"] = "rejected"
+            comm["session_requests"] = reqs
 
-    conn.execute("UPDATE user_progress SET active_commitments = %s WHERE user_id = %s", (json.dumps(comm), student_id))
-    conn.commit()
-    conn.close()
-    return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
+        cur.execute("UPDATE user_progress SET active_commitments = %s WHERE user_id = %s", (json.dumps(comm), student_id))
+        conn.commit()
+        conn.close()
+        return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):

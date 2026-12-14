@@ -800,6 +800,10 @@
         <div id="student-next-session-card"></div>
         <div id="student-request-session-box"></div>
         <div id="student-daily-checkin-box"></div>
+
+        <div id="student-next-session-card"></div>
+        
+        
         
         
 
@@ -4964,6 +4968,9 @@
          renderCoachAdmin();
          initCoachEvolutionTab();
          initInitialSessionPanel();
-    </script>
+    
+      if (typeof renderStudentRequestSessionBox === "function") renderStudentRequestSessionBox();
+      if (typeof renderDailyCheckinCard === "function") renderDailyCheckinCard();
+</script>
   </body>
 </html>
