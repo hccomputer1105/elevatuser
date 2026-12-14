@@ -2432,13 +2432,6 @@
            }
            return state.coaching_modules.mod_personal;
          }
-         function renderPersonalOntologicalModule() {
-           const container = document.getElementById("tab-mod_personal");
-           if (!container) return;
-           const p = getPersonalData();
-           const opennessPct = getModulePct(state.coaching_modules, "mod_personal");
-           container.innerHTML = `<div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 flex justify-between items-center"><h1 class="text-2xl font-bold">🧠 Desarrollo Personal Ontológico</h1><div class="text-2xl font-extrabold text-sky-400">${opennessPct}%</div></div><div class="flex flex-wrap gap-2"><button onclick="switchPersonalSubtab('tests')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "tests" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">1. 15 Enemigos y Brecha</button><button onclick="switchPersonalSubtab('osar')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "osar" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">2. OSAR y Coherencia</button><button onclick="switchPersonalSubtab('mood')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "mood" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">3. Estado de Ánimo</button><button onclick="switchPersonalSubtab('breakdown')" class="px-4 py-2 rounded-xl text-xs font-bold ${p.subtab === "breakdown" ? "bg-sky-500 text-slate-950" : "bg-slate-900"}">4. Quiebres</button></div><div class="${p.subtab === "tests" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-3 gap-6"><div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[420px] overflow-y-auto">${LEARNING_ENEMIES.map((enemy, idx) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${enemy}</span><span class="text-sky-400 font-bold">${p.enemies[idx]}/5</span></div><input type="range" min="0" max="5" value="${p.enemies[idx]}" oninput="updateEnemyScore(${idx}, this.value)" class="w-full accent-sky-500" /></div>`).join("")}</div><div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">${SER_DOMAINS.map((dom) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-bold mb-1"><span>${dom}</span><span class="text-amber-400">${p.domains[dom] ?? 0}/10</span></div><input type="range" min="0" max="10" value="${p.domains[dom] ?? 0}" oninput="updateSerDomain('${dom}', this.value)" class="w-full accent-amber-500" /></div>`).join("")}</div></div><div class="${p.subtab === "osar" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.osar.result}" oninput="savePersonalField('osar','result',this.value)" placeholder="Resultado (R)" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('osar','new_observer',this.value)" placeholder="Nuevo Observador (O+S)" class="p-3 rounded-xl bg-slate-800 text-sm">${p.osar.new_observer}</textarea></div><div class="${p.subtab === "mood" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.mood_protocol.current_mood}" oninput="savePersonalField('mood_protocol','current_mood',this.value)" placeholder="Estado de ánimo" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('mood_protocol','new_conversations',this.value)" placeholder="Nuevas conversaciones" class="p-3 rounded-xl bg-slate-800 text-sm">${p.mood_protocol.new_conversations}</textarea></div><div class="${p.subtab === "breakdown" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-6 rounded-2xl"><textarea rows="3" oninput="savePersonalField('breakdown','complaint',this.value)" placeholder="Queja" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.complaint}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','declaration',this.value)" placeholder="Declaración de Quiebre" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.declaration}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','gap_action',this.value)" placeholder="Acción cierre brecha" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.gap_action}</textarea></div>`;
-         }
          function switchPersonalSubtab(s) { getPersonalData().subtab = s; renderPersonalOntologicalModule(); }
          function updateEnemyScore(i, v) { getPersonalData().enemies[i] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
          function updateSerDomain(d, v) { getPersonalData().domains[d] = parseInt(v); renderPersonalOntologicalModule(); syncToServer(); }
@@ -4349,7 +4342,6 @@
       // CERTIFICADOS PDF, PUENTE ABCD, AUDIO-COACHING Y CREENCIAS PNL
       // =========================================================================
 
-      // --- A. CHECK-IN DIARIO DE ÁNIMO, GRATITUD, VICTORIAS Y RACHA ---
       function getCheckinData() {
         if (!state.pn_exercises.daily_checkins) {
           state.pn_exercises.daily_checkins = [];
@@ -4398,11 +4390,9 @@
                 <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-bold">Bitácora Emocional Diaria (2 Minutos)</span>
                 <h2 class="text-lg font-bold text-white">🌱 Check-in de Ánimo, Gratitud y Victorias</h2>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
-                  🔥 Racha Activa: ${streak} ${streak === 1 ? "día" : "días"}
-                </span>
-              </div>
+              <span class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+                🔥 Racha Activa: ${streak} ${streak === 1 ? "día" : "días"}
+              </span>
             </div>
 
             <form onsubmit="saveDailyCheckin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -4466,7 +4456,6 @@
         syncToServer();
       }
 
-      // --- B. TARJETA DE PRÓXIMA SESIÓN MEJORADA: CALENDARIO (.ICS) + PRE-SESIÓN ---
       function downloadSessionICS() {
         const c = state.active_commitments || {};
         if (!c.next_date) return;
@@ -4542,7 +4531,6 @@
               </div>
             ` : ""}
 
-            <!-- PREPARACIÓN PRE-SESIÓN (VISIBLE PARA EL COACH ANTES DE LA CITA) -->
             <div class="pt-3 border-t border-slate-800/80 space-y-2">
               <div class="text-xs font-bold text-sky-300">📝 Preparación Pre-Sesión (Se envía automáticamente a tu Coach antes de la cita):</div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -4555,7 +4543,6 @@
         `;
       }
 
-      // --- C. PUENTE DIRECTO AL PLAN ABCD EN 1 CLIC ---
       function quickSendToAbcd(taskTitle) {
         if (!userPerms.abcd) return alert("Tu perfil no tiene activo el Plan ABCD.");
         state.abcd_tasks.push({ name: taskTitle, type: "A", planned: 30, actual: 0 });
@@ -4564,7 +4551,6 @@
         alert(`✅ Tarea "${taskTitle}" añadida a tu Plan ABCD como Tipo A (Hacer Ya).`);
       }
 
-      // --- D. REPRODUCTOR DE AUDIOS GUIADOS EN BIBLIOTECA ---
       function renderStudentLibrary() {
         const badge = document.getElementById("badge-books");
         if (badge) badge.innerText = resourcesList.length;
@@ -4589,7 +4575,6 @@
         }).join("") : '<div class="col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Sin materiales habilitados aún.</div>';
       }
 
-      // --- E. CERTIFICADOS OFICIALES DESCARGABLES EN PDF ---
       function renderStudentCertificates() {
         const box = document.getElementById("student-certificates-box");
         if (!box) return;
@@ -4606,11 +4591,9 @@
 
         box.innerHTML = `
           <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
-            <div class="flex flex-wrap justify-between items-center gap-2">
-              <div>
-                <span class="text-[11px] uppercase font-bold text-amber-400">Reconocimientos · Método Cañongo</span>
-                <h3 class="text-base font-bold text-white">🏆 Certificados Oficiales de Finalización (Se desbloquean al 80% de avance)</h3>
-              </div>
+            <div>
+              <span class="text-[11px] uppercase font-bold text-amber-400">Reconocimientos · Método Cañongo</span>
+              <h3 class="text-base font-bold text-white">🏆 Certificados Oficiales de Finalización (Se desbloquean al 80% de avance)</h3>
             </div>
             ${completed.length ? `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -4663,7 +4646,6 @@
         win.document.close();
       }
 
-      // --- F. REPROGRAMACIÓN DE CREENCIAS LIMITANTES (PNL) EN DESARROLLO PERSONAL ---
       function renderPersonalOntologicalModule() {
         const container = document.getElementById("tab-mod_personal");
         if (!container) return;
