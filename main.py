@@ -344,7 +344,7 @@ async def update_subscription(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/student/request-session")
 async def student_request_session(request: Request):
-    async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
     if not user:
         return JSONResponse({"error": "No autorizado"}, status_code=401)
     try:
@@ -392,7 +392,7 @@ async def student_request_session(request: Request):
 
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request):
-    async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
     if not user or user["role"] != "coach":
         return JSONResponse({"error": "No autorizado"}, status_code=403)
     try:
