@@ -350,9 +350,22 @@ async def student_request_session(request: Request):
     try:
         data = await request.json()
         conn = get_db()
-        prog = conn.execute("SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = ?", (user["id"],)).fetchone()
-        comm = json.loads(prog["active_commitments"] or "{}") if prog and prog["active_commitments"] else {}
-        hist = json.loads(prog["sessions_history"] or "[]") if prog and prog["sessions_history"] else []
+        try:
+            conn.execute("ALTER TABLE user_progress ADD COLUMN active_commitments TEXT DEFAULT '{}'")
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+
+        res = conn.execute(f"SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = ?", (user["id"],))
+        prog = res.fetchone()
+
+        raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
+        raw_hist = (prog["sessions_history"] if isinstance(prog, dict) else prog[1]) if prog else "[]"
+        comm = json.loads(raw_comm or "{}")
+        hist = json.loads(raw_hist or "[]")
 
         used_count = int(comm.get("sessions_used", len(hist)))
         extra_credits = int(comm.get("extra_credits", 0))
@@ -379,12 +392,13 @@ async def student_request_session(request: Request):
             "created_at": dt_now.now().strftime("%d/%m/%Y %H:%M")
         })
         comm["session_requests"] = reqs
-        conn.execute("UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), user["id"]))
+        conn.execute(f"UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), user["id"]))
         conn.commit()
         conn.close()
         return {"status": "ok"}
     except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
+        import traceback
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=500)
 
 
 @app.post("/api/coach/approve-session-request")
@@ -399,8 +413,20 @@ async def coach_approve_session_request(request: Request):
         action = str(data.get("action") or "approve")
 
         conn = get_db()
-        prog = conn.execute("SELECT active_commitments FROM user_progress WHERE user_id = ?", (student_id,)).fetchone()
-        comm = json.loads(prog["active_commitments"] or "{}") if prog and prog["active_commitments"] else {}
+        try:
+            conn.execute("ALTER TABLE user_progress ADD COLUMN active_commitments TEXT DEFAULT '{}'")
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+
+        res = conn.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = ?", (student_id,))
+        prog = res.fetchone()
+
+        raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
+        comm = json.loads(raw_comm or "{}")
 
         if action == "grant_credit" or not req_id:
             comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
@@ -419,12 +445,12 @@ async def coach_approve_session_request(request: Request):
                         r["status"] = "rejected"
             comm["session_requests"] = reqs
 
-        conn.execute("UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), student_id))
+        conn.execute(f"UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), student_id))
         conn.commit()
         conn.close()
         return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
     except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=500)
 
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
