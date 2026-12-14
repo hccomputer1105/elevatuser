@@ -344,24 +344,14 @@ async def update_subscription(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/student/request-session")
 async def student_request_session(request: Request):
-    user = get_current_user(request)
+    async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
     if not user:
         return JSONResponse({"error": "No autorizado"}, status_code=401)
     try:
         data = await request.json()
         conn = get_db()
-        try:
-            conn.execute("ALTER TABLE user_progress ADD COLUMN active_commitments TEXT DEFAULT '{}'")
-            conn.commit()
-        except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
-
         res = conn.execute(f"SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = ?", (user["id"],))
         prog = res.fetchone()
-
         raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
         raw_hist = (prog["sessions_history"] if isinstance(prog, dict) else prog[1]) if prog else "[]"
         comm = json.loads(raw_comm or "{}")
@@ -397,13 +387,12 @@ async def student_request_session(request: Request):
         conn.close()
         return {"status": "ok"}
     except Exception as e:
-        import traceback
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=500)
 
 
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request):
-    user = get_current_user(request)
+    async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
     if not user or user["role"] != "coach":
         return JSONResponse({"error": "No autorizado"}, status_code=403)
     try:
@@ -413,18 +402,8 @@ async def coach_approve_session_request(request: Request):
         action = str(data.get("action") or "approve")
 
         conn = get_db()
-        try:
-            conn.execute("ALTER TABLE user_progress ADD COLUMN active_commitments TEXT DEFAULT '{}'")
-            conn.commit()
-        except Exception:
-            try:
-                conn.rollback()
-            except Exception:
-                pass
-
         res = conn.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = ?", (student_id,))
         prog = res.fetchone()
-
         raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
         comm = json.loads(raw_comm or "{}")
 
