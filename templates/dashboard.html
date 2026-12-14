@@ -4284,7 +4284,12 @@
                <div class="bg-slate-900 border ${s.sub_valid ? "border-slate-800" : "border-rose-500/50"} rounded-2xl p-6 space-y-4">
                  <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-800 pb-4">
                    <div><div class="flex items-center gap-2"><h4 class="font-bold text-lg text-white">${s.full_name}</h4>${statusBadge}</div><p class="text-xs text-slate-400">${s.email}</p></div>
-                   <div class="flex flex-wrap gap-2 text-xs font-bold"><span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">Rueda: ${s.wheel_avg}/10</span></div>
+                   <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">Rueda: ${s.wheel_avg}/10</span>
+                  <a href="https://wa.me/?text=${encodeURIComponent('Hola ' + s.full_name + ', te saludo desde ElevaTuVida · Método Cañongo. ¿Cómo vas con tus actividades y evolución esta semana?')}" target="_blank" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">
+                    💬 WhatsApp
+                  </a>
+                </div>
                  </div>
                  <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                    <div class="flex flex-wrap items-center gap-2">
@@ -4317,13 +4322,43 @@
 
          const SESSION_FIELDS = ["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12","q13","q14","q15","q16","followup"];
          function initInitialSessionPanel() { const sel = document.getElementById("session-student-select"); if (!sel) return; const nonCoaches = studentsList.filter((s) => s.role !== "coach"); sel.innerHTML = nonCoaches.length ? nonCoaches.map((s) => `<option value="${s.id}">👤 ${s.full_name}</option>`).join("") : '<option value="">Sin participantes</option>'; renderStudentSessionsHistory(); }
-         function renderStudentSessionsHistory() { const sel = document.getElementById("session-student-select"); const box = document.getElementById("student-sessions-history-box"); if (!sel || !sel.value || !box) return; const st = studentsList.find((s) => s.id == sel.value); box.innerHTML = (st?.sessions_history || []).map((h) => `<div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 text-xs space-y-1"><div class="flex justify-between font-bold text-emerald-400"><span>${h.session_type}</span><span>${h.date}</span></div><p class="text-slate-200"><strong>Área / Objetivo:</strong> ${h.answers.q1 || "-"} — ${h.answers.q2 || "-"}</p><div class="flex flex-wrap justify-between items-center gap-2 pt-1">
-    <p class="text-amber-300"><strong>Próxima cita:</strong> ${h.answers.followup || "-"}</p>
-    <a href="https://wa.me/?text=${encodeURIComponent('Hola ' + st.full_name + ', te recuerdo nuestra próxima sesión de coaching: ' + (h.answers.followup || '') + '. ¡Nos vemos pronto!')}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 font-bold text-[11px]">💬 Recordar por WhatsApp</a>
-  </div>
-  ${st.active_commitments?.pre_session?.focus_topic ? `<div class="mt-2 p-2 rounded-lg bg-sky-950/40 border border-sky-500/30 text-sky-200"><strong>📝 Pre-Sesión del alumno:</strong> Avance: ${st.active_commitments.pre_session.win || "-"} · Bloqueo: ${st.active_commitments.pre_session.blocker || "-"} · <strong>Tema hoy:</strong> ${st.active_commitments.pre_session.focus_topic}</div>` : ""}
-</div>`).join(""); }
-         function fillSessionExample() { const ex = { q1: "Familia", q2: "Comunicación efectiva con mis hermanos", q3: "Aumentar comunicación y confianza", q4: "Confianza restablecida", q5: "Comunicación baja", q6: "Falta de espacios de diálogo", q7: "Frustración", q8: "Familia", q9: "Incapacitados", q10: "Creando ambientes y escucha activa", q11: "Acción hoy", q12: "Escucha activa semanal\nEscribirles hoy por teléfono", q13: "Acción diaria", q14: "1 mes", q15: "Pedir retroalimentación", q16: "Satisfacción", followup: "Viernes 18 Dic · 10:00 AM" }; SESSION_FIELDS.forEach((f) => { const el = document.getElementById("s-" + f); if (el) el.value = ex[f] || ""; }); }
+         function renderStudentSessionsHistory() {
+        const sel = document.getElementById("session-student-select");
+        const box = document.getElementById("student-sessions-history-box");
+        if (!sel || !sel.value || !box) return;
+        const st = studentsList.find((s) => s.id == sel.value);
+        if (!st) return;
+
+        const pre = st.active_commitments?.pre_session;
+        const preHtml = (pre && (pre.win || pre.blocker || pre.focus_topic)) ? `
+          <div class="bg-sky-950/40 border border-sky-500/40 rounded-2xl p-4 text-xs space-y-1">
+            <div class="font-bold text-sky-300">📝 Preparación Pre-Sesión enviada por ${st.full_name} (${pre.updated_at || "Reciente"}):</div>
+            <p class="text-slate-200"><strong>1. Mayor avance:</strong> ${pre.win || "-"}</p>
+            <p class="text-slate-200"><strong>2. Dónde se atascó:</strong> ${pre.blocker || "-"}</p>
+            <p class="text-amber-300"><strong>3. Tema #1 para hoy:</strong> ${pre.focus_topic || "-"}</p>
+          </div>
+        ` : "";
+
+        const histHtml = (st.sessions_history || []).map((h) => {
+          const waMsg = `Hola ${st.full_name}, te recuerdo nuestra próxima sesión de coaching (${h.session_type}): ${h.answers.followup || "Por confirmar"}.${h.answers.meeting_link ? " Enlace: " + h.answers.meeting_link : ""} ¡Nos vemos pronto!`;
+          return `
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 text-xs space-y-2">
+              <div class="flex justify-between font-bold text-emerald-400"><span>${h.session_type}</span><span>${h.date}</span></div>
+              <p class="text-slate-200"><strong>Área / Objetivo:</strong> ${h.answers.q1 || "-"} — ${h.answers.q2 || "-"}</p>
+              <div class="flex flex-wrap justify-between items-center gap-2 pt-1 border-t border-slate-800">
+                <p class="text-amber-300"><strong>Próxima cita:</strong> ${h.answers.followup || "-"}</p>
+                <a href="https://wa.me/?text=${encodeURIComponent(waMsg)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+                  💬 Recordar Cita por WhatsApp
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.innerHTML = preHtml + histHtml;
+      }
+
+      function fillSessionExample() { const ex = { q1: "Familia", q2: "Comunicación efectiva con mis hermanos", q3: "Aumentar comunicación y confianza", q4: "Confianza restablecida", q5: "Comunicación baja", q6: "Falta de espacios de diálogo", q7: "Frustración", q8: "Familia", q9: "Incapacitados", q10: "Creando ambientes y escucha activa", q11: "Acción hoy", q12: "Escucha activa semanal\nEscribirles hoy por teléfono", q13: "Acción diaria", q14: "1 mes", q15: "Pedir retroalimentación", q16: "Satisfacción", followup: "Viernes 18 Dic · 10:00 AM" }; SESSION_FIELDS.forEach((f) => { const el = document.getElementById("s-" + f); if (el) el.value = ex[f] || ""; }); }
          async function saveCoachingSession(e) {
            e.preventDefault();
            const studentId = document.getElementById("session-student-select").value;
