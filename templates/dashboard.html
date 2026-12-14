@@ -4936,10 +4936,6 @@
           return alert("Error al actualizar sesión: " + err);
         }
         location.reload();
-      },
-          body: JSON.stringify({ student_id: studentId, req_id: reqId, action })
-        });
-        location.reload();
       }
 
       function viewPaymentProof(dataUrl, refText) {
