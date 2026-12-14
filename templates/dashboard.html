@@ -790,6 +790,7 @@
         class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6"
       >
         <div id="student-next-session-card"></div>
+        <div id="student-request-session-box"></div>
         <div id="student-daily-checkin-box"></div>
 
         <div
@@ -1834,6 +1835,7 @@
          function toggleCommitmentItem(idx, checked) {
            state.active_commitments.items[idx].done = checked;
            renderStudentNextSessionCard();
+      renderStudentRequestSessionBox();
            syncToServer();
          }
 
@@ -4278,7 +4280,38 @@
            document.getElementById("coach-activities-list").innerHTML = activitiesList.map((a) => `<div class="bg-slate-800/70 border border-slate-700 rounded-xl p-3 flex justify-between items-center"><div><span class="text-[10px] font-bold text-amber-400">${a.area}</span><h4 class="font-bold text-sm">${a.title}</h4></div><button onclick="deleteActivity(${a.id})" class="text-xs text-rose-400">Eliminar</button></div>`).join("");
 
            studentsGrid.innerHTML = nonCoaches.length ? nonCoaches.map((s) => {
-             const togglesHtml = Object.entries(PERM_LABELS).map(([pKey, pLabel]) => `<label class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs cursor-pointer"><input type="checkbox" ${s.permissions[pKey] ? "checked" : ""} onchange="toggleStudentPerm(${s.id}, '${pKey}', this.checked)" class="accent-amber-500" /><span>${pLabel}</span></label>`).join("");
+             const cObj = s.active_commitments || {};
+          const sUsed = cObj.sessions_used !== undefined ? cObj.sessions_used : (s.sessions_history || []).length;
+          const sFreeLeft = Math.max(0, 3 - sUsed);
+          const sExtra = cObj.extra_credits || 0;
+          const pendingReqs = (cObj.session_requests || []).filter((r) => r.status === "pending_payment" || r.status === "pending_schedule");
+          const sessionQuotaHtml = `
+            <div class="bg-slate-800/60 border border-sky-500/30 rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div class="font-bold text-sky-300">
+                  🎙️ Sesiones 30 min: <span class="text-white">${sUsed} usadas</span> · <span class="text-emerald-300">${sFreeLeft} gratis rest.</span> · <span class="text-amber-300">${sExtra} pagadas disp.</span>
+                </div>
+                <button type="button" onclick="approveSessionReq(${s.id}, '', 'grant_credit')" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-slate-950 font-bold cursor-pointer">
+                  + Habilitar 1 Sesión Extra
+                </button>
+              </div>
+              ${pendingReqs.length ? pendingReqs.map((r) => `
+                <div class="bg-slate-900 border ${r.is_paid_session ? "border-amber-500/50" : "border-sky-500/40"} rounded-lg p-3 flex flex-wrap justify-between items-center gap-2">
+                  <div class="space-y-0.5">
+                    <div class="font-bold text-white">${r.is_paid_session ? "💳 PAGO POR VALIDAR · " : "🎁 SESIÓN GRATUITA · "}${r.topic}</div>
+                    <div class="text-slate-300">Fecha solicitada: <strong>${r.preferred_date}</strong> · Motivo: ${r.notes}</div>
+                    ${r.payment_ref ? `<div class="text-amber-300 font-bold">Ref: ${r.payment_ref} (${r.payment_method})</div>` : ""}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${r.payment_proof ? `<button type="button" onclick="viewPaymentProof('${r.payment_proof}', '${r.payment_ref}')" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-600 text-sky-300 font-bold cursor-pointer">🖼️ Ver Capture</button>` : ""}
+                    <button type="button" onclick="approveSessionReq(${s.id}, '${r.id}', 'approve')" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold cursor-pointer">✅ Validar y Habilitar</button>
+                    <button type="button" onclick="approveSessionReq(${s.id}, '${r.id}', 'reject')" class="px-2.5 py-1 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold cursor-pointer">✕</button>
+                  </div>
+                </div>
+              `).join("") : '<div class="text-[11px] text-slate-400">Sin solicitudes de sesión pendientes.</div>'}
+            </div>
+          `;
+          const togglesHtml = Object.entries(PERM_LABELS).map(([pKey, pLabel]) => `<label class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs cursor-pointer"><input type="checkbox" ${s.permissions[pKey] ? "checked" : ""} onchange="toggleStudentPerm(${s.id}, '${pKey}', this.checked)" class="accent-amber-500" /><span>${pLabel}</span></label>`).join("");
              const statusBadge = s.sub_valid ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">🟢 Activo (${s.days_left} días)</span>` : `<span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">🔴 Vencido</span>`;
              return `
                <div class="bg-slate-900 border ${s.sub_valid ? "border-slate-800" : "border-rose-500/50"} rounded-2xl p-6 space-y-4">
@@ -4305,7 +4338,8 @@
                    <div><label class="block text-slate-400 mb-1">Empresa B2B:</label><select onchange="updateRelations(${s.id}, {company_id: this.value})" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700"><option value="">-- Independiente --</option>${companiesList.map((c) => `<option value="${c.id}" ${s.company_id == c.id ? "selected" : ""}>🏢 ${c.name}</option>`).join("")}</select></div>
                    <div><label class="block text-slate-400 mb-1">Pareja Vinculada:</label><select onchange="updateRelations(${s.id}, {partner_id: this.value})" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700"><option value="">-- Sin pareja --</option>${nonCoaches.filter((o) => o.id !== s.id).map((o) => `<option value="${o.id}" ${s.partner_id == o.id ? "selected" : ""}>❤️ ${o.full_name}</option>`).join("")}</select></div>
                  </div>
-                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${togglesHtml}</div>
+                 ${sessionQuotaHtml}
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${togglesHtml}</div>
                </div>
              `;
            }).join("") : '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Aún no hay alumnos registrados.</div>';
@@ -4724,6 +4758,176 @@
             </div>
           </div>
         `;
+      }
+
+      
+      // =========================================================================
+      // SOLICITUD DE SESIONES 1 A 1 (3 GRATIS + PAGO CON REFERENCIA DESDE LA 4.ª)
+      // =========================================================================
+      const mySessionsHistory = {{ (progress.sessions_history if progress.sessions_history else '[]') | safe }};
+
+      function renderStudentRequestSessionBox() {
+        const box = document.getElementById("student-request-session-box");
+        if (!box) return;
+        const c = state.active_commitments || {};
+        const used = c.sessions_used !== undefined ? c.sessions_used : mySessionsHistory.length;
+        const freeTotal = 3;
+        const freeLeft = Math.max(0, freeTotal - used);
+        const extraCredits = c.extra_credits || 0;
+        const totalAvailable = freeLeft + extraCredits;
+        const needsPayment = totalAvailable <= 0;
+        const reqs = (c.session_requests || []).slice().reverse();
+
+        box.innerHTML = `
+          <div class="bg-slate-900 border ${needsPayment ? "border-amber-500/40" : "border-sky-500/30"} rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest ${needsPayment ? "text-amber-400" : "text-sky-400"} font-bold">
+                  🎙️ Acompañamiento Personalizado 1 a 1 (30 Minutos)
+                </span>
+                <h2 class="text-lg font-bold text-white mt-0.5">Solicitar Sesión de Coaching con Héctor Cañongo</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                <span class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">
+                  Usadas: ${used}
+                </span>
+                ${freeLeft > 0 ? `
+                  <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+                    🎁 ${freeLeft} de 3 sesiones gratis disponibles
+                  </span>
+                ` : `
+                  <span class="px-3 py-1.5 rounded-xl ${extraCredits > 0 ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">
+                    ${extraCredits > 0 ? `✅ ${extraCredits} sesión(es) adicional(es) habilitada(s)` : "💳 3 sesiones gratis consumidas · 4.ª sesión con costo"}
+                  </span>
+                `}
+              </div>
+            </div>
+
+            <form onsubmit="submitSessionRequest(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Enfoque o Programa a trabajar:</label>
+                  <select id="req-topic" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none">
+                    <option value="Desarrollo Personal Ontológico">🧠 Desarrollo Personal</option>
+                    <option value="Rueda de la Vida y Metas 2026">🎡 Rueda de la Vida / Mapa de Vida</option>
+                    <option value="Coaching Organizacional / Liderazgo">🏢 Coaching Organizacional</option>
+                    <option value="Coaching de Pareja">❤️ Coaching de Pareja</option>
+                    <option value="Constelaciones Familiares">🌳 Constelaciones Familiares</option>
+                    <option value="Orientación Vocacional (Jóvenes)">🎓 Coaching para Jóvenes</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Fecha y Hora sugerida:</label>
+                  <input id="req-date" type="text" required placeholder="Ej. Jueves 17 Dic · 4:00 PM" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">Breve motivo de la sesión:</label>
+                  <input id="req-notes" type="text" required placeholder="¿Qué quieres desbloquear o trabajar?" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+                </div>
+              </div>
+
+              ${needsPayment ? `
+                <div class="bg-amber-950/30 border border-amber-500/40 rounded-xl p-4 space-y-3">
+                  <div class="text-xs text-amber-200">
+                    <strong>💳 Ya utilizaste tus 3 sesiones gratuitas de 30 min incluidas en tu suscripción.</strong><br/>
+                    Para agendar tu sesión adicional, realiza el pago correspondiente y registra aquí tu número de referencia y captura para que el Administrador la valide y habilite:
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-[11px] text-amber-300 mb-1">Método de Pago:</label>
+                      <select id="req-pay-method" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs outline-none">
+                        <option value="Pago Móvil / Transferencia">Pago Móvil / Transferencia</option>
+                        <option value="Zelle / Binance / PayPal">Zelle / Binance / PayPal</option>
+                        <option value="Tarjeta / Efectivo">Tarjeta / Efectivo</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-amber-300 mb-1">Número de Referencia / Comprobante *</label>
+                      <input id="req-pay-ref" type="text" required placeholder="Ej. Ref #482910" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-xs outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-amber-300 mb-1">📸 Captura del pago (Opcional):</label>
+                      <input id="req-pay-proof" type="file" accept="image/*" class="w-full text-[11px] text-slate-300 file:py-1 file:px-2 file:rounded file:border-0 file:bg-slate-700 file:text-white" />
+                    </div>
+                  </div>
+                </div>
+              ` : ""}
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl ${needsPayment ? "bg-amber-500 hover:bg-amber-400 text-slate-950" : "bg-sky-500 hover:bg-sky-400 text-slate-950"} font-bold text-xs cursor-pointer">
+                  ${needsPayment ? "📤 Enviar Comprobante y Solicitar Sesión Adicional" : "📅 Solicitar Sesión Gratuita (30 min)"}
+                </button>
+              </div>
+            </form>
+
+            ${reqs.length ? `
+              <div class="pt-3 border-t border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-slate-400">Historial de tus solicitudes:</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${reqs.map((r) => {
+                    const badge = r.status === "approved"
+                      ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">✅ Habilitada / Agendada</span>'
+                      : r.status === "completed"
+                        ? '<span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-bold">✓ Realizada</span>'
+                        : r.status === "rejected"
+                          ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">❌ Rechazada</span>'
+                          : r.status === "pending_payment"
+                            ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">⏳ Validando Pago</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">⏳ Pendiente de confirmar hora</span>';
+                    return `
+                      <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
+                        <div class="flex justify-between items-center gap-2"><strong class="text-white">${r.topic}</strong>${badge}</div>
+                        <div class="text-slate-300">📅 Solicitada para: <strong>${r.preferred_date}</strong></div>
+                        ${r.payment_ref ? `<div class="text-amber-300 text-[11px]">💳 Ref: ${r.payment_ref} (${r.payment_method})</div>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      async function submitSessionRequest(e) {
+        e.preventDefault();
+        const proofInp = document.getElementById("req-pay-proof");
+        let proofData = "";
+        if (proofInp && proofInp.files && proofInp.files[0]) {
+          proofData = await compressImageToDataURL(proofInp.files[0], 600);
+        }
+        const payload = {
+          topic: document.getElementById("req-topic").value,
+          preferred_date: document.getElementById("req-date").value,
+          notes: document.getElementById("req-notes").value,
+          payment_method: document.getElementById("req-pay-method")?.value || "Incluida en Suscripción (Gratis)",
+          payment_ref: document.getElementById("req-pay-ref")?.value || "",
+          payment_proof: proofData
+        };
+        const res = await fetch("/api/student/request-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const out = await res.json();
+        if (!res.ok) return alert(out.error || "Error al enviar solicitud.");
+        alert("✅ ¡Solicitud enviada! Tu Coach la revisará y confirmará en tu panel.");
+        location.reload();
+      }
+
+      async function approveSessionReq(studentId, reqId, action = "approve") {
+        await fetch("/api/coach/approve-session-request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ student_id: studentId, req_id: reqId, action })
+        });
+        location.reload();
+      }
+
+      function viewPaymentProof(dataUrl, refText) {
+        const win = window.open("", "_blank");
+        win.document.write(`<html><body style="background:#0f172a;color:#fff;font-family:Arial;text-align:center;padding:24px;"><h3>Comprobante de Pago · Ref: ${refText}</h3><img src="${dataUrl}" style="max-width:90%;border-radius:12px;border:2px solid #f59e0b;" /></body></html>`);
+        win.document.close();
       }
 
       // Inicialización global
