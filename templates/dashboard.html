@@ -300,7 +300,7 @@
           class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5"
         >
           <h3 class="text-lg font-bold text-amber-400">
-            📚 Subir Libros y Material de Apoyo (PDF / Guías)
+            📚 Subir Libros, Guías y Audios de Meditación (PDF / MP3)
           </h3>
           <form
             action="/api/coach/upload-resource"
@@ -335,7 +335,7 @@
             <input
               name="file"
               type="file"
-              accept=".pdf,.epub,.doc,.docx,.xlsx,.zip"
+              accept=".pdf,.epub,.doc,.docx,.xlsx,.zip,.mp3,.wav,.m4a,.ogg"
               class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300"
             />
             <select
@@ -790,6 +790,7 @@
         class="tab-section {{ '' if user.role == 'alumno' else 'hidden' }} space-y-6"
       >
         <div id="student-next-session-card"></div>
+        <div id="student-daily-checkin-box"></div>
 
         <div
           class="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -923,6 +924,9 @@
         </div>
 
         {% if perms.wheel %}
+        <!-- CERTIFICADOS OFICIALES POR PROGRAMA COMPLETADO -->
+        <div id="student-certificates-box"></div>
+
         <div
           class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-2xl"
         >
@@ -1773,6 +1777,7 @@
            await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
            badge.innerText = "● Guardado automático activo";
            updateKPIs();
+      renderStudentCertificates();
          }
 
          function showTab(tabId) {
@@ -1911,6 +1916,9 @@
                      <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 text-xs font-bold">${item.score}/10</span>
                    </div>
                    <p class="text-xs text-slate-300 leading-relaxed"><strong>Acción sugerida:</strong> ${AREA_ADVICE[item.area]}</p>
+                <button type="button" onclick="quickSendToAbcd('Mejorar ${item.area}: ${AREA_ADVICE[item.area].slice(0, 55)}...')" class="mt-2 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold text-[10px] cursor-pointer">
+                  + Enviar al Plan ABCD
+                </button>
                  </div>
                `).join("")}
              </div>
@@ -4316,7 +4324,12 @@
 
          const SESSION_FIELDS = ["q1","q2","q3","q4","q5","q6","q7","q8","q9","q10","q11","q12","q13","q14","q15","q16","followup"];
          function initInitialSessionPanel() { const sel = document.getElementById("session-student-select"); if (!sel) return; const nonCoaches = studentsList.filter((s) => s.role !== "coach"); sel.innerHTML = nonCoaches.length ? nonCoaches.map((s) => `<option value="${s.id}">👤 ${s.full_name}</option>`).join("") : '<option value="">Sin participantes</option>'; renderStudentSessionsHistory(); }
-         function renderStudentSessionsHistory() { const sel = document.getElementById("session-student-select"); const box = document.getElementById("student-sessions-history-box"); if (!sel || !sel.value || !box) return; const st = studentsList.find((s) => s.id == sel.value); box.innerHTML = (st?.sessions_history || []).map((h) => `<div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 text-xs space-y-1"><div class="flex justify-between font-bold text-emerald-400"><span>${h.session_type}</span><span>${h.date}</span></div><p class="text-slate-200"><strong>Área / Objetivo:</strong> ${h.answers.q1 || "-"} — ${h.answers.q2 || "-"}</p><p class="text-amber-300"><strong>Próxima cita:</strong> ${h.answers.followup || "-"}</p></div>`).join(""); }
+         function renderStudentSessionsHistory() { const sel = document.getElementById("session-student-select"); const box = document.getElementById("student-sessions-history-box"); if (!sel || !sel.value || !box) return; const st = studentsList.find((s) => s.id == sel.value); box.innerHTML = (st?.sessions_history || []).map((h) => `<div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 text-xs space-y-1"><div class="flex justify-between font-bold text-emerald-400"><span>${h.session_type}</span><span>${h.date}</span></div><p class="text-slate-200"><strong>Área / Objetivo:</strong> ${h.answers.q1 || "-"} — ${h.answers.q2 || "-"}</p><div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+    <p class="text-amber-300"><strong>Próxima cita:</strong> ${h.answers.followup || "-"}</p>
+    <a href="https://wa.me/?text=${encodeURIComponent('Hola ' + st.full_name + ', te recuerdo nuestra próxima sesión de coaching: ' + (h.answers.followup || '') + '. ¡Nos vemos pronto!')}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 font-bold text-[11px]">💬 Recordar por WhatsApp</a>
+  </div>
+  ${st.active_commitments?.pre_session?.focus_topic ? `<div class="mt-2 p-2 rounded-lg bg-sky-950/40 border border-sky-500/30 text-sky-200"><strong>📝 Pre-Sesión del alumno:</strong> Avance: ${st.active_commitments.pre_session.win || "-"} · Bloqueo: ${st.active_commitments.pre_session.blocker || "-"} · <strong>Tema hoy:</strong> ${st.active_commitments.pre_session.focus_topic}</div>` : ""}
+</div>`).join(""); }
          function fillSessionExample() { const ex = { q1: "Familia", q2: "Comunicación efectiva con mis hermanos", q3: "Aumentar comunicación y confianza", q4: "Confianza restablecida", q5: "Comunicación baja", q6: "Falta de espacios de diálogo", q7: "Frustración", q8: "Familia", q9: "Incapacitados", q10: "Creando ambientes y escucha activa", q11: "Acción hoy", q12: "Escucha activa semanal\nEscribirles hoy por teléfono", q13: "Acción diaria", q14: "1 mes", q15: "Pedir retroalimentación", q16: "Satisfacción", followup: "Viernes 18 Dic · 10:00 AM" }; SESSION_FIELDS.forEach((f) => { const el = document.getElementById("s-" + f); if (el) el.value = ex[f] || ""; }); }
          async function saveCoachingSession(e) {
            e.preventDefault();
@@ -4330,7 +4343,373 @@
 
          
 
-         // Inicialización global
+         
+      // =========================================================================
+      // MEJORAS DE ACOMPAÑAMIENTO INTEGRAL: CHECK-IN DIARIO, PRE-SESIÓN, WHATSAPP,
+      // CERTIFICADOS PDF, PUENTE ABCD, AUDIO-COACHING Y CREENCIAS PNL
+      // =========================================================================
+
+      // --- A. CHECK-IN DIARIO DE ÁNIMO, GRATITUD, VICTORIAS Y RACHA ---
+      function getCheckinData() {
+        if (!state.pn_exercises.daily_checkins) {
+          state.pn_exercises.daily_checkins = [];
+        }
+        return state.pn_exercises.daily_checkins;
+      }
+
+      function calculateStreak(checkins) {
+        if (!checkins || !checkins.length) return 0;
+        const uniqueDates = [...new Set(checkins.map((c) => c.iso_date))].sort().reverse();
+        let streak = 0;
+        let cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+
+        for (let i = 0; i < uniqueDates.length; i++) {
+          const d = new Date(uniqueDates[i] + "T00:00:00");
+          const diffDays = Math.round((cursor - d) / (1000 * 60 * 60 * 24));
+          if (diffDays === 0 || diffDays === 1) {
+            streak++;
+            cursor = d;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderDailyCheckinCard() {
+        const box = document.getElementById("student-daily-checkin-box");
+        if (!box) return;
+        const list = getCheckinData();
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayEntry = list.find((c) => c.iso_date === todayIso) || {
+          mood: "😊 Gratitud / Paz",
+          energy: 7,
+          gratitude: "",
+          victory: ""
+        };
+        const streak = calculateStreak(list);
+        const recent = [...list].reverse().slice(0, 4);
+
+        box.innerHTML = `
+          <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-bold">Bitácora Emocional Diaria (2 Minutos)</span>
+                <h2 class="text-lg font-bold text-white">🌱 Check-in de Ánimo, Gratitud y Victorias</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+                  🔥 Racha Activa: ${streak} ${streak === 1 ? "día" : "días"}
+                </span>
+              </div>
+            </div>
+
+            <form onsubmit="saveDailyCheckin(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div class="md:col-span-3">
+                <label class="block text-[11px] text-slate-300 mb-1">Estado emocional de hoy:</label>
+                <select id="chk-mood" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none">
+                  ${["😊 Gratitud / Paz", "🚀 Entusiasmo / Foco", "😌 Calma / Equilibrio", "😓 Cansancio / Estrés", "😟 Ansiedad / Duda", "😔 Tristeza / Carga"].map((m) => `<option value="${m}" ${todayEntry.mood === m ? "selected" : ""}>${m}</option>`).join("")}
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-[11px] text-amber-300 mb-1">Energía (<span id="chk-eng-val">${todayEntry.energy}</span>/10):</label>
+                <input id="chk-energy" type="range" min="1" max="10" value="${todayEntry.energy}" oninput="document.getElementById('chk-eng-val').innerText=this.value" class="w-full accent-emerald-500 my-2" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-[11px] text-slate-300 mb-1">🙏 Hoy agradezco por...</label>
+                <input id="chk-gratitude" type="text" required value="${todayEntry.gratitude || ""}" placeholder="Ej. Salud, mi familia, una buena reunión..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-[11px] text-slate-300 mb-1">🏆 Mi victoria del día:</label>
+                <input id="chk-victory" type="text" required value="${todayEntry.victory || ""}" placeholder="Ej. Cumplí mi bloque de enfoque sin distraerme..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs outline-none" />
+              </div>
+              <div class="md:col-span-1">
+                <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">
+                  Guardar
+                </button>
+              </div>
+            </form>
+
+            ${recent.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
+                ${recent.map((r) => `
+                  <div class="bg-slate-800/60 border border-slate-700/70 rounded-xl p-3 text-[11px] space-y-1">
+                    <div class="flex justify-between font-bold text-emerald-300"><span>${r.mood}</span><span>⚡ ${r.energy}/10</span></div>
+                    <div class="text-slate-300 truncate">🙏 ${r.gratitude}</div>
+                    <div class="text-amber-200 truncate">🏆 ${r.victory}</div>
+                    <div class="text-[10px] text-slate-500">${r.date_label}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      function saveDailyCheckin(e) {
+        e.preventDefault();
+        const list = getCheckinData();
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const entry = {
+          iso_date: todayIso,
+          date_label: new Date().toLocaleDateString(),
+          mood: document.getElementById("chk-mood").value,
+          energy: parseInt(document.getElementById("chk-energy").value),
+          gratitude: document.getElementById("chk-gratitude").value,
+          victory: document.getElementById("chk-victory").value
+        };
+        const idx = list.findIndex((x) => x.iso_date === todayIso);
+        if (idx >= 0) list[idx] = entry;
+        else list.push(entry);
+        renderDailyCheckinCard();
+        syncToServer();
+      }
+
+      // --- B. TARJETA DE PRÓXIMA SESIÓN MEJORADA: CALENDARIO (.ICS) + PRE-SESIÓN ---
+      function downloadSessionICS() {
+        const c = state.active_commitments || {};
+        if (!c.next_date) return;
+        const dt = new Date(Date.now() + 86400000);
+        const pad = (n) => String(n).padStart(2, "0");
+        const stamp = `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T100000`;
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "BEGIN:VEVENT",
+          `DTSTART:${stamp}`,
+          `DTEND:${stamp}`,
+          `SUMMARY:Sesión 1 a 1 Coaching · Método Cañongo (${c.next_date})`,
+          `DESCRIPTION:Objetivo: ${c.goal || "Sesión de seguimiento"} | Link: ${c.meeting_link || "Por confirmar"}`,
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "Proxima_Sesion_Coaching.ics";
+        link.click();
+      }
+
+      function savePreSessionPrep() {
+        if (!state.active_commitments) state.active_commitments = {};
+        state.active_commitments.pre_session = {
+          win: document.getElementById("pre-win")?.value || "",
+          blocker: document.getElementById("pre-blocker")?.value || "",
+          focus_topic: document.getElementById("pre-topic")?.value || "",
+          updated_at: new Date().toLocaleDateString()
+        };
+        syncToServer();
+      }
+
+      function renderStudentNextSessionCard() {
+        const box = document.getElementById("student-next-session-card");
+        if (!box) return;
+        const c = state.active_commitments;
+        if (!c || !c.next_date) return;
+        const pre = c.pre_session || { win: "", blocker: "", focus_topic: "" };
+
+        box.innerHTML = `
+          <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">📅 Tu Próxima Sesión 1 a 1 con el Coach</span>
+                <h2 class="text-xl font-bold text-white mt-0.5">${c.next_date}</h2>
+                ${c.goal ? `<p class="text-xs text-slate-300 mt-1"><strong>Objetivo activo:</strong> ${c.goal}</p>` : ""}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="downloadSessionICS()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs cursor-pointer">
+                  🗓️ Agregar a mi Calendario
+                </button>
+                ${c.meeting_link ? `<a href="${c.meeting_link}" target="_blank" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">🎥 Entrar a Videollamada</a>` : ""}
+              </div>
+            </div>
+
+            ${c.items && c.items.length ? `
+              <div class="pt-3 border-t border-slate-800 space-y-2">
+                <div class="text-xs font-semibold text-emerald-300">✅ Tus Acuerdos y Compromisos para esta semana:</div>
+                ${c.items.map((it, idx) => `
+                  <div class="flex items-center justify-between gap-2 bg-slate-800/70 p-2.5 rounded-xl text-xs">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                      <input type="checkbox" ${it.done ? "checked" : ""} onchange="toggleCommitmentItem(${idx}, this.checked)" class="accent-emerald-500 w-4 h-4" />
+                      <span class="${it.done ? "line-through text-slate-500" : "text-slate-200"}">${it.text}</span>
+                    </label>
+                    <button type="button" onclick="quickSendToAbcd('${it.text.replace(/'/g, "")}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500 hover:text-slate-950 font-bold text-[10px] shrink-0 cursor-pointer">
+                      + Plan ABCD
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            <!-- PREPARACIÓN PRE-SESIÓN (VISIBLE PARA EL COACH ANTES DE LA CITA) -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="text-xs font-bold text-sky-300">📝 Preparación Pre-Sesión (Se envía automáticamente a tu Coach antes de la cita):</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <input id="pre-win" type="text" value="${pre.win}" oninput="savePreSessionPrep()" placeholder="1. ¿Qué fue lo mejor que avanzaste?" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs outline-none" />
+                <input id="pre-blocker" type="text" value="${pre.blocker}" oninput="savePreSessionPrep()" placeholder="2. ¿Dónde te sentiste atascado/a?" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs outline-none" />
+                <input id="pre-topic" type="text" value="${pre.focus_topic}" oninput="savePreSessionPrep()" placeholder="3. Tema #1 que quieres resolver hoy" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-sky-500/40 text-xs outline-none" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- C. PUENTE DIRECTO AL PLAN ABCD EN 1 CLIC ---
+      function quickSendToAbcd(taskTitle) {
+        if (!userPerms.abcd) return alert("Tu perfil no tiene activo el Plan ABCD.");
+        state.abcd_tasks.push({ name: taskTitle, type: "A", planned: 30, actual: 0 });
+        renderAbcdTable();
+        syncToServer();
+        alert(`✅ Tarea "${taskTitle}" añadida a tu Plan ABCD como Tipo A (Hacer Ya).`);
+      }
+
+      // --- D. REPRODUCTOR DE AUDIOS GUIADOS EN BIBLIOTECA ---
+      function renderStudentLibrary() {
+        const badge = document.getElementById("badge-books");
+        if (badge) badge.innerText = resourcesList.length;
+        const grid = document.getElementById("student-library-grid");
+        if (!grid) return;
+        grid.innerHTML = resourcesList.length ? resourcesList.map((r) => {
+          const isAudio = /\.(mp3|wav|m4a|ogg)$/i.test(r.file_name || "") || /\.(mp3|wav|m4a|ogg)$/i.test(r.file_url || "");
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase">${isAudio ? "🎧 Audio-Coaching · " : ""}${r.category}</span>
+                <h3 class="text-lg font-bold text-white mt-2">${r.title}</h3>
+                <p class="text-xs text-slate-400 mt-1">${r.description || ""}</p>
+                ${isAudio ? `<audio controls src="${r.file_url}" class="w-full mt-3 h-9 rounded-lg"></audio>` : ""}
+              </div>
+              <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-[11px] text-slate-500 truncate max-w-[140px]">${r.file_name}</span>
+                <a href="${r.file_url}" target="_blank" download class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">⬇️ Descargar</a>
+              </div>
+            </div>
+          `;
+        }).join("") : '<div class="col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-400">Sin materiales habilitados aún.</div>';
+      }
+
+      // --- E. CERTIFICADOS OFICIALES DESCARGABLES EN PDF ---
+      function renderStudentCertificates() {
+        const box = document.getElementById("student-certificates-box");
+        if (!box) return;
+        const programs = [
+          { key: "mod_personal", name: "Desarrollo Personal Ontológico", perm: userPerms.mod_personal },
+          { key: "mod_org", name: "Coaching Organizacional y Liderazgo", perm: userPerms.mod_org },
+          { key: "mod_couple", name: "Coaching de Pareja y Vínculos Conscientes", perm: userPerms.mod_couple },
+          { key: "mod_constellations", name: "Constelaciones Familiares y Enfoque Sistémico", perm: userPerms.mod_constellations },
+          { key: "mod_youth", name: "Orientación Vocacional y Proyecto de Vida", perm: userPerms.mod_youth }
+        ].filter((p) => p.perm);
+
+        if (!programs.length) return;
+        const completed = programs.map((p) => ({ ...p, pct: getModulePct(state.coaching_modules, p.key) })).filter((p) => p.pct >= 80);
+
+        box.innerHTML = `
+          <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="text-[11px] uppercase font-bold text-amber-400">Reconocimientos · Método Cañongo</span>
+                <h3 class="text-base font-bold text-white">🏆 Certificados Oficiales de Finalización (Se desbloquean al 80% de avance)</h3>
+              </div>
+            </div>
+            ${completed.length ? `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${completed.map((c) => `
+                  <div class="bg-amber-950/25 border border-amber-500/40 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-extrabold text-amber-300">🎓 ${c.name}</div>
+                      <div class="text-[11px] text-emerald-400 font-semibold">Completado al ${c.pct}%</div>
+                    </div>
+                    <button type="button" onclick="downloadProgramCertificate('${c.name}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer shrink-0">
+                      📄 Descargar Certificado
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : '<p class="text-xs text-slate-400">Completa al menos el 80% de cualquiera de tus programas activos para desbloquear y descargar tu Diploma Oficial en PDF.</p>'}
+          </div>
+        `;
+      }
+
+      function downloadProgramCertificate(programName) {
+        const win = window.open("", "_blank");
+        win.document.write(`
+          <html><head><title>Certificado · ${programName}</title>
+          <style>
+            body { font-family: 'Georgia', serif; padding: 40px; background: #f8fafc; color: #0f172a; text-align: center; }
+            .diploma { border: 10px double #d97706; padding: 50px 40px; background: #ffffff; max-width: 820px; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+            .brand { font-family: Arial, sans-serif; letter-spacing: 4px; font-size: 12px; color: #b45309; font-weight: bold; text-transform: uppercase; }
+            h1 { font-size: 38px; margin: 16px 0 8px; color: #0f172a; }
+            .name { font-size: 32px; color: #d97706; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 6px 32px; margin: 18px 0; font-style: italic; }
+            .prog { font-size: 20px; font-weight: bold; color: #1e293b; margin: 12px 0; }
+            .footer { margin-top: 48px; display: flex; justify-content: space-around; font-family: Arial, sans-serif; font-size: 12px; }
+            .sig { border-top: 1px solid #475569; padding-top: 8px; width: 220px; }
+          </style></head><body>
+          <div class="diploma">
+            <div class="brand">Escuela de Coaching y Transformación · Método Cañongo</div>
+            <h1>CERTIFICADO DE FINALIZACIÓN</h1>
+            <p>Se otorga el presente reconocimiento a:</p>
+            <div class="name">{{ user.full_name }}</div>
+            <p>Por haber completado satisfactoriamente el programa vivencial y práctico de:</p>
+            <div class="prog">${programName}</div>
+            <p style="font-size:13px;color:#475569;margin-top:16px;">Demostrando compromiso, coherencia y liderazgo personal en su proceso de evolución.</p>
+            <div class="footer">
+              <div class="sig"><strong>Héctor Cañongo</strong><br/>Coach Director · Método Cañongo</div>
+              <div class="sig"><strong>Fecha de Emisión</strong><br/>${new Date().toLocaleDateString()}</div>
+            </div>
+          </div>
+          <script>window.onload=()=>window.print();<\/script></body></html>
+        `);
+        win.document.close();
+      }
+
+      // --- F. REPROGRAMACIÓN DE CREENCIAS LIMITANTES (PNL) EN DESARROLLO PERSONAL ---
+      function renderPersonalOntologicalModule() {
+        const container = document.getElementById("tab-mod_personal");
+        if (!container) return;
+        const p = getPersonalData();
+        if (!p.beliefs) p.beliefs = { domain: "Dinero y Prosperidad", limiting: "", evidence_against: "", empowering: "" };
+        const opennessPct = getModulePct(state.coaching_modules, "mod_personal");
+
+        container.innerHTML = `
+          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-6 flex justify-between items-center">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-sky-400 font-bold">Transformación del Observador · Método Cañongo</span>
+              <h1 class="text-2xl font-bold mt-0.5">🧠 Desarrollo Personal Ontológico y PNL</h1>
+            </div>
+            <div class="text-2xl font-extrabold text-sky-400">${opennessPct}%</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchPersonalSubtab('tests')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${p.subtab === "tests" ? "bg-sky-500 text-slate-950" : "bg-slate-900 text-slate-300"}">1. 15 Enemigos y Brecha</button>
+            <button onclick="switchPersonalSubtab('osar')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${p.subtab === "osar" ? "bg-sky-500 text-slate-950" : "bg-slate-900 text-slate-300"}">2. OSAR y Coherencia</button>
+            <button onclick="switchPersonalSubtab('mood')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${p.subtab === "mood" ? "bg-sky-500 text-slate-950" : "bg-slate-900 text-slate-300"}">3. Estado de Ánimo</button>
+            <button onclick="switchPersonalSubtab('breakdown')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${p.subtab === "breakdown" ? "bg-sky-500 text-slate-950" : "bg-slate-900 text-slate-300"}">4. Quiebres</button>
+            <button onclick="switchPersonalSubtab('beliefs')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${p.subtab === "beliefs" ? "bg-amber-500 text-slate-950" : "bg-slate-900 text-amber-300 border border-amber-500/30"}">5. Creencias Limitantes (PNL)</button>
+          </div>
+          <div class="${p.subtab === "tests" ? "grid" : "hidden"} grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3 max-h-[420px] overflow-y-auto">${LEARNING_ENEMIES.map((enemy, idx) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs mb-1"><span>${enemy}</span><span class="text-sky-400 font-bold">${p.enemies[idx]}/5</span></div><input type="range" min="0" max="5" value="${p.enemies[idx]}" oninput="updateEnemyScore(${idx}, this.value)" class="w-full accent-sky-500" /></div>`).join("")}</div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">${SER_DOMAINS.map((dom) => `<div class="bg-slate-800/60 p-3 rounded-xl"><div class="flex justify-between text-xs font-bold mb-1"><span>${dom}</span><span class="text-amber-400">${p.domains[dom] ?? 0}/10</span></div><input type="range" min="0" max="10" value="${p.domains[dom] ?? 0}" oninput="updateSerDomain('${dom}', this.value)" class="w-full accent-amber-500" /></div>`).join("")}</div>
+          </div>
+          <div class="${p.subtab === "osar" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.osar.result}" oninput="savePersonalField('osar','result',this.value)" placeholder="Resultado (R)" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('osar','new_observer',this.value)" placeholder="Nuevo Observador (O+S)" class="p-3 rounded-xl bg-slate-800 text-sm">${p.osar.new_observer}</textarea></div>
+          <div class="${p.subtab === "mood" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900 p-6 rounded-2xl"><input type="text" value="${p.mood_protocol.current_mood}" oninput="savePersonalField('mood_protocol','current_mood',this.value)" placeholder="Estado de ánimo" class="p-3 rounded-xl bg-slate-800 text-sm" /><textarea rows="2" oninput="savePersonalField('mood_protocol','new_conversations',this.value)" placeholder="Nuevas conversaciones" class="p-3 rounded-xl bg-slate-800 text-sm">${p.mood_protocol.new_conversations}</textarea></div>
+          <div class="${p.subtab === "breakdown" ? "grid" : "hidden"} grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 p-6 rounded-2xl"><textarea rows="3" oninput="savePersonalField('breakdown','complaint',this.value)" placeholder="Queja" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.complaint}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','declaration',this.value)" placeholder="Declaración de Quiebre" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.declaration}</textarea><textarea rows="3" oninput="savePersonalField('breakdown','gap_action',this.value)" placeholder="Acción cierre brecha" class="p-3 rounded-xl bg-slate-800 text-sm">${p.breakdown.gap_action}</textarea></div>
+          <div class="${p.subtab === "beliefs" ? "space-y-4" : "hidden"} bg-slate-900 border border-amber-500/30 rounded-2xl p-6">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <h3 class="text-base font-bold text-amber-300">🔓 Reprogramación de Creencias Limitantes a Creencias Potenciadoras</h3>
+              <select onchange="savePersonalField('beliefs','domain',this.value)" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs">
+                ${["Dinero y Prosperidad", "Amor y Pareja", "Merecimiento y Autoestima", "Capacidad y Liderazgo"].map((d) => `<option value="${d}" ${p.beliefs.domain === d ? "selected" : ""}>Área: ${d}</option>`).join("")}
+              </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div><label class="block text-xs text-rose-300 mb-1">1. Creencia limitante que detecto:</label><textarea rows="3" oninput="savePersonalField('beliefs','limiting',this.value)" placeholder="Ej. 'Para ganar bien tengo que sacrificar mi salud y mi familia'..." class="w-full p-3 rounded-xl bg-slate-800 text-xs outline-none">${p.beliefs.limiting}</textarea></div>
+              <div><label class="block text-xs text-sky-300 mb-1">2. Evidencia que demuestra que NO es una verdad absoluta:</label><textarea rows="3" oninput="savePersonalField('beliefs','evidence_against',this.value)" placeholder="Ej. Conozco personas prósperas que tienen tiempo de calidad y paz..." class="w-full p-3 rounded-xl bg-slate-800 text-xs outline-none">${p.beliefs.evidence_against}</textarea></div>
+              <div><label class="block text-xs text-emerald-300 mb-1">3. Nueva Creencia Potenciadora (Afirmación):</label><textarea rows="3" oninput="savePersonalField('beliefs','empowering',this.value)" placeholder="Ej. 'Creo valor con orden y disfruto prosperidad en armonía con mi familia'..." class="w-full p-3 rounded-xl bg-slate-800 text-xs outline-none">${p.beliefs.empowering}</textarea></div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Inicialización global
          renderStudentNextSessionCard();
          initIkigai();
          initLeadershipWheel();
