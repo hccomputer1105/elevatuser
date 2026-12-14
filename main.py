@@ -350,10 +350,9 @@ async def student_request_session(request: Request):
     data = await request.json()
     conn = get_db()
     prog = conn.execute("SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = %s", (user["id"],)).fetchone()
-    comm = json.loads(prog["active_commitments"] or "{}")
-    hist = json.loads(prog["sessions_history"] or "[]")
+    comm = json.loads(prog["active_commitments"] or "{}") if prog else {}
+    hist = json.loads(prog["sessions_history"] or "[]") if prog else []
 
-    # Calcular sesiones gratuitas usadas y créditos aprobados
     used_count = comm.get("sessions_used", len(hist))
     extra_credits = comm.get("extra_credits", 0)
     free_left = max(0, 3 - used_count)
@@ -390,23 +389,23 @@ async def coach_approve_session_request(request: Request):
     if not user or user["role"] != "coach":
         return JSONResponse({"error": "No autorizado"}, status_code=403)
     data = await request.json()
-    student_id = data.get("student_id")
-    req_id = data.get("req_id")
-    action = data.get("action", "approve")
+    student_id = int(data.get("student_id"))
+    req_id = str(data.get("req_id") or "")
+    action = str(data.get("action") or "approve")
 
     conn = get_db()
     prog = conn.execute("SELECT active_commitments FROM user_progress WHERE user_id = %s", (student_id,)).fetchone()
-    comm = json.loads(prog["active_commitments"] or "{}")
+    comm = json.loads(prog["active_commitments"] or "{}") if prog else {}
 
-    if action == "grant_credit":
-        comm["extra_credits"] = comm.get("extra_credits", 0) + 1
+    if action == "grant_credit" or not req_id:
+        comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
     else:
         reqs = comm.get("session_requests", [])
         for r in reqs:
-            if r["id"] == req_id:
+            if str(r.get("id")) == req_id:
                 if action == "approve":
                     if r.get("is_paid_session") and r.get("status") == "pending_payment":
-                        comm["extra_credits"] = comm.get("extra_credits", 0) + 1
+                        comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
                     r["status"] = "approved"
                     if r.get("preferred_date"):
                         comm["next_date"] = r["preferred_date"]
@@ -418,8 +417,7 @@ async def coach_approve_session_request(request: Request):
     conn.execute("UPDATE user_progress SET active_commitments = %s WHERE user_id = %s", (json.dumps(comm), student_id))
     conn.commit()
     conn.close()
-    return {"status": "ok"}
-
+    return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
 
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
