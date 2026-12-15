@@ -477,6 +477,40 @@ async def coach_approve_session_request(request: Request):
     except Exception as e:
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
+@app.post("/api/student/save-habits")
+async def student_save_habits(request: Request):
+    try:
+        user = get_current_user(request)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        habits = data.get("habits", [])
+
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        cur.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = {ph}", (user["id"],))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute(f"INSERT INTO user_progress (user_id) VALUES ({ph})", (user["id"],))
+            conn.commit()
+            raw_comm = "{}"
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+
+        comm = json.loads(raw_comm or "{}")
+        comm["habits_audit"] = habits
+
+        cur.execute(f"UPDATE user_progress SET active_commitments = {ph} WHERE user_id = {ph}", (json.dumps(comm), user["id"]))
+        conn.commit()
+        if hasattr(conn, "close"): conn.close()
+        return {"status": "ok"}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)

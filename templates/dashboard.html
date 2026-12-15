@@ -106,6 +106,10 @@
               >0</span
             >
           </button>
+          <button id="nav-habits" onclick="showTab('habits')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition">
+            <span>🔄</span>
+            <span>Auditoría de Hábitos</span>
+          </button>
 
           <button
             onclick="showTab('dashboard')"
@@ -1713,6 +1717,70 @@
         id="tab-mod_youth"
         class="tab-section hidden space-y-6"
       ></section>
+    
+      <!-- SECCIÓN: AUDITORÍA Y MEJORA DE HÁBITOS -->
+      <section id="tab-habits" class="tab-content hidden space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ingeniería del Comportamiento</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">🔄 Auditoría y Mejora de Hábitos</h2>
+            <p class="text-xs text-slate-400 mt-1">Identifica tus hábitos actuales, diseña su versión mejorada de 2 minutos y marca tu consistencia semanal.</p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-950/70 border border-slate-800 px-4 py-3 rounded-xl">
+            <div class="text-center">
+              <div id="habits-consistency-pct" class="text-2xl font-black text-emerald-400">0%</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Consistencia Semanal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario Intuitivo de 3 Pasos -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+            <span>✨</span>
+            <span>Registrar o Rediseñar un Hábito</span>
+          </h3>
+          <form onsubmit="addHabitItem(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">1. Hábito actual que observas</label>
+              <input id="hab-current" type="text" required placeholder="Ej. Revisar el celular al despertar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">2. Diagnóstico rápido</label>
+              <select id="hab-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400">
+                <option value="improve">🟡 Quiero optimizarlo</option>
+                <option value="replace">🔴 Hábito freno (Reemplazar)</option>
+                <option value="keep">🟢 Hábito impulsor (Mantener)</option>
+              </select>
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">3. Señal / Disparador (¿Cuándo ocurre?)</label>
+              <input id="hab-trigger" type="text" required placeholder="Ej. Justo al apagar la alarma / Después de almorzar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div class="md:col-span-8">
+              <label class="block text-[11px] font-semibold text-emerald-300 mb-1">4. Nueva acción mejorada (Regla de los 2 Minutos)</label>
+              <input id="hab-upgrade" type="text" required placeholder="Ej. Dejar el teléfono fuera del cuarto y beber 1 vaso de agua + 2 min de respiración" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div class="md:col-span-4 flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+                + Agregar a mi Sistema de Hábitos
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filtros rápidos por diagnóstico -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="filterHabits('all')" id="hab-filter-all" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold border border-slate-700">Todos</button>
+          <button type="button" onclick="filterHabits('replace')" id="hab-filter-replace" class="px-3 py-1.5 rounded-lg bg-slate-900 text-rose-300 text-xs font-semibold border border-slate-800 hover:border-rose-500/40">🔴 A Reemplazar</button>
+          <button type="button" onclick="filterHabits('improve')" id="hab-filter-improve" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-semibold border border-slate-800 hover:border-amber-500/40">🟡 A Optimizar</button>
+          <button type="button" onclick="filterHabits('keep')" id="hab-filter-keep" class="px-3 py-1.5 rounded-lg bg-slate-900 text-emerald-300 text-xs font-semibold border border-slate-800 hover:border-emerald-500/40">🟢 Impulsores</button>
+        </div>
+
+        <!-- Lista de Tarjetas Interactivas de Hábitos -->
+        <div id="habits-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
     </main>
 
     <script>
@@ -5004,6 +5072,162 @@
           }
         }
       }
-</script>
+
+      // === AUDITORÍA Y MEJORA DE HÁBITOS ===
+      let habitsAuditList = (typeof userCommitments !== "undefined" && Array.isArray(userCommitments.habits_audit))
+        ? userCommitments.habits_audit
+        : [];
+      let currentHabitFilter = "all";
+
+      function filterHabits(status) {
+        currentHabitFilter = status;
+        renderHabitsAudit();
+      }
+
+      async function persistHabitsAudit() {
+        try {
+          if (typeof userCommitments !== "undefined") {
+            userCommitments.habits_audit = habitsAuditList;
+          }
+          await fetch("/api/student/save-habits", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ habits: habitsAuditList })
+          });
+        } catch (e) {
+          console.error("Error guardando hábitos:", e);
+        }
+      }
+
+      async function addHabitItem(e) {
+        e.preventDefault();
+        const item = {
+          id: "hab_" + Date.now(),
+          current: document.getElementById("hab-current").value.trim(),
+          status: document.getElementById("hab-status").value,
+          trigger: document.getElementById("hab-trigger").value.trim(),
+          upgrade: document.getElementById("hab-upgrade").value.trim(),
+          days: [false, false, false, false, false, false, false]
+        };
+        habitsAuditList.unshift(item);
+        e.target.reset();
+        renderHabitsAudit();
+        await persistHabitsAudit();
+      }
+
+      async function toggleHabitDay(habId, dayIdx) {
+        const h = habitsAuditList.find(x => x.id === habId);
+        if (!h) return;
+        h.days[dayIdx] = !h.days[dayIdx];
+        renderHabitsAudit();
+        await persistHabitsAudit();
+      }
+
+      async function cycleHabitStatus(habId) {
+        const order = ["replace", "improve", "keep"];
+        const h = habitsAuditList.find(x => x.id === habId);
+        if (!h) return;
+        const nextIdx = (order.indexOf(h.status) + 1) % order.length;
+        h.status = order[nextIdx];
+        renderHabitsAudit();
+        await persistHabitsAudit();
+      }
+
+      async function deleteHabitItem(habId) {
+        if (!confirm("¿Eliminar este hábito de tu auditoría?")) return;
+        habitsAuditList = habitsAuditList.filter(x => x.id !== habId);
+        renderHabitsAudit();
+        await persistHabitsAudit();
+      }
+
+      function renderHabitsAudit() {
+        const container = document.getElementById("habits-cards-container");
+        const pctEl = document.getElementById("habits-consistency-pct");
+        if (!container) return;
+
+        // Calcular consistencia semanal global
+        let totalChecks = 0;
+        let doneChecks = 0;
+        habitsAuditList.forEach(h => {
+          const days = Array.isArray(h.days) ? h.days : [false,false,false,false,false,false,false];
+          totalChecks += 7;
+          doneChecks += days.filter(Boolean).length;
+        });
+        if (pctEl) {
+          pctEl.textContent = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) + "%" : "0%";
+        }
+
+        const filtered = currentHabitFilter === "all"
+          ? habitsAuditList
+          : habitsAuditList.filter(h => h.status === currentHabitFilter);
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="md:col-span-2 bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-8 text-center">
+              <p class="text-sm text-slate-300 font-semibold">Aún no hay hábitos en esta vista.</p>
+              <p class="text-xs text-slate-500 mt-1">Usa el formulario superior para auditar un hábito diario y convertirlo en una rutina de 2 minutos.</p>
+            </div>`;
+          return;
+        }
+
+        const badgeMap = {
+          replace: { label: "🔴 Hábito Freno → Reemplazar", cls: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
+          improve: { label: "🟡 En Optimización", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+          keep:    { label: "🟢 Hábito Impulsor", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" }
+        };
+        const dayLabels = ["L", "M", "X", "J", "V", "S", "D"];
+
+        container.innerHTML = filtered.map(h => {
+          const b = badgeMap[h.status] || badgeMap.improve;
+          const days = Array.isArray(h.days) ? h.days : [false,false,false,false,false,false,false];
+          const doneCount = days.filter(Boolean).length;
+
+          return `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <button type="button" onclick="cycleHabitStatus('${h.id}')" title="Clic para cambiar diagnóstico" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${b.cls}">
+                    ${b.label}
+                  </button>
+                  <button type="button" onclick="deleteHabitItem('${h.id}')" class="text-slate-500 hover:text-rose-400 text-xs font-bold px-2">✕</button>
+                </div>
+
+                <div class="text-xs text-slate-400 line-through">${h.current}</div>
+                <div class="text-sm font-extrabold text-white mt-1 flex items-start gap-1.5">
+                  <span class="text-emerald-400">➔</span>
+                  <span>${h.upgrade}</span>
+                </div>
+                <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300">
+                  <span>⚡ Señal:</span>
+                  <strong class="text-amber-300">${h.trigger}</strong>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800/80">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                  <span>Cumplimiento esta semana</span>
+                  <span class="font-bold text-emerald-400">${doneCount} / 7 días</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${dayLabels.map((lbl, idx) => `
+                    <button type="button" onclick="toggleHabitDay('${h.id}', ${idx})"
+                      class="py-1.5 rounded-lg text-xs font-extrabold border transition cursor-pointer ${
+                        days[idx]
+                          ? "bg-emerald-500 text-slate-950 border-emerald-400 shadow-sm shadow-emerald-500/20"
+                          : "bg-slate-950 text-slate-500 border-slate-800 hover:border-slate-600"
+                      }">
+                      ${lbl}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderHabitsAudit();
+
+    </script>
   </body>
 </html>
