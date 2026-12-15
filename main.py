@@ -74,7 +74,7 @@ def home(request: Request, db: Session = Depends(get_db)):
 @app.post("/register")
 def register(
     request: Request, full_name: str = Form(...), email: str = Form(...),
-    password: str = Form(...), db: Session = Depends(get_db)
+    password: str = Form(...), phone: str = Form(""), db: Session = Depends(get_db)
 ):
     if db.query(User).filter(User.email == email).first():
         return templates.TemplateResponse(request=request, name="login.html", context={"error": "Ese correo ya está registrado."})
@@ -147,6 +147,31 @@ async def submit_360_form(token: str, request: Request, db: Session = Depends(ge
     prog.feedback_360 = json.dumps(fb_list)
     db.commit()
     return templates.TemplateResponse(request=request, name="eval360.html", context={"target_user": target, "submitted": True})
+
+@app.post("/api/student/update-phone")
+async def student_update_phone(request: Request):
+    try:
+        user = get_current_user(request)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        phone = str(data.get("phone") or "").strip()
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+        try:
+            cur.execute("ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
+            conn.commit()
+        except Exception:
+            if hasattr(conn, "rollback"): conn.rollback()
+        cur.execute(f"UPDATE users SET phone = {ph} WHERE id = {ph}", (phone, user["id"]))
+        conn.commit()
+        if hasattr(conn, "close"): conn.close()
+        return {"status": "ok", "phone": phone}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
 
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, db: Session = Depends(get_db)):

@@ -4333,9 +4333,7 @@
                    <div><div class="flex items-center gap-2"><h4 class="font-bold text-lg text-white">${s.full_name}</h4>${statusBadge}</div><p class="text-xs text-slate-400">${s.email}</p></div>
                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
                   <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300">Rueda: ${s.wheel_avg}/10</span>
-                  <a href="https://wa.me/?text=${encodeURIComponent('Hola ' + s.full_name + ', te saludo desde ElevaTuVida · Método Cañongo. ¿Cómo vas con tus actividades y evolución esta semana?')}" target="_blank" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">
-                    💬 WhatsApp
-                  </a>
+                  <button type="button" onclick="openStudentWhatsApp('${s.phone || ''}', '${(s.full_name || '').replace(/'/g, '')}')" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">💬 WhatsApp</button>
                 </div>
                  </div>
                  <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -4975,6 +4973,31 @@
     
       if (typeof renderStudentRequestSessionBox === "function") renderStudentRequestSessionBox();
       if (typeof renderDailyCheckinCard === "function") renderDailyCheckinCard();
+
+      async function saveStudentPhone() {
+        const phone = document.getElementById("student-phone-input").value.trim();
+        const res = await fetch("/api/student/update-phone", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone })
+        });
+        if (res.ok) alert("✅ Número de WhatsApp guardado correctamente.");
+        else alert("No se pudo guardar el número.");
+      }
+
+      function openStudentWhatsApp(phone, studentName) {
+        const clean = (phone || "").replace(/[^0-9]/g, "");
+        const msg = encodeURIComponent(`Hola ${studentName}, te saluda Héctor Cañongo de ElevaTuVida. ¿Cómo vas con tus actividades de coaching?`);
+        if (clean.length >= 8) {
+          window.open(`https://wa.me/${clean}?text=${msg}`, "_blank");
+        } else {
+          const manual = prompt(`El participante ${studentName} aún no registró su teléfono.\nIngresa su número con código de país (ej. 584121234567) para abrir WhatsApp ahora:`);
+          if (manual) {
+            const manualClean = manual.replace(/[^0-9]/g, "");
+            if (manualClean.length >= 8) window.open(`https://wa.me/${manualClean}?text=${msg}`, "_blank");
+          }
+        }
+      }
 </script>
   </body>
 </html>
