@@ -344,16 +344,26 @@ async def update_subscription(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/student/request-session")
 async def student_request_session(request: Request):
-    user = get_current_user(request, db)
-    if not user:
-        return JSONResponse({"error": "No autorizado"}, status_code=401)
     try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
         data = await request.json()
-        conn = get_db()
-        res = conn.execute(f"SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = ?", (user["id"],))
-        prog = res.fetchone()
-        raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
-        raw_hist = (prog["sessions_history"] if isinstance(prog, dict) else prog[1]) if prog else "[]"
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        cur.execute(f"SELECT active_commitments, sessions_history FROM user_progress WHERE user_id = {ph}", (user["id"],))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute(f"INSERT INTO user_progress (user_id) VALUES ({ph})", (user["id"],))
+            conn.commit()
+            raw_comm, raw_hist = "{}", "[]"
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+            raw_hist = prog["sessions_history"] if isinstance(prog, dict) else prog[1]
+
         comm = json.loads(raw_comm or "{}")
         hist = json.loads(raw_hist or "[]")
 
@@ -363,7 +373,7 @@ async def student_request_session(request: Request):
         requires_payment = (free_left == 0 and extra_credits <= 0)
 
         if requires_payment and not data.get("payment_ref"):
-            conn.close()
+            if hasattr(conn, "close"): conn.close()
             return JSONResponse({"error": "Debes ingresar la referencia de pago para solicitar tu sesión adicional."}, status_code=400)
 
         reqs = comm.get("session_requests", [])
@@ -382,29 +392,40 @@ async def student_request_session(request: Request):
             "created_at": dt_now.now().strftime("%d/%m/%Y %H:%M")
         })
         comm["session_requests"] = reqs
-        conn.execute(f"UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), user["id"]))
+
+        cur.execute(f"UPDATE user_progress SET active_commitments = {ph} WHERE user_id = {ph}", (json.dumps(comm), user["id"]))
         conn.commit()
-        conn.close()
+        if hasattr(conn, "close"): conn.close()
         return {"status": "ok"}
     except Exception as e:
-        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=500)
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request):
-    user = get_current_user(request, db)
-    if not user or user["role"] != "coach":
-        return JSONResponse({"error": "No autorizado"}, status_code=403)
     try:
+        user = get_current_user(request, db)
+        if not user or user.get("role") != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
         data = await request.json()
         student_id = int(data.get("student_id"))
         req_id = str(data.get("req_id") or "")
         action = str(data.get("action") or "approve")
 
-        conn = get_db()
-        res = conn.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = ?", (student_id,))
-        prog = res.fetchone()
-        raw_comm = (prog["active_commitments"] if isinstance(prog, dict) else prog[0]) if prog else "{}"
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        cur.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = {ph}", (student_id,))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute(f"INSERT INTO user_progress (user_id) VALUES ({ph})", (student_id,))
+            conn.commit()
+            raw_comm = "{}"
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+
         comm = json.loads(raw_comm or "{}")
 
         if action == "grant_credit" or not req_id:
@@ -424,12 +445,12 @@ async def coach_approve_session_request(request: Request):
                         r["status"] = "rejected"
             comm["session_requests"] = reqs
 
-        conn.execute(f"UPDATE user_progress SET active_commitments = ? WHERE user_id = ?", (json.dumps(comm), student_id))
+        cur.execute(f"UPDATE user_progress SET active_commitments = {ph} WHERE user_id = {ph}", (json.dumps(comm), student_id))
         conn.commit()
-        conn.close()
+        if hasattr(conn, "close"): conn.close()
         return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
     except Exception as e:
-        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=500)
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
