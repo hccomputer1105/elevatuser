@@ -511,6 +511,109 @@ async def student_save_habits(request: Request):
         return JSONResponse({"error": str(e)}, status_code=400)
 
 
+@app.post("/api/student/save-autocoaching")
+async def student_save_autocoaching(request: Request):
+    try:
+        user = get_current_user(request)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        session_obj = data.get("session")
+
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        cur.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = {ph}", (user["id"],))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute(f"INSERT INTO user_progress (user_id) VALUES ({ph})", (user["id"],))
+            conn.commit()
+            raw_comm = "{}"
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+
+        comm = json.loads(raw_comm or "{}")
+        sessions = comm.get("autocoaching_sessions", [])
+        if session_obj:
+            sessions.insert(0, session_obj)
+        comm["autocoaching_sessions"] = sessions[:30]
+
+        cur.execute(f"UPDATE user_progress SET active_commitments = {ph} WHERE user_id = {ph}", (json.dumps(comm), user["id"]))
+        conn.commit()
+        if hasattr(conn, "close"): conn.close()
+        return {"status": "ok"}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
+@app.post("/api/student/save-journal")
+async def student_save_journal(request: Request):
+    try:
+        user = get_current_user(request)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        entry = data.get("entry")
+        boost_wheel = bool(data.get("boost_wheel"))
+        wheel_boosts = data.get("wheel_boosts", {})
+
+        _db = get_db()
+        conn = next(_db) if hasattr(_db, "__next__") else _db
+        cur = conn.cursor() if hasattr(conn, "cursor") else conn
+        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        cur.execute(f"SELECT active_commitments FROM user_progress WHERE user_id = {ph}", (user["id"],))
+        prog = cur.fetchone()
+        if not prog:
+            cur.execute(f"INSERT INTO user_progress (user_id) VALUES ({ph})", (user["id"],))
+            conn.commit()
+            raw_comm = "{}"
+        else:
+            raw_comm = prog["active_commitments"] if isinstance(prog, dict) else prog[0]
+
+        comm = json.loads(raw_comm or "{}")
+        journals = comm.get("daily_journals", [])
+        if entry:
+            journals.insert(0, entry)
+        comm["daily_journals"] = journals[:90]
+        comm["wheel_boosts"] = wheel_boosts
+
+        cur.execute(f"UPDATE user_progress SET active_commitments = {ph} WHERE user_id = {ph}", (json.dumps(comm), user["id"]))
+
+        # Si el usuario eligió sumar avance a la Rueda de la Vida, actualizar wheel_data si existe
+        if boost_wheel and entry and entry.get("area"):
+            try:
+                cur.execute(f"SELECT wheel_data FROM user_progress WHERE user_id = {ph}", (user["id"],))
+                w_row = cur.fetchone()
+                raw_w = (w_row["wheel_data"] if isinstance(w_row, dict) else w_row[0]) if w_row else "{}"
+                w_data = json.loads(raw_w or "{}")
+                if isinstance(w_data, dict) and w_data:
+                    area_map = {
+                        "Salud y Energía": ["salud", "energia", "físico", "fisico"],
+                        "Trabajo y Finanzas": ["finanzas", "dinero", "trabajo", "carrera", "profesional"],
+                        "Relaciones y Familia": ["familia", "pareja", "relaciones", "amigos", "social"],
+                        "Desarrollo Personal": ["crecimiento", "desarrollo", "aprendizaje", "mente"],
+                        "Paz Emocional y Mental": ["emocional", "espiritual", "paz", "mental", "ocio"],
+                        "Propósito y Visión": ["proposito", "propósito", "vision", "contribución"]
+                    }
+                    keywords = area_map.get(entry["area"], [])
+                    for k, val in w_data.items():
+                        if any(kw in k.lower() for kw in keywords) and isinstance(val, (int, float)):
+                            w_data[k] = min(10.0, round(float(val) + 0.2, 1))
+                            break
+                    cur.execute(f"UPDATE user_progress SET wheel_data = {ph} WHERE user_id = {ph}", (json.dumps(w_data), user["id"]))
+            except Exception:
+                if hasattr(conn, "rollback"): conn.rollback()
+
+        conn.commit()
+        if hasattr(conn, "close"): conn.close()
+        return {"status": "ok"}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
+
 @app.post("/api/coach/save-session")
 async def save_coaching_session(request: Request, db: Session = Depends(get_db)):
     user = get_current_user(request, db)
