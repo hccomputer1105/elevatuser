@@ -110,6 +110,14 @@
             <span>🔄</span>
             <span>Auditoría de Hábitos</span>
           </button>
+          <button id="nav-autocoaching" onclick="showTab('autocoaching')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition">
+            <span>🧠</span>
+            <span>Auto-Coaching</span>
+          </button>
+          <button id="nav-bitacora" onclick="showTab('bitacora')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition">
+            <span>📓</span>
+            <span>Bitácora y Análisis</span>
+          </button>
 
           <button
             onclick="showTab('dashboard')"
@@ -1779,6 +1787,196 @@
 
         <!-- Lista de Tarjetas Interactivas de Hábitos -->
         <div id="habits-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+    
+      <!-- ========================================================= -->
+      <!-- SECCIÓN: AUTO-COACHING INTERACTIVO Y REENFOQUE            -->
+      <!-- ========================================================= -->
+      <section id="tab-autocoaching" class="tab-content hidden space-y-6">
+        <div class="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-purple-950/60 border border-indigo-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Acompañamiento Autoguiado · Método Cañongo</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">🧠 Sesión de Auto-Coaching y Reenfoque</h2>
+            <p class="text-xs text-slate-300 mt-1">Responde cómo te sientes ahora. La guía adaptará preguntas reflexivas, un ejercicio interactivo y tu plan de acción inmediato.</p>
+          </div>
+          <button type="button" onclick="resetAutoCoaching()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+            ↻ Nueva Sesión
+          </button>
+        </div>
+
+        <!-- PASO 1: SELECCIÓN DE ESTADO EMOCIONAL / MENTAL -->
+        <div id="ac-step-1" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-1">Paso 1 · ¿Qué describe mejor tu estado en este momento?</h3>
+          <p class="text-xs text-slate-400 mb-4">Selecciona una opción para iniciar tus preguntas de coaching:</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <button type="button" onclick="startAutoCoaching('emotional')" class="p-4 rounded-xl bg-slate-950/80 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-400/50 text-left transition cursor-pointer">
+              <div class="text-base font-extrabold text-white">🌊 Saturación emocional o estrés</div>
+              <div class="text-xs text-slate-400 mt-1">Me siento cargado, ansioso o abrumado y necesito calmarme y ordenar lo que siento.</div>
+            </button>
+            <button type="button" onclick="startAutoCoaching('focus')" class="p-4 rounded-xl bg-slate-950/80 hover:bg-amber-950/30 border border-slate-800 hover:border-amber-400/50 text-left transition cursor-pointer">
+              <div class="text-base font-extrabold text-white">🎯 Falta de enfoque o dispersión</div>
+              <div class="text-xs text-slate-400 mt-1">Tengo muchas cosas en la cabeza, procrastino y no logro concentrarme en avanzar.</div>
+            </button>
+            <button type="button" onclick="startAutoCoaching('energy')" class="p-4 rounded-xl bg-slate-950/80 hover:bg-emerald-950/30 border border-slate-800 hover:border-emerald-400/50 text-left transition cursor-pointer">
+              <div class="text-base font-extrabold text-white">🔋 Baja energía o desmotivación</div>
+              <div class="text-xs text-slate-400 mt-1">Me siento sin impulso, cansado mentalmente o desconectado de mis metas.</div>
+            </button>
+            <button type="button" onclick="startAutoCoaching('decision')" class="p-4 rounded-xl bg-slate-950/80 hover:bg-purple-950/30 border border-slate-800 hover:border-purple-400/50 text-left transition cursor-pointer">
+              <div class="text-base font-extrabold text-white">🧭 Bloqueo ante una decisión o cambio</div>
+              <div class="text-xs text-slate-400 mt-1">Estoy dudando sobre qué paso dar y necesito perspectiva para decidir con seguridad.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 2: PREGUNTAS PODEROSAS DE AUTO-COACHING -->
+        <div id="ac-step-2" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span id="ac-mode-badge" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-bold"></span>
+            <span class="text-xs text-slate-400">Paso 2 de 4 · Indagación</span>
+          </div>
+          <div id="ac-questions-container" class="space-y-4"></div>
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="goToAutoCoachingExercise()" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs transition cursor-pointer">
+              Continuar al Ejercicio Interactivo ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 3: EJERCICIO INTERACTIVO GUIADO -->
+        <div id="ac-step-3" class="hidden bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Paso 3 de 4 · Ejercicio Práctico Interactivo</span>
+          </div>
+          <div id="ac-exercise-container"></div>
+          <div class="flex justify-end pt-2">
+            <button type="button" onclick="generateAutoCoachingPlan()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+              Generar mi Plan a Seguir ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 4: PLAN DE ACCIÓN Y GUARDADO -->
+        <div id="ac-step-4" class="hidden bg-gradient-to-br from-slate-900 to-emerald-950/30 border border-emerald-500/40 rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-white">📋 Tu Plan de Reenfoque Inmediato</h3>
+            <span class="text-xs text-emerald-300 font-bold">Paso 4 de 4 · Acción</span>
+          </div>
+          <div id="ac-plan-output" class="space-y-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+            <span class="text-xs text-slate-400">Al guardar, este plan se registrará en tu historial y podrás sumarlo a tu bitácora.</span>
+            <button type="button" onclick="saveAutoCoachingSession()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+              💾 Guardar Sesión y Plan de Acción
+            </button>
+          </div>
+        </div>
+
+        <!-- HISTORIAL DE SESIONES DE AUTO-COACHING -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-3">🗂️ Mis Sesiones de Auto-Coaching Recientes</h3>
+          <div id="ac-history-list" class="space-y-2.5 text-xs text-slate-400"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECCIÓN: BITÁCORA ANALÍTICA Y RUEDA DE LA VIDA            -->
+      <!-- ========================================================= -->
+      <section id="tab-bitacora" class="tab-content hidden space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-amber-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Seguimiento Diario + Rueda de la Vida</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">📓 Bitácora del Día y Diagnóstico de Avance</h2>
+            <p class="text-xs text-slate-300 mt-1">Registra tus avances diarios por área de vida. El sistema analiza tus patrones y te muestra qué estás fortaleciendo y qué mejorar.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-slate-950/80 border border-slate-800 px-4 py-3 rounded-xl">
+            <div class="text-center">
+              <div id="journal-avg-score" class="text-2xl font-black text-amber-400">--</div>
+              <div class="text-[10px] uppercase text-slate-400">Índice Bienestar</div>
+            </div>
+            <div class="h-8 w-px bg-slate-800"></div>
+            <div class="text-center">
+              <div id="journal-total-count" class="text-2xl font-black text-emerald-400">0</div>
+              <div class="text-[10px] uppercase text-slate-400">Bitácoras</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL DE ANÁLISIS INTELIGENTE (LO QUE HACES BIEN VS. LO QUE DEBES MEJORAR) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Impacto por Área de la Rueda de la Vida -->
+          <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-white">🎡 Impacto Acumulado en tu Rueda de la Vida</h3>
+              <span class="text-[11px] text-slate-400">Basado en tus bitácoras</span>
+            </div>
+            <div id="journal-wheel-bars" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Diagnóstico Automático: Fortalezas y Oportunidades de Mejora -->
+          <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <h3 class="text-sm font-extrabold text-white">📊 Análisis de tus Resultados y Recomendaciones</h3>
+              <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <div class="text-xs font-extrabold text-emerald-300 mb-1">✅ Lo que estás haciendo bien:</div>
+                <p id="journal-insight-good" class="text-xs text-slate-200 leading-relaxed">Registra tu primera bitácora del día para comenzar a detectar tus fortalezas.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                <div class="text-xs font-extrabold text-amber-300 mb-1">🎯 Lo que debes mejorar:</div>
+                <p id="journal-insight-improve" class="text-xs text-slate-200 leading-relaxed">Aquí verás qué área de tu Rueda de la Vida necesita atención y qué ajuste aplicar.</p>
+              </div>
+            </div>
+            <button type="button" onclick="showTab('autocoaching')" class="w-full py-2 px-3 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 text-indigo-200 text-xs font-bold transition cursor-pointer">
+              🧠 Hacer una sesión de Auto-Coaching sobre el área a mejorar
+            </button>
+          </div>
+        </div>
+
+        <!-- FORMULARIO DE NUEVA BITÁCORA DEL DÍA -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-4">✍️ Escribir Bitácora de Hoy</h3>
+          <form onsubmit="submitDailyJournal(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">1. Área de la Rueda de la Vida que trabajaste hoy</label>
+              <select id="jrn-area" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-amber-400">
+                <option value="Paz Emocional y Mental">🧘 Paz Emocional y Mental</option>
+                <option value="Salud y Energía">💪 Salud y Energía</option>
+                <option value="Trabajo y Finanzas">💼 Trabajo y Finanzas</option>
+                <option value="Desarrollo Personal">📚 Desarrollo Personal</option>
+                <option value="Relaciones y Familia">❤️ Relaciones y Familia</option>
+                <option value="Propósito y Visión">🌟 Propósito y Visión</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">2. Nivel de enfoque y bienestar hoy: <strong id="jrn-score-lbl" class="text-amber-400">8/10</strong></label>
+              <input id="jrn-score" type="range" min="1" max="10" value="8" oninput="document.getElementById('jrn-score-lbl').textContent = this.value + '/10'" class="w-full accent-amber-400 mt-2" />
+            </div>
+            <div class="md:col-span-3 flex items-center">
+              <label class="flex items-center gap-2 text-xs text-emerald-300 font-semibold cursor-pointer mt-4">
+                <input id="jrn-boost-wheel" type="checkbox" checked class="rounded accent-emerald-500 w-4 h-4" />
+                <span>Sumar avance (+0.2) a mi Rueda de la Vida</span>
+              </label>
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-[11px] font-semibold text-emerald-300 mb-1">3. ¿Qué hice bien hoy o qué avance logré?</label>
+              <textarea id="jrn-win" rows="2" required placeholder="Ej. Mantuve la calma en una situación difícil y cumplí mi bloque de enfoque..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400"></textarea>
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-[11px] font-semibold text-amber-300 mb-1">4. ¿Qué me distrajo o qué debo mejorar mañana?</label>
+              <textarea id="jrn-improve" rows="2" required placeholder="Ej. Me dispersé con el teléfono por la tarde; mañana lo dejaré en silencio 2 horas..." class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-amber-400"></textarea>
+            </div>
+            <div class="md:col-span-12 flex justify-end">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+                Guardar Bitácora y Actualizar Análisis
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- HISTORIAL DE BITÁCORAS -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
+          <h3 class="text-sm font-bold text-white mb-3">📅 Historial de Bitácoras del Día</h3>
+          <div id="journal-entries-list" class="space-y-3"></div>
+        </div>
       </section>
 
     </main>
@@ -5227,6 +5425,423 @@
       }
 
       renderHabitsAudit();
+
+    
+      // =========================================================================
+      // MOTOR DE AUTO-COACHING INTERACTIVO Y BITÁCORA ANALÍTICA
+      // =========================================================================
+      const _rawCommData = (typeof userCommitments !== "undefined")
+        ? userCommitments
+        : {{ (progress.active_commitments if progress and progress.active_commitments else "{}") | safe }};
+
+      let autoCoachingHistory = Array.isArray(_rawCommData.autocoaching_sessions) ? _rawCommData.autocoaching_sessions : [];
+      let dailyJournalsList = Array.isArray(_rawCommData.daily_journals) ? _rawCommData.daily_journals : [];
+      let wheelBoostsMap = (_rawCommData.wheel_boosts && typeof _rawCommData.wheel_boosts === "object") ? _rawCommData.wheel_boosts : {};
+
+      const AC_CONFIG = {
+        emotional: {
+          badge: "🌊 Regulación Emocional y Calma",
+          area: "Paz Emocional y Mental",
+          questions: [
+            "1. Si pudieras ponerle un nombre exacto a la emoción que sientes ahora (ej. frustración, tristeza, miedo, cansancio), ¿cuál sería y en qué parte del cuerpo la notas?",
+            "2. De todo lo que te preocupa en este instante, ¿qué parte está realmente bajo tu control hoy y qué parte no depende de ti?",
+            "3. Si tu mejor amigo estuviera sintiendo exactamente esto mismo, ¿qué consejo compasivo y realista le darías?"
+          ],
+          exerciseType: "breathing_and_release",
+          defaultSteps: [
+            "Completar 3 ciclos de respiración 4-4-6 antes de tomar cualquier decisión.",
+            "Soltar por hoy todo lo que está fuera de mi control directo.",
+            "Ejecutar una sola acción de autocuidado de 10 minutos (caminar, agua, silencio)."
+          ]
+        },
+        focus: {
+          badge: "🎯 Reenfoque y Claridad Mental",
+          area: "Trabajo y Finanzas",
+          questions: [
+            "1. ¿Qué es exactamente lo que te está robando la atención en este momento (notificaciones, exceso de tareas, perfeccionismo)?",
+            "2. Si hoy solo pudieras completar UNA sola cosa para sentir que el día valió la pena, ¿cuál sería?",
+            "3. ¿Qué entorno o distracción vas a eliminar durante los próximos 20 minutos para lograrlo?"
+          ],
+          exerciseType: "one_rock_focus",
+          defaultSteps: [
+            "Silenciar el teléfono y cerrar pestañas innecesarias durante 20 minutos.",
+            "Trabajar exclusivamente en la Única Roca elegida hasta completar el primer bloque.",
+            "Registrar el avance en mi Bitácora del Día al terminar."
+          ]
+        },
+        energy: {
+          badge: "🔋 Activación de Energía y Propósito",
+          area: "Salud y Energía",
+          questions: [
+            "1. ¿Qué hábito o situación reciente te ha drenado más energía física o mental?",
+            "2. ¿Cuál es el 'para qué' más importante detrás de lo que estás construyendo este mes?",
+            "3. ¿Cuál es el paso más pequeño (de menos de 2 minutos) que puedes dar ahora mismo para romper la inercia?"
+          ],
+          exerciseType: "micro_momentum",
+          defaultSteps: [
+            "Beber un vaso grande de agua y estirar el cuerpo durante 2 minutos.",
+            "Ejecutar la micro-acción de 2 minutos sin exigir perfección.",
+            "Celebrar el cumplimiento en el rastreador de hábitos."
+          ]
+        },
+        decision: {
+          badge: "🧭 Claridad en Toma de Decisiones",
+          area: "Propósito y Visión",
+          questions: [
+            "1. ¿Cuál es la decisión que estás postergando y cuál es el peor escenario real si te equivocas?",
+            "2. ¿Qué harías ahora mismo si supieras que no vas a fallar?",
+            "3. ¿Qué información mínima o conversación necesitas hoy para dar el primer paso?"
+          ],
+          exerciseType: "matrix_10_10_10",
+          defaultSteps: [
+            "Evaluar la decisión con la perspectiva de 10 días, 10 meses y 10 años.",
+            "Definir el primer experimento reversible de bajo riesgo.",
+            "Dar el primer paso hoy antes de terminar la jornada."
+          ]
+        }
+      };
+
+      let currentACState = { mode: null, answers: [], exerciseNote: "", planSteps: [] };
+      let breathInterval = null;
+      let focusTimerInterval = null;
+
+      function resetAutoCoaching() {
+        if (breathInterval) clearInterval(breathInterval);
+        if (focusTimerInterval) clearInterval(focusTimerInterval);
+        document.getElementById("ac-step-1").classList.remove("hidden");
+        document.getElementById("ac-step-2").classList.add("hidden");
+        document.getElementById("ac-step-3").classList.add("hidden");
+        document.getElementById("ac-step-4").classList.add("hidden");
+      }
+
+      function startAutoCoaching(mode) {
+        const cfg = AC_CONFIG[mode];
+        if (!cfg) return;
+        currentACState = { mode, answers: [], exerciseNote: "", planSteps: [...cfg.defaultSteps] };
+        document.getElementById("ac-mode-badge").textContent = cfg.badge;
+        document.getElementById("ac-questions-container").innerHTML = cfg.questions.map((q, i) => `
+          <div>
+            <label class="block text-xs font-bold text-slate-200 mb-1.5">${q}</label>
+            <textarea id="ac-q-${i}" rows="2" placeholder="Escribe con honestidad lo primero que venga a tu mente..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-indigo-400"></textarea>
+          </div>
+        `).join("");
+
+        document.getElementById("ac-step-1").classList.add("hidden");
+        document.getElementById("ac-step-2").classList.remove("hidden");
+        document.getElementById("ac-step-3").classList.add("hidden");
+        document.getElementById("ac-step-4").classList.add("hidden");
+      }
+
+      function goToAutoCoachingExercise() {
+        const cfg = AC_CONFIG[currentACState.mode];
+        currentACState.answers = cfg.questions.map((_, i) => (document.getElementById(`ac-q-${i}`).value || "").trim());
+        if (currentACState.answers.every(a => !a)) {
+          return alert("Responde al menos una de las preguntas de coaching para personalizar tu ejercicio.");
+        }
+
+        const box = document.getElementById("ac-exercise-container");
+        if (cfg.exerciseType === "breathing_and_release") {
+          box.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-950 border border-indigo-500/30 text-center space-y-3">
+                <div class="text-xs font-bold text-indigo-300">1. Anclaje Fisiológico (Respiración 4-4-6)</div>
+                <div id="breath-circle" class="w-24 h-24 mx-auto rounded-full bg-indigo-500/20 border-2 border-indigo-400 flex items-center justify-center text-xs font-extrabold text-white transition-all duration-1000">
+                  Listo
+                </div>
+                <button type="button" onclick="startBreathingExercise()" class="px-4 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold cursor-pointer">
+                  ▶ Iniciar 30s de Calma
+                </button>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="text-xs font-bold text-emerald-300">2. Descarga Mental: ¿Qué decido soltar hoy?</div>
+                <p class="text-[11px] text-slate-400">Escribe aquello que hoy no puedes resolver y decide dejarlo fuera de tu mente hasta mañana:</p>
+                <textarea id="ac-ex-input" rows="3" placeholder="Ej. Suelto la preocupación por lo que aún no tiene respuesta hoy..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none"></textarea>
+              </div>
+            </div>`;
+        } else if (cfg.exerciseType === "one_rock_focus") {
+          box.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 space-y-2">
+                <div class="text-xs font-bold text-amber-300">1. Define tu ÚNICA Roca de los próximos 15 minutos</div>
+                <input id="ac-ex-input" type="text" value="${currentACState.answers[1] || ''}" placeholder="Ej. Terminar el esquema del proyecto" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+                <p class="text-[11px] text-slate-400">Todo lo demás queda prohibido hasta que el reloj llegue a 00:00.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                <div class="text-xs font-bold text-emerald-300">2. Temporizador de Arranque (15 min)</div>
+                <div id="focus-timer-display" class="text-3xl font-black text-white font-mono">15:00</div>
+                <button type="button" onclick="startFocusTimer()" class="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold cursor-pointer">
+                  ▶ Activar Bloque de Enfoque
+                </button>
+              </div>
+            </div>`;
+        } else if (cfg.exerciseType === "micro_momentum") {
+          box.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-3">
+              <div class="text-xs font-bold text-emerald-300">⚡ Checklist de Activación Inmediata (2 Minutos)</div>
+              <label class="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" class="accent-emerald-400"> Tomé 1 vaso de agua y cambié de postura</label>
+              <label class="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" class="accent-emerald-400"> Definí mi micro-paso de 2 minutos sin presión</label>
+              <input id="ac-ex-input" type="text" value="${currentACState.answers[2] || ''}" placeholder="Escribe aquí tu micro-acción de 2 minutos..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none" />
+            </div>`;
+        } else {
+          box.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-950 border border-purple-500/30 space-y-2">
+              <div class="text-xs font-bold text-purple-300">🧭 Perspectiva 10 - 10 - 10</div>
+              <p class="text-[11px] text-slate-400">¿Cómo te sentirás con esta decisión en 10 días, en 10 meses y en 10 años? Escribe tu conclusión:</p>
+              <textarea id="ac-ex-input" rows="3" placeholder="Ej. En 10 meses agradeceré haberme atrevido a dar este paso hoy..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white outline-none"></textarea>
+            </div>`;
+        }
+
+        document.getElementById("ac-step-2").classList.add("hidden");
+        document.getElementById("ac-step-3").classList.remove("hidden");
+      }
+
+      function startBreathingExercise() {
+        if (breathInterval) clearInterval(breathInterval);
+        const circle = document.getElementById("breath-circle");
+        const phases = [
+          { text: "Inhala 4s", scale: "scale-110 bg-indigo-500/40" },
+          { text: "Sostén 4s", scale: "scale-110 bg-emerald-500/30" },
+          { text: "Exhala 6s", scale: "scale-95 bg-slate-800" }
+        ];
+        let step = 0;
+        circle.textContent = phases[0].text;
+        circle.className = `w-24 h-24 mx-auto rounded-full border-2 border-indigo-400 flex items-center justify-center text-xs font-extrabold text-white transition-all duration-1000 ${phases[0].scale}`;
+        breathInterval = setInterval(() => {
+          step = (step + 1) % phases.length;
+          circle.textContent = phases[step].text;
+          circle.className = `w-24 h-24 mx-auto rounded-full border-2 border-indigo-400 flex items-center justify-center text-xs font-extrabold text-white transition-all duration-1000 ${phases[step].scale}`;
+        }, 4000);
+      }
+
+      function startFocusTimer() {
+        if (focusTimerInterval) clearInterval(focusTimerInterval);
+        let seconds = 15 * 60;
+        const disp = document.getElementById("focus-timer-display");
+        focusTimerInterval = setInterval(() => {
+          seconds--;
+          if (seconds <= 0) {
+            clearInterval(focusTimerInterval);
+            disp.textContent = "¡Logrado!";
+            return;
+          }
+          const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+          const s = String(seconds % 60).padStart(2, "0");
+          disp.textContent = `${m}:${s}`;
+        }, 1000);
+      }
+
+      function generateAutoCoachingPlan() {
+        const cfg = AC_CONFIG[currentACState.mode];
+        const exVal = (document.getElementById("ac-ex-input")?.value || "").trim();
+        currentACState.exerciseNote = exVal;
+
+        const customSteps = [...cfg.defaultSteps];
+        if (exVal) {
+          customSteps[0] = `Acción prioritaria definida: ${exVal}`;
+        }
+        currentACState.planSteps = customSteps;
+
+        document.getElementById("ac-plan-output").innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300">
+            <strong class="text-indigo-300">Enfoque detectado:</strong> ${cfg.badge} · Área sugerida en Rueda de la Vida: <strong class="text-amber-300">${cfg.area}</strong>
+          </div>
+          <div class="space-y-2">
+            ${customSteps.map((st, idx) => `
+              <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-emerald-500/20 text-xs text-white">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-extrabold">${idx + 1}</span>
+                <span>${st}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        document.getElementById("ac-step-3").classList.add("hidden");
+        document.getElementById("ac-step-4").classList.remove("hidden");
+      }
+
+      async function saveAutoCoachingSession() {
+        const cfg = AC_CONFIG[currentACState.mode];
+        const sessionObj = {
+          id: "ac_" + Date.now(),
+          date: new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }),
+          badge: cfg.badge,
+          area: cfg.area,
+          clarity: currentACState.answers.find(Boolean) || "",
+          exerciseNote: currentACState.exerciseNote,
+          plan: currentACState.planSteps
+        };
+        autoCoachingHistory.unshift(sessionObj);
+        renderAutoCoachingHistory();
+
+        try {
+          await fetch("/api/student/save-autocoaching", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session: sessionObj })
+          });
+          alert("✅ Sesión de Auto-Coaching guardada. Tu plan está listo para ejecutarse.");
+          resetAutoCoaching();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function renderAutoCoachingHistory() {
+        const el = document.getElementById("ac-history-list");
+        if (!el) return;
+        if (autoCoachingHistory.length === 0) {
+          el.innerHTML = `<p class="text-slate-500">Aún no has registrado sesiones de auto-coaching. Elige cómo te sientes arriba para comenzar.</p>`;
+          return;
+        }
+        el.innerHTML = autoCoachingHistory.slice(0, 6).map(s => `
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-indigo-300">${s.badge}</span>
+                <span class="text-[11px] text-slate-500">· ${s.date}</span>
+              </div>
+              <div class="text-slate-200 mt-1"><strong>Plan:</strong> ${(s.plan && s.plan[0]) || s.exerciseNote || s.clarity}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[11px] font-semibold">${s.area}</span>
+          </div>
+        `).join("");
+      }
+
+      // =========================================================================
+      // BITÁCORA DEL DÍA ANALÍTICA Y CONEXIÓN CON RUEDA DE LA VIDA
+      // =========================================================================
+      const WHEEL_AREAS_LIST = [
+        "Paz Emocional y Mental",
+        "Salud y Energía",
+        "Trabajo y Finanzas",
+        "Desarrollo Personal",
+        "Relaciones y Familia",
+        "Propósito y Visión"
+      ];
+
+      async function submitDailyJournal(e) {
+        e.preventDefault();
+        const area = document.getElementById("jrn-area").value;
+        const score = parseInt(document.getElementById("jrn-score").value, 10);
+        const win = document.getElementById("jrn-win").value.trim();
+        const improve = document.getElementById("jrn-improve").value.trim();
+        const boostWheel = document.getElementById("jrn-boost-wheel").checked;
+
+        const entry = {
+          id: "jrn_" + Date.now(),
+          date: new Date().toLocaleDateString("es-ES", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }),
+          area,
+          score,
+          win,
+          improve,
+          boosted: boostWheel
+        };
+
+        dailyJournalsList.unshift(entry);
+        if (boostWheel) {
+          wheelBoostsMap[area] = Number(((wheelBoostsMap[area] || 0) + 0.2).toFixed(1));
+        }
+
+        e.target.reset();
+        document.getElementById("jrn-score").value = 8;
+        document.getElementById("jrn-score-lbl").textContent = "8/10";
+        renderJournalAnalytics();
+
+        try {
+          await fetch("/api/student/save-journal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              entry,
+              boost_wheel: boostWheel,
+              wheel_boosts: wheelBoostsMap
+            })
+          });
+        } catch (err) {
+          console.error("Error guardando bitácora:", err);
+        }
+      }
+
+      function renderJournalAnalytics() {
+        const totalEl = document.getElementById("journal-total-count");
+        const avgEl = document.getElementById("journal-avg-score");
+        const barsEl = document.getElementById("journal-wheel-bars");
+        const goodEl = document.getElementById("journal-insight-good");
+        const impEl = document.getElementById("journal-insight-improve");
+        const listEl = document.getElementById("journal-entries-list");
+        if (!barsEl) return;
+
+        const total = dailyJournalsList.length;
+        if (totalEl) totalEl.textContent = total;
+
+        const avgScore = total > 0
+          ? (dailyJournalsList.reduce((acc, x) => acc + (Number(x.score) || 7), 0) / total).toFixed(1)
+          : "--";
+        if (avgEl) avgEl.textContent = total > 0 ? `${avgScore}/10` : "--";
+
+        // Conteo y promedio por área
+        const statsByArea = {};
+        WHEEL_AREAS_LIST.forEach(a => { statsByArea[a] = { count: 0, sumScore: 0, boost: wheelBoostsMap[a] || 0 }; });
+        dailyJournalsList.forEach(j => {
+          if (!statsByArea[j.area]) statsByArea[j.area] = { count: 0, sumScore: 0, boost: 0 };
+          statsByArea[j.area].count += 1;
+          statsByArea[j.area].sumScore += (Number(j.score) || 7);
+        });
+
+        barsEl.innerHTML = WHEEL_AREAS_LIST.map(area => {
+          const st = statsByArea[area];
+          const pct = total > 0 ? Math.min(100, Math.round((st.count / Math.max(total, 5)) * 100)) : 0;
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="text-slate-200 font-semibold">${area}</span>
+                <span class="text-slate-400">${st.count} reg. <strong class="text-emerald-400">(+${st.boost.toFixed(1)} pts Rueda)</strong></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-slate-800">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Generar diagnóstico inteligente
+        if (total > 0) {
+          const sortedByCount = [...WHEEL_AREAS_LIST].sort((a, b) => statsByArea[b].count - statsByArea[a].count);
+          const strongest = sortedByCount[0];
+          const weakest = sortedByCount[sortedByCount.length - 1];
+          const recentWins = dailyJournalsList.slice(0, 2).map(x => x.win).join(" · ");
+          const recentImprovements = dailyJournalsList.slice(0, 2).map(x => x.improve).join(" · ");
+
+          goodEl.innerHTML = `Tu área con mayor enfoque y avance es <strong>${strongest}</strong> (${statsByArea[strongest].count} registros, +${statsByArea[strongest].boost.toFixed(1)} pts en Rueda de la Vida) con un bienestar promedio de <strong>${avgScore}/10</strong>. Victorias recientes: <em>"${recentWins}"</em>.`;
+          impEl.innerHTML = `El área <strong>${weakest}</strong> tiene menor atención (${statsByArea[weakest].count} registros). Además, detectamos en tus notas puntos clave a ajustar: <em>"${recentImprovements}"</em>. Dedica hoy 10 minutos a equilibrar <strong>${weakest}</strong>.`;
+        }
+
+        if (listEl) {
+          if (total === 0) {
+            listEl.innerHTML = `<p class="text-xs text-slate-500">Aún no has guardado bitácoras. Completa el formulario superior para ver tu historial y diagnóstico.</p>`;
+          } else {
+            listEl.innerHTML = dailyJournalsList.map(j => `
+              <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">${j.area}</span>
+                    <span class="text-[11px] text-slate-400">${j.date}</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="font-extrabold text-white">Bienestar: ${j.score}/10</span>
+                    ${j.boosted ? '<span class="text-[11px] text-emerald-400 font-bold">+0.2 Rueda</span>' : ''}
+                  </div>
+                </div>
+                <div class="text-xs text-emerald-300"><strong>✅ Avance:</strong> <span class="text-slate-200">${j.win}</span></div>
+                <div class="text-xs text-amber-300"><strong>🔧 A mejorar:</strong> <span class="text-slate-300">${j.improve}</span></div>
+              </div>
+            `).join("");
+          }
+        }
+      }
+
+      renderAutoCoachingHistory();
+      renderJournalAnalytics();
 
     </script>
   </body>
