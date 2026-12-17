@@ -555,6 +555,10 @@
             >
               🎯 Focalización (7 Días)
             </button>
+          <button id="nav-mirror" onclick="showTab('mirror')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition">
+            <span>🪞</span>
+            <span>Ejercicio del Espejo</span>
+          </button>
             {% endif %}
           </div>
           {% endif %}
@@ -2251,6 +2255,113 @@
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6">
           <h3 class="text-sm font-bold text-white mb-3">📅 Historial de Bitácoras del Día</h3>
           <div id="journal-entries-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+    
+      <!-- ========================================================= -->
+      <!-- SECCIÓN: EJERCICIO DEL ESPEJO PARA LA AUTOESTIMA          -->
+      <!-- ========================================================= -->
+      <section id="tab-mirror" class="tab-content hidden space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ejercicio Guiado · Autoestima y Autocompasión</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">🪞 Ejercicio del Espejo</h2>
+            <p class="text-xs text-slate-300 mt-1">Mirarte a los ojos con amabilidad reprograma el diálogo interno y fortalece tu seguridad emocional.</p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-4 py-3 rounded-xl">
+            <div class="text-center">
+              <div id="mirror-streak-count" class="text-2xl font-black text-emerald-400">0 / 21</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Días de Práctica</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Columna Izquierda: Espejo + Temporizador de Presencia -->
+          <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col items-center justify-between gap-4">
+            <div class="w-full text-center">
+              <h3 class="text-sm font-extrabold text-white">Paso 1 · Conexión y Presencia</h3>
+              <p class="text-xs text-slate-400 mt-1">Colócate frente a un espejo real o usa la vista previa local.</p>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] max-h-64 rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-700 flex items-center justify-center">
+              <video id="mirror-video" autoplay playsinline muted class="hidden w-full h-full object-cover" style="transform: scaleX(-1);"></video>
+              <div id="mirror-placeholder" class="p-6 text-center space-y-2">
+                <div class="text-4xl">🪞</div>
+                <p class="text-xs text-slate-300 font-semibold">Respira profundo y mírate a los ojos con calma.</p>
+                <p class="text-[11px] text-slate-500">El video local no se graba ni se envía a ningún servidor.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+              <button type="button" id="mirror-cam-btn" onclick="toggleMirrorCamera()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white cursor-pointer">
+                📷 Activar Espejo en Pantalla
+              </button>
+              <button type="button" onclick="startMirrorTimer()" class="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-bold text-white cursor-pointer">
+                ⏱️ Iniciar 60s (<span id="mirror-timer-val">01:00</span>)
+              </button>
+            </div>
+
+            <div class="w-full pt-3 border-t border-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-300 font-semibold">¿Cómo te sientes ANTES?</span>
+                <strong id="mirror-before-lbl" class="text-amber-400">5/10</strong>
+              </div>
+              <input id="mirror-before" type="range" min="1" max="10" value="5" oninput="document.getElementById('mirror-before-lbl').textContent = this.value + '/10'" class="w-full accent-amber-400" />
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Las 4 Prácticas Guiadas -->
+          <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-sm font-extrabold text-white">Paso 2 · Realiza las 4 frases mirando tus ojos</h3>
+            <form onsubmit="saveMirrorPractice(event)" class="space-y-4">
+              <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                <label class="flex items-center gap-2 text-xs font-bold text-emerald-300 cursor-pointer">
+                  <input type="checkbox" id="mir-c1" class="accent-emerald-500 w-4 h-4" />
+                  <span>1. Reconocimiento: <em>"Me veo y me acepto tal como soy hoy."</em></span>
+                </label>
+                <p class="text-[11px] text-slate-400 pl-6">Repítela en voz alta 3 veces, sin juzgar tu expresión ni tu aspecto.</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                <label class="block text-xs font-bold text-amber-300">2. Gratitud hacia mí · ¿Qué 3 cosas valoro o agradezco de mí hoy?</label>
+                <input id="mir-gratitude" type="text" required placeholder="Ej. Mi constancia, mi capacidad de escuchar, mi esfuerzo de hoy..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                <label class="block text-xs font-bold text-indigo-300">3. Autocompasión · ¿Qué autocrítica decido perdonar y soltar?</label>
+                <input id="mir-forgive" type="text" required placeholder="Ej. Me perdono por exigirme perfección y por haber dudado de mí..." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+                <label class="block text-xs font-bold text-emerald-300">4. Afirmación personal · Hoy elijo...</label>
+                <input id="mir-affirmation" type="text" required placeholder="Ej. Hablarme con respeto y dar un paso firme hacia mi meta." class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+              </div>
+
+              <div class="pt-2 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-300 font-semibold">Paso 3 · ¿Cómo te sientes DESPUÉS?</span>
+                  <strong id="mirror-after-lbl" class="text-emerald-400">8/10</strong>
+                </div>
+                <input id="mirror-after" type="range" min="1" max="10" value="8" oninput="document.getElementById('mirror-after-lbl').textContent = this.value + '/10'" class="w-full accent-emerald-500" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer">
+                ✅ Completar Práctica de Hoy y Sumar al Reto
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Progreso visual de 21 días -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">📅 Reto de 21 Días Frente al Espejo</h3>
+            <span id="mirror-shift-badge" class="text-xs font-bold text-emerald-400"></span>
+          </div>
+          <div id="mirror-21-grid" class="grid grid-cols-7 md:grid-cols-21 gap-1.5"></div>
+          <div id="mirror-history-list" class="space-y-2 pt-3 border-t border-slate-800 text-xs"></div>
         </div>
       </section>
 
@@ -6117,6 +6228,131 @@
 
       renderAutoCoachingHistory();
       renderJournalAnalytics();
+
+    
+      // === EJERCICIO DEL ESPEJO (AUTOESTIMA) ===
+      const _mirrorComm = (typeof userCommitments !== "undefined")
+        ? userCommitments
+        : {{ (progress.active_commitments if progress and progress.active_commitments else "{}") | safe }};
+      let mirrorEntries = Array.isArray(_mirrorComm.mirror_exercise) ? _mirrorComm.mirror_exercise : [];
+      let mirrorStream = null;
+      let mirrorTimerInt = null;
+
+      async function toggleMirrorCamera() {
+        const video = document.getElementById("mirror-video");
+        const ph = document.getElementById("mirror-placeholder");
+        const btn = document.getElementById("mirror-cam-btn");
+        if (mirrorStream) {
+          mirrorStream.getTracks().forEach(t => t.stop());
+          mirrorStream = null;
+          video.classList.add("hidden");
+          ph.classList.remove("hidden");
+          btn.textContent = "📷 Activar Espejo en Pantalla";
+          return;
+        }
+        try {
+          mirrorStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          video.srcObject = mirrorStream;
+          video.classList.remove("hidden");
+          ph.classList.add("hidden");
+          btn.textContent = "⏹ Desactivar Espejo";
+        } catch (err) {
+          alert("No se pudo acceder a la cámara. Puedes realizar el ejercicio frente a tu espejo físico.");
+        }
+      }
+
+      function startMirrorTimer() {
+        if (mirrorTimerInt) clearInterval(mirrorTimerInt);
+        let secs = 60;
+        const disp = document.getElementById("mirror-timer-val");
+        disp.textContent = "01:00";
+        mirrorTimerInt = setInterval(() => {
+          secs--;
+          if (secs <= 0) {
+            clearInterval(mirrorTimerInt);
+            disp.textContent = "✓";
+            return;
+          }
+          disp.textContent = `00:${String(secs).padStart(2, "0")}`;
+        }, 1000);
+      }
+
+      async function saveMirrorPractice(e) {
+        e.preventDefault();
+        const before = parseInt(document.getElementById("mirror-before").value, 10);
+        const after = parseInt(document.getElementById("mirror-after").value, 10);
+        const entry = {
+          id: "mir_" + Date.now(),
+          date: new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }),
+          gratitude: document.getElementById("mir-gratitude").value.trim(),
+          forgive: document.getElementById("mir-forgive").value.trim(),
+          affirmation: document.getElementById("mir-affirmation").value.trim(),
+          before,
+          after
+        };
+        mirrorEntries.unshift(entry);
+        e.target.reset();
+        document.getElementById("mirror-before").value = 5;
+        document.getElementById("mirror-before-lbl").textContent = "5/10";
+        document.getElementById("mirror-after").value = 8;
+        document.getElementById("mirror-after-lbl").textContent = "8/10";
+        renderMirrorExercise();
+
+        try {
+          await fetch("/api/student/save-mirror", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ entry })
+          });
+          alert("✅ Práctica del Espejo guardada. Sigue fortaleciendo tu autoestima.");
+        } catch (err) {
+          console.error("Error guardando Ejercicio del Espejo:", err);
+        }
+      }
+
+      function renderMirrorExercise() {
+        const countEl = document.getElementById("mirror-streak-count");
+        const gridEl = document.getElementById("mirror-21-grid");
+        const histEl = document.getElementById("mirror-history-list");
+        const badgeEl = document.getElementById("mirror-shift-badge");
+        if (!gridEl) return;
+
+        const done = Math.min(21, mirrorEntries.length);
+        if (countEl) countEl.textContent = `${done} / 21`;
+
+        if (badgeEl && mirrorEntries.length > 0) {
+          const avgDiff = (mirrorEntries.reduce((a, x) => a + ((Number(x.after) || 0) - (Number(x.before) || 0)), 0) / mirrorEntries.length).toFixed(1);
+          badgeEl.textContent = avgDiff >= 0 ? `Cambio promedio: +${avgDiff} pts` : `Cambio promedio: ${avgDiff} pts`;
+        }
+
+        gridEl.innerHTML = Array.from({ length: 21 }, (_, i) => {
+          const active = i < done;
+          return `<div class="h-7 rounded-lg flex items-center justify-center text-[10px] font-extrabold border ${
+            active
+              ? "bg-emerald-500 text-white border-emerald-400"
+              : "bg-slate-950 text-slate-500 border-slate-800"
+          }">${i + 1}</div>`;
+        }).join("");
+
+        if (histEl) {
+          if (mirrorEntries.length === 0) {
+            histEl.innerHTML = `<p class="text-slate-500">Completa tu primera práctica hoy para iniciar tu reto de 21 días.</p>`;
+          } else {
+            histEl.innerHTML = mirrorEntries.slice(0, 5).map(m => `
+              <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-200">${m.date}</span>
+                  <span class="text-emerald-400 font-bold">${m.before}/10 ➔ ${m.after}/10</span>
+                </div>
+                <div class="text-slate-300"><strong>Afirmación:</strong> <em>"${m.affirmation}"</em></div>
+                <div class="text-slate-400"><strong>Gratitud:</strong> ${m.gratitude}</div>
+              </div>
+            `).join("");
+          }
+        }
+      }
+
+      renderMirrorExercise();
 
     </script>
   </body>
