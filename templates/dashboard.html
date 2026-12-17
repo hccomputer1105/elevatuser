@@ -2655,73 +2655,7 @@
              <h2 style="margin-top:24px;">🎯 Plan de Enfoque: Tus 3 Áreas Prioritarias a Mejorar</h2>
              ${lowest3.map((item, i) => `<div class="card"><strong>Prioridad #${i + 1}: ${item.area} (${item.score}/10)</strong><br/>Acción recomendada: ${AREA_ADVICE[item.area]}</div>`).join("")}
              <script>window.onload=()=>window.print();<\/script>
-<script id="fix-tabs-override">
-  (function () {
-    const EXTRA_TABS = ["tab-habits", "tab-autocoaching", "tab-bitacora", "tab-mirror"];
-    const EXTRA_NAVS = ["nav-habits", "nav-autocoaching", "nav-bitacora", "nav-mirror"];
 
-    function hideAllExtraTabs() {
-      EXTRA_TABS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.add("hidden");
-          el.style.display = "none";
-        }
-      });
-      document.querySelectorAll(".tab-content").forEach(el => {
-        if (EXTRA_TABS.includes(el.id)) {
-          el.classList.add("hidden");
-          el.style.display = "none";
-        }
-      });
-    }
-
-    const origShowTab = window.showTab;
-    window.showTab = function (tabName) {
-      const targetId = "tab-" + tabName;
-      if (EXTRA_TABS.includes(targetId)) {
-        // Ocultar todas las secciones dentro de <main>
-        document.querySelectorAll("main section").forEach(s => {
-          s.classList.add("hidden");
-          s.style.display = "none";
-        });
-        // Mostrar solo la sección elegida
-        const target = document.getElementById(targetId);
-        if (target) {
-          target.classList.remove("hidden");
-          target.style.display = "block";
-        }
-        // Actualizar estado visual activo en los botones del sidebar
-        document.querySelectorAll("aside button").forEach(b => {
-          b.classList.remove("bg-amber-400", "text-slate-950", "font-extrabold");
-        });
-        const navBtn = document.getElementById("nav-" + tabName);
-        if (navBtn) {
-          navBtn.classList.add("bg-amber-400");
-        }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      // Si es una sección original, ocultar las 4 nuevas y restaurar las originales
-      hideAllExtraTabs();
-      document.querySelectorAll("main section").forEach(s => {
-        if (!EXTRA_TABS.includes(s.id)) s.style.display = "";
-      });
-      if (typeof origShowTab === "function") {
-        origShowTab(tabName);
-      }
-      EXTRA_NAVS.forEach(nid => {
-        const nb = document.getElementById(nid);
-        if (nb) nb.classList.remove("bg-amber-400");
-      });
-    };
-
-    // Al cargar la página, garantizar que las 4 nuevas estén ocultas
-    document.addEventListener("DOMContentLoaded", hideAllExtraTabs);
-    hideAllExtraTabs();
-  })();
-</script>
 
 </body></html>
            `);
@@ -6442,5 +6376,73 @@
       renderMirrorExercise();
 
     </script>
-  </body>
+  
+<script id="fix-tabs-override">
+  (function () {
+    const EXTRA_TABS = ["tab-habits", "tab-autocoaching", "tab-bitacora", "tab-mirror"];
+    const EXTRA_NAVS = ["nav-habits", "nav-autocoaching", "nav-bitacora", "nav-mirror"];
+
+    function hideAllExtraTabs() {
+      EXTRA_TABS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.style.display = "none";
+        }
+      });
+      document.querySelectorAll(".tab-content").forEach(el => {
+        if (EXTRA_TABS.includes(el.id)) {
+          el.classList.add("hidden");
+          el.style.display = "none";
+        }
+      });
+    }
+
+    const origShowTab = window.showTab;
+    window.showTab = function (tabName) {
+      const targetId = "tab-" + tabName;
+      if (EXTRA_TABS.includes(targetId)) {
+        // Ocultar todas las secciones dentro de <main>
+        document.querySelectorAll("main section").forEach(s => {
+          s.classList.add("hidden");
+          s.style.display = "none";
+        });
+        // Mostrar solo la sección elegida
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.classList.remove("hidden");
+          target.style.display = "block";
+        }
+        // Actualizar estado visual activo en los botones del sidebar
+        document.querySelectorAll("aside button").forEach(b => {
+          b.classList.remove("bg-amber-400", "text-slate-950", "font-extrabold");
+        });
+        const navBtn = document.getElementById("nav-" + tabName);
+        if (navBtn) {
+          navBtn.classList.add("bg-amber-400");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Si es una sección original, ocultar las 4 nuevas y restaurar las originales
+      hideAllExtraTabs();
+      document.querySelectorAll("main section").forEach(s => {
+        if (!EXTRA_TABS.includes(s.id)) s.style.display = "";
+      });
+      if (typeof origShowTab === "function") {
+        origShowTab(tabName);
+      }
+      EXTRA_NAVS.forEach(nid => {
+        const nb = document.getElementById(nid);
+        if (nb) nb.classList.remove("bg-amber-400");
+      });
+    };
+
+    // Al cargar la página, garantizar que las 4 nuevas estén ocultas
+    document.addEventListener("DOMContentLoaded", hideAllExtraTabs);
+    hideAllExtraTabs();
+  })();
+</script>
+</body>
 </html>
