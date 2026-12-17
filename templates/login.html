@@ -7,187 +7,276 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
 <style id="coaching-theme">
-  /* === MODO CLARO PSICOLOGÍA & COACHING: CALMA & CLARIDAD === */
+  /* === DISEÑO FRESCO COACHING: SIDEBAR PETRÓLEO + PANEL CLARO MARFIL === */
   :root {
-    --bg-base: #f5f3ee;        /* Crema marfil muy suave */
-    --bg-surface: #ffffff;     /* Blanco limpio para tarjetas */
-    --bg-elevated: #eceae3;    /* Arena clara para inputs y bloques */
-    --border-soft: #d8d4c8;    /* Borde cálido sutil */
-    --text-main: #1d3235;      /* Petróleo oscuro (descanso visual) */
-    --text-secondary: #3a5255;
-    --text-muted: #64787a;
-    --accent-sage: #3f8476;    /* Verde salvia profundo */
-    --accent-sage-hover: #326e62;
-    --accent-warm: #c98a4b;    /* Terracota / arena cálida */
-    --accent-warm-hover: #b5773b;
-    --accent-calm: #4a7885;    /* Azul serenidad */
-    --accent-calm-hover: #3d6570;
+    --bg-base: #f4f2ec;          /* Crema marfil suave */
+    --bg-surface: #ffffff;       /* Blanco puro para tarjetas */
+    --bg-soft: #f2f6f5;          /* Menta/arena muy suave para sub-paneles */
+    --bg-input: #ffffff;         /* Inputs limpios */
+    --border-soft: #d5dfdc;      /* Borde gris-salvia sutil */
+    --text-main: #1b3135;        /* Petróleo oscuro de alta lectura */
+    --text-secondary: #3c5659;
+    --text-muted: #627a7d;
+    --sidebar-bg: #13282c;       /* Verde petróleo profundo */
+    --sidebar-surface: #1b363b;
+    --sidebar-border: #27484e;
+    --accent-sage: #2e7d6f;      /* Verde salvia fresco */
+    --accent-sage-hover: #25685c;
+    --accent-warm: #d48c3e;      /* Ámbar miel cálido */
+    --accent-warm-hover: #bd7930;
+    --accent-calm: #3b6e7c;      /* Azul serenidad */
+    --accent-calm-hover: #2f5a66;
+    --accent-danger: #c44550;    /* Coral limpio (no rojo oscuro sucio) */
+    --accent-danger-bg: #fbecee;
     color-scheme: light;
   }
 
-  /* Fondos principales */
-  html,
-  body,
-  .bg-slate-950,
-  .bg-slate-950\/70,
-  .bg-slate-950\/80,
-  .bg-slate-950\/90 {
+  /* 1. FONDOS GENERALES */
+  html, body {
     background-color: var(--bg-base) !important;
     color: var(--text-main) !important;
   }
 
-  /* Tarjetas, barra lateral y contenedores */
-  .bg-slate-900,
-  .bg-slate-900\/50,
-  .bg-slate-900\/70,
-  .bg-slate-900\/90 {
+  /* 2. LIMPIAR TODOS LOS GRISES Y OPACIDADES EN EL PANEL PRINCIPAL */
+  main [class*="bg-slate-950"],
+  main [class*="bg-slate-900"],
+  main [class*="bg-slate-800"] {
+    background-color: var(--bg-soft) !important;
+  }
+  main section > div[class*="bg-slate-900"],
+  main .rounded-2xl[class*="bg-slate-900"],
+  main .rounded-xl[class*="bg-slate-900"] {
     background-color: var(--bg-surface) !important;
-    box-shadow: 0 2px 10px rgba(29, 50, 53, 0.05);
+    box-shadow: 0 2px 12px rgba(19, 40, 44, 0.05) !important;
+  }
+  main [class*="bg-indigo-950"],
+  main [class*="bg-purple-950"],
+  main [class*="bg-emerald-950"],
+  main [class*="bg-amber-950"],
+  main [class*="bg-rose-950"],
+  main [class*="bg-red-950"] {
+    background-color: var(--bg-soft) !important;
   }
 
-  /* Inputs, selects, textareas y cajas internas */
-  .bg-slate-800,
-  .bg-slate-800\/80,
-  .bg-slate-800\/90 {
-    background-color: var(--bg-elevated) !important;
-  }
-  .hover\:bg-slate-800\/80:hover,
-  .hover\:bg-slate-700:hover {
-    background-color: #e2dfd5 !important;
-  }
-
-  /* Bordes suaves */
-  .border-slate-800,
-  .border-slate-800\/80,
-  .border-slate-700,
-  .border-slate-600 {
+  /* Bordes limpios en todo el panel principal */
+  main [class*="border-slate-"],
+  main [class*="border-indigo-"],
+  main [class*="border-purple-"],
+  main [class*="border-red-"],
+  main [class*="border-rose-"] {
     border-color: var(--border-soft) !important;
   }
-  .border-indigo-500\/30,
-  .border-emerald-500\/30,
-  .border-emerald-500\/40,
-  .border-amber-500\/30 {
-    border-color: rgba(63, 132, 118, 0.35) !important;
-  }
 
-  /* Degradados de encabezados adaptados a modo claro */
-  .from-slate-900,
-  .via-slate-900,
-  .from-indigo-950\/80 {
+  /* Degradados de encabezados adaptados */
+  main [class*="from-slate-900"],
+  main [class*="via-slate-900"],
+  main [class*="from-indigo-950"] {
     --tw-gradient-from: #ffffff !important;
-    --tw-gradient-stops: #ffffff, #f0f5f3, var(--tw-gradient-to) !important;
+    --tw-gradient-stops: #ffffff, #f0f6f4, var(--tw-gradient-to) !important;
   }
-  .to-emerald-950\/40,
-  .to-emerald-950\/30 {
-    --tw-gradient-to: #e4f1ed !important;
-  }
-  .to-purple-950\/60 {
-    --tw-gradient-to: #e6eef1 !important;
-  }
-  .to-amber-950\/40 {
-    --tw-gradient-to: #f5ecdf !important;
-  }
-  .bg-indigo-950\/40,
-  .bg-amber-950\/30,
-  .bg-emerald-950\/30,
-  .bg-purple-950\/30 {
-    background-color: #eef3f1 !important;
+  main [class*="to-emerald-950"],
+  main [class*="to-purple-950"],
+  main [class*="to-amber-950"] {
+    --tw-gradient-to: #e4f1ee !important;
   }
 
-  /* Textos principales y secundarios con alto contraste */
-  .text-white,
-  .text-slate-100 {
+  /* 3. TEXTOS CLAROS Y LEGIBLES EN EL PANEL PRINCIPAL */
+  main .text-white,
+  main .text-slate-100,
+  main .text-slate-200 {
     color: var(--text-main) !important;
   }
-  .text-slate-200,
-  .text-slate-300 {
+  main .text-slate-300 {
     color: var(--text-secondary) !important;
   }
-  .text-slate-400,
-  .text-slate-500 {
+  main .text-slate-400,
+  main .text-slate-500 {
     color: var(--text-muted) !important;
   }
 
-  /* Acento cálido (arena / terracota suave) */
-  .bg-amber-400 {
+  /* Reemplazar morados neón en encabezados y botones por Azul Serenidad */
+  main [class*="text-purple-"],
+  main [class*="text-fuchsia-"],
+  main [class*="text-violet-"] {
+    color: var(--accent-calm) !important;
+  }
+  main [class*="bg-purple-"],
+  main [class*="bg-fuchsia-"],
+  main [class*="bg-violet-"] {
+    background-color: var(--accent-calm) !important;
+    color: #ffffff !important;
+    border-color: var(--accent-calm) !important;
+  }
+  main [class*="bg-purple-"]:hover,
+  main [class*="bg-fuchsia-"]:hover,
+  main [class*="bg-violet-"]:hover {
+    background-color: var(--accent-calm-hover) !important;
+  }
+
+  /* Reemplazar rojos oscuros y botones Suspender / Eliminar por Coral nítido */
+  main [class*="text-rose-"],
+  main [class*="text-red-"] {
+    color: var(--accent-danger) !important;
+    font-weight: 700 !important;
+  }
+  main button[class*="bg-rose-"],
+  main button[class*="bg-red-"] {
+    background-color: var(--accent-danger-bg) !important;
+    color: var(--accent-danger) !important;
+    border: 1px solid #eabec2 !important;
+  }
+  main button[class*="bg-rose-"]:hover,
+  main button[class*="bg-red-"]:hover {
+    background-color: var(--accent-danger) !important;
+    color: #ffffff !important;
+  }
+
+  /* Acentos Verde Salvia y Ámbar Miel */
+  main [class*="text-emerald-"],
+  main [class*="text-teal-"] {
+    color: #216b5d !important;
+  }
+  main [class*="text-amber-"],
+  main [class*="text-yellow-"] {
+    color: #a6651c !important;
+  }
+  main [class*="text-indigo-"],
+  main [class*="text-sky-"],
+  main [class*="text-blue-"] {
+    color: var(--accent-calm) !important;
+  }
+
+  /* Botones sólidos del panel principal siempre con texto blanco legible */
+  main button.bg-emerald-500,
+  main button.bg-emerald-600,
+  main button.bg-indigo-500,
+  main button.bg-blue-600,
+  main a.bg-emerald-500 {
+    background-color: var(--accent-sage) !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  main button.bg-emerald-500:hover,
+  main button.bg-emerald-600:hover,
+  main button.bg-indigo-500:hover {
+    background-color: var(--accent-sage-hover) !important;
+  }
+  main button.bg-amber-400,
+  main button.bg-amber-500 {
+    background-color: var(--accent-warm) !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  main button.bg-amber-400:hover,
+  main button.bg-amber-500:hover {
+    background-color: var(--accent-warm-hover) !important;
+  }
+
+  /* Botón secundario "+ Habilitar 1 Sesión Extra" con alto contraste */
+  main button[class*="bg-amber-500/"],
+  main button[class*="bg-amber-400/"] {
+    background-color: #fdf2e3 !important;
+    color: #9e5d17 !important;
+    border: 1px solid #e7c294 !important;
+    font-weight: 700 !important;
+  }
+  main button[class*="bg-amber-500/"]:hover,
+  main button[class*="bg-amber-400/"]:hover {
     background-color: var(--accent-warm) !important;
     color: #ffffff !important;
   }
-  .hover\:bg-amber-300:hover {
-    background-color: var(--accent-warm-hover) !important;
-  }
-  .text-amber-400,
-  .text-amber-300 {
-    color: #9e652b !important;
-  }
-  .bg-amber-500\/10,
-  .bg-amber-500\/15 {
-    background-color: #f6ebdd !important;
-  }
 
-  /* Acento crecimiento y calma (verde salvia) */
-  .bg-emerald-500 {
-    background-color: var(--accent-sage) !important;
-    color: #ffffff !important;
-  }
-  .hover\:bg-emerald-400:hover {
-    background-color: var(--accent-sage-hover) !important;
-  }
-  .text-emerald-400,
-  .text-emerald-300 {
-    color: #2c6e61 !important;
-  }
-  .bg-emerald-500\/10,
-  .bg-emerald-500\/15,
-  .bg-emerald-500\/20 {
-    background-color: #e4f1ee !important;
-  }
-
-  /* Acento reflexión (azul serenidad) */
-  .bg-indigo-500 {
-    background-color: var(--accent-calm) !important;
-    color: #ffffff !important;
-  }
-  .hover\:bg-indigo-400:hover {
-    background-color: var(--accent-calm-hover) !important;
-  }
-  .text-indigo-300,
-  .text-indigo-200 {
-    color: #36606d !important;
-  }
-  .bg-indigo-500\/20 {
-    background-color: #e3eef1 !important;
-  }
-
-  /* Acento alerta suave (hábitos freno / errores) */
-  .text-rose-300,
-  .text-rose-400 {
-    color: #a4414e !important;
-  }
-  .bg-rose-500\/15 {
-    background-color: #f9e6e8 !important;
-  }
-
-  /* Botón WhatsApp y botones primarios mantienen texto blanco legible */
-  button.bg-emerald-500,
-  button.bg-indigo-500,
-  button.bg-amber-400,
-  a.bg-emerald-500 {
-    color: #ffffff !important;
-  }
-
-  /* Campos de formulario y selector de calendario en modo claro */
-  input, select, textarea {
+  /* Insignias y campos de formulario limpios */
+  main input,
+  main select,
+  main textarea {
+    background-color: var(--bg-input) !important;
     color: var(--text-main) !important;
+    border: 1px solid var(--border-soft) !important;
     color-scheme: light !important;
   }
-  input::placeholder, textarea::placeholder {
-    color: #7c8f91 !important;
+  main input::placeholder,
+  main textarea::placeholder {
+    color: #7d9295 !important;
   }
-  input:focus, select:focus, textarea:focus {
+  main input:focus,
+  main select:focus,
+  main textarea:focus {
     border-color: var(--accent-sage) !important;
-    background-color: #ffffff !important;
-    box-shadow: 0 0 0 2px rgba(63, 132, 118, 0.18) !important;
+    box-shadow: 0 0 0 3px rgba(46, 125, 111, 0.14) !important;
+    outline: none !important;
+  }
+
+  /* 4. MENÚ IZQUIERDO OSCURO (VERDE PETRÓLEO PROFUNDO Y FRESCO) */
+  aside {
+    background: linear-gradient(180deg, #13282c 0%, #19353a 100%) !important;
+    border-right: 1px solid var(--sidebar-border) !important;
+    color: #eef5f4 !important;
+    box-shadow: 4px 0 20px rgba(19, 40, 44, 0.12) !important;
+  }
+  aside .text-white,
+  aside .text-slate-100,
+  aside .text-slate-200,
+  aside .text-slate-300 {
+    color: #e6f0ee !important;
+  }
+  aside .text-slate-400,
+  aside .text-slate-500 {
+    color: #9cb6b4 !important;
+  }
+  /* Encabezados de sección dentro del menú lateral */
+  aside [class*="text-emerald-"],
+  aside [class*="text-teal-"] {
+    color: #7fd1bf !important;
+  }
+  aside [class*="text-amber-"],
+  aside [class*="text-yellow-"] {
+    color: #f0bc74 !important;
+  }
+  aside [class*="text-purple-"],
+  aside [class*="text-indigo-"],
+  aside [class*="text-fuchsia-"] {
+    color: #a8d2dc !important;
+  }
+  /* Botones del menú izquierdo */
+  aside button,
+  aside a {
+    color: #e1ecea !important;
+    border-color: transparent !important;
+  }
+  aside button:hover,
+  aside a:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+  }
+  aside [class*="bg-slate-900"],
+  aside [class*="bg-slate-800"],
+  aside [class*="bg-slate-950"] {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  /* Botón activo destacado (Ámbar cálido con texto oscuro nítido) */
+  aside button.bg-amber-400,
+  aside button.bg-amber-500,
+  aside .bg-amber-400,
+  aside .bg-amber-500 {
+    background-color: #e8a855 !important;
+    color: #13282c !important;
+    font-weight: 800 !important;
+  }
+  /* Separadores y campo WhatsApp del sidebar */
+  aside [class*="border-slate-"],
+  aside hr {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  aside input {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color-scheme: dark !important;
+  }
+  aside input::placeholder {
+    color: #9bb5b3 !important;
   }
 </style>
 
