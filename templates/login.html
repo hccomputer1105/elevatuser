@@ -5,6 +5,126 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iniciar Sesión · ElevaTuVida | Método Cañongo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+
+<style id="coaching-theme">
+  /* === PALETA PSICOLOGÍA & COACHING: SERENIDAD & BIENESTAR === */
+  :root {
+    --bg-base: #0f1f21;
+    --bg-surface: #162b2e;
+    --bg-elevated: #1e373b;
+    --border-soft: #264549;
+    --text-main: #eef3f2;
+    --text-muted: #9eb5b3;
+    --accent-sage: #5ea396;
+    --accent-sage-hover: #70b8aa;
+    --accent-warm: #d9a066;
+    --accent-warm-hover: #e5b27c;
+  }
+
+  /* Fondos principales */
+  body,
+  .bg-slate-950,
+  .bg-slate-950\/70,
+  .bg-slate-950\/80,
+  .bg-slate-950\/90 {
+    background-color: var(--bg-base) !important;
+    color: var(--text-main) !important;
+  }
+
+  /* Tarjetas y contenedores */
+  .bg-slate-900,
+  .bg-slate-900\/50,
+  .bg-slate-900\/70,
+  .bg-slate-900\/90 {
+    background-color: var(--bg-surface) !important;
+  }
+
+  /* Inputs, selects y bloques internos */
+  .bg-slate-800,
+  .bg-slate-800\/80,
+  .bg-slate-800\/90 {
+    background-color: var(--bg-elevated) !important;
+  }
+
+  /* Bordes suaves */
+  .border-slate-800,
+  .border-slate-800\/80,
+  .border-slate-700 {
+    border-color: var(--border-soft) !important;
+  }
+
+  /* Gradientes suaves de encabezados */
+  .from-slate-900,
+  .via-slate-900 {
+    --tw-gradient-from: #162b2e !important;
+    --tw-gradient-stops: var(--tw-gradient-from), #1a3336, var(--tw-gradient-to) !important;
+  }
+  .from-indigo-950\/80 {
+    --tw-gradient-from: #183238 !important;
+  }
+  .to-emerald-950\/40,
+  .to-emerald-950\/30,
+  .to-purple-950\/60,
+  .to-amber-950\/40 {
+    --tw-gradient-to: #1f3c38 !important;
+  }
+
+  /* Acento cálido (arena dorada en lugar de amarillo intenso) */
+  .bg-amber-400 {
+    background-color: var(--accent-warm) !important;
+    color: #132224 !important;
+  }
+  .hover\:bg-amber-300:hover {
+    background-color: var(--accent-warm-hover) !important;
+  }
+  .text-amber-400,
+  .text-amber-300 {
+    color: #e4b582 !important;
+  }
+
+  /* Acento calma y crecimiento (verde salvia) */
+  .bg-emerald-500 {
+    background-color: var(--accent-sage) !important;
+    color: #0e1d1f !important;
+  }
+  .hover\:bg-emerald-400:hover {
+    background-color: var(--accent-sage-hover) !important;
+  }
+  .text-emerald-400,
+  .text-emerald-300 {
+    color: #82c4b7 !important;
+  }
+
+  /* Acento reflexión (azul serenidad en lugar de índigo eléctrico) */
+  .bg-indigo-500 {
+    background-color: #4f8591 !important;
+  }
+  .hover\:bg-indigo-400:hover {
+    background-color: #629aa6 !important;
+  }
+  .text-indigo-300,
+  .text-indigo-200 {
+    color: #9dc8d1 !important;
+  }
+
+  /* Textos secundarios más legibles y suaves */
+  .text-slate-400,
+  .text-slate-500 {
+    color: var(--text-muted) !important;
+  }
+  .text-slate-100,
+  .text-slate-200,
+  .text-slate-300 {
+    color: #dde7e5 !important;
+  }
+
+  /* Enfoque suave en campos de formulario */
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent-sage) !important;
+    box-shadow: 0 0 0 2px rgba(94, 163, 150, 0.2) !important;
+  }
+</style>
+
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
