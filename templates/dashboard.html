@@ -17,21 +17,26 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   
 <style id="coaching-theme">
-  /* === PALETA PSICOLOGÍA & COACHING: SERENIDAD & BIENESTAR === */
+  /* === MODO CLARO PSICOLOGÍA & COACHING: CALMA & CLARIDAD === */
   :root {
-    --bg-base: #0f1f21;
-    --bg-surface: #162b2e;
-    --bg-elevated: #1e373b;
-    --border-soft: #264549;
-    --text-main: #eef3f2;
-    --text-muted: #9eb5b3;
-    --accent-sage: #5ea396;
-    --accent-sage-hover: #70b8aa;
-    --accent-warm: #d9a066;
-    --accent-warm-hover: #e5b27c;
+    --bg-base: #f5f3ee;        /* Crema marfil muy suave */
+    --bg-surface: #ffffff;     /* Blanco limpio para tarjetas */
+    --bg-elevated: #eceae3;    /* Arena clara para inputs y bloques */
+    --border-soft: #d8d4c8;    /* Borde cálido sutil */
+    --text-main: #1d3235;      /* Petróleo oscuro (descanso visual) */
+    --text-secondary: #3a5255;
+    --text-muted: #64787a;
+    --accent-sage: #3f8476;    /* Verde salvia profundo */
+    --accent-sage-hover: #326e62;
+    --accent-warm: #c98a4b;    /* Terracota / arena cálida */
+    --accent-warm-hover: #b5773b;
+    --accent-calm: #4a7885;    /* Azul serenidad */
+    --accent-calm-hover: #3d6570;
+    color-scheme: light;
   }
 
   /* Fondos principales */
+  html,
   body,
   .bg-slate-950,
   .bg-slate-950\/70,
@@ -41,97 +46,158 @@
     color: var(--text-main) !important;
   }
 
-  /* Tarjetas y contenedores */
+  /* Tarjetas, barra lateral y contenedores */
   .bg-slate-900,
   .bg-slate-900\/50,
   .bg-slate-900\/70,
   .bg-slate-900\/90 {
     background-color: var(--bg-surface) !important;
+    box-shadow: 0 2px 10px rgba(29, 50, 53, 0.05);
   }
 
-  /* Inputs, selects y bloques internos */
+  /* Inputs, selects, textareas y cajas internas */
   .bg-slate-800,
   .bg-slate-800\/80,
   .bg-slate-800\/90 {
     background-color: var(--bg-elevated) !important;
   }
+  .hover\:bg-slate-800\/80:hover,
+  .hover\:bg-slate-700:hover {
+    background-color: #e2dfd5 !important;
+  }
 
   /* Bordes suaves */
   .border-slate-800,
   .border-slate-800\/80,
-  .border-slate-700 {
+  .border-slate-700,
+  .border-slate-600 {
     border-color: var(--border-soft) !important;
   }
-
-  /* Gradientes suaves de encabezados */
-  .from-slate-900,
-  .via-slate-900 {
-    --tw-gradient-from: #162b2e !important;
-    --tw-gradient-stops: var(--tw-gradient-from), #1a3336, var(--tw-gradient-to) !important;
+  .border-indigo-500\/30,
+  .border-emerald-500\/30,
+  .border-emerald-500\/40,
+  .border-amber-500\/30 {
+    border-color: rgba(63, 132, 118, 0.35) !important;
   }
+
+  /* Degradados de encabezados adaptados a modo claro */
+  .from-slate-900,
+  .via-slate-900,
   .from-indigo-950\/80 {
-    --tw-gradient-from: #183238 !important;
+    --tw-gradient-from: #ffffff !important;
+    --tw-gradient-stops: #ffffff, #f0f5f3, var(--tw-gradient-to) !important;
   }
   .to-emerald-950\/40,
-  .to-emerald-950\/30,
-  .to-purple-950\/60,
+  .to-emerald-950\/30 {
+    --tw-gradient-to: #e4f1ed !important;
+  }
+  .to-purple-950\/60 {
+    --tw-gradient-to: #e6eef1 !important;
+  }
   .to-amber-950\/40 {
-    --tw-gradient-to: #1f3c38 !important;
+    --tw-gradient-to: #f5ecdf !important;
+  }
+  .bg-indigo-950\/40,
+  .bg-amber-950\/30,
+  .bg-emerald-950\/30,
+  .bg-purple-950\/30 {
+    background-color: #eef3f1 !important;
   }
 
-  /* Acento cálido (arena dorada en lugar de amarillo intenso) */
+  /* Textos principales y secundarios con alto contraste */
+  .text-white,
+  .text-slate-100 {
+    color: var(--text-main) !important;
+  }
+  .text-slate-200,
+  .text-slate-300 {
+    color: var(--text-secondary) !important;
+  }
+  .text-slate-400,
+  .text-slate-500 {
+    color: var(--text-muted) !important;
+  }
+
+  /* Acento cálido (arena / terracota suave) */
   .bg-amber-400 {
     background-color: var(--accent-warm) !important;
-    color: #132224 !important;
+    color: #ffffff !important;
   }
   .hover\:bg-amber-300:hover {
     background-color: var(--accent-warm-hover) !important;
   }
   .text-amber-400,
   .text-amber-300 {
-    color: #e4b582 !important;
+    color: #9e652b !important;
+  }
+  .bg-amber-500\/10,
+  .bg-amber-500\/15 {
+    background-color: #f6ebdd !important;
   }
 
-  /* Acento calma y crecimiento (verde salvia) */
+  /* Acento crecimiento y calma (verde salvia) */
   .bg-emerald-500 {
     background-color: var(--accent-sage) !important;
-    color: #0e1d1f !important;
+    color: #ffffff !important;
   }
   .hover\:bg-emerald-400:hover {
     background-color: var(--accent-sage-hover) !important;
   }
   .text-emerald-400,
   .text-emerald-300 {
-    color: #82c4b7 !important;
+    color: #2c6e61 !important;
+  }
+  .bg-emerald-500\/10,
+  .bg-emerald-500\/15,
+  .bg-emerald-500\/20 {
+    background-color: #e4f1ee !important;
   }
 
-  /* Acento reflexión (azul serenidad en lugar de índigo eléctrico) */
+  /* Acento reflexión (azul serenidad) */
   .bg-indigo-500 {
-    background-color: #4f8591 !important;
+    background-color: var(--accent-calm) !important;
+    color: #ffffff !important;
   }
   .hover\:bg-indigo-400:hover {
-    background-color: #629aa6 !important;
+    background-color: var(--accent-calm-hover) !important;
   }
   .text-indigo-300,
   .text-indigo-200 {
-    color: #9dc8d1 !important;
+    color: #36606d !important;
+  }
+  .bg-indigo-500\/20 {
+    background-color: #e3eef1 !important;
   }
 
-  /* Textos secundarios más legibles y suaves */
-  .text-slate-400,
-  .text-slate-500 {
-    color: var(--text-muted) !important;
+  /* Acento alerta suave (hábitos freno / errores) */
+  .text-rose-300,
+  .text-rose-400 {
+    color: #a4414e !important;
   }
-  .text-slate-100,
-  .text-slate-200,
-  .text-slate-300 {
-    color: #dde7e5 !important;
+  .bg-rose-500\/15 {
+    background-color: #f9e6e8 !important;
   }
 
-  /* Enfoque suave en campos de formulario */
+  /* Botón WhatsApp y botones primarios mantienen texto blanco legible */
+  button.bg-emerald-500,
+  button.bg-indigo-500,
+  button.bg-amber-400,
+  a.bg-emerald-500 {
+    color: #ffffff !important;
+  }
+
+  /* Campos de formulario y selector de calendario en modo claro */
+  input, select, textarea {
+    color: var(--text-main) !important;
+    color-scheme: light !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #7c8f91 !important;
+  }
   input:focus, select:focus, textarea:focus {
     border-color: var(--accent-sage) !important;
-    box-shadow: 0 0 0 2px rgba(94, 163, 150, 0.2) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(63, 132, 118, 0.18) !important;
   }
 </style>
 
@@ -5222,7 +5288,7 @@
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">Fecha y Hora sugerida:</label>
-                  <input id="req-date" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none [color-scheme:dark]" />
+                  <input id="req-date" type="datetime-local" required class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none [color-scheme:light]" />
                 </div>
                 <div>
                   <label class="block text-[11px] text-slate-300 mb-1">Breve motivo de la sesión:</label>
