@@ -290,6 +290,24 @@
   }
 </style>
 
+
+<style id="fix-nav-and-hover">
+  #nav-habits,
+  #nav-autocoaching,
+  #nav-bitacora,
+  #nav-mirror {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+    text-align: left !important;
+  }
+  #ac-step-1 button:hover {
+    background-color: #e4f1ee !important;
+    border-color: #2e7d6f !important;
+  }
+</style>
+
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -2006,7 +2024,7 @@
       ></section>
     
       <!-- SECCIÓN: AUDITORÍA Y MEJORA DE HÁBITOS -->
-      <section id="tab-habits" class="tab-content hidden space-y-6">
+      <section id="tab-habits" class="tab-section {{ '' if user.role == 'alumno' else '' }} space-y-6 tab-content hidden">
         <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ingeniería del Comportamiento</span>
@@ -2072,7 +2090,7 @@
       <!-- ========================================================= -->
       <!-- SECCIÓN: AUTO-COACHING INTERACTIVO Y REENFOQUE            -->
       <!-- ========================================================= -->
-      <section id="tab-autocoaching" class="tab-content hidden space-y-6">
+      <section id="tab-autocoaching" class="tab-section {{ '' if user.role == 'alumno' else '' }} space-y-6 tab-content hidden">
         <div class="bg-gradient-to-r from-indigo-950/80 via-slate-900 to-purple-950/60 border border-indigo-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Acompañamiento Autoguiado · Método Cañongo</span>
@@ -2160,7 +2178,7 @@
       <!-- ========================================================= -->
       <!-- SECCIÓN: BITÁCORA ANALÍTICA Y RUEDA DE LA VIDA            -->
       <!-- ========================================================= -->
-      <section id="tab-bitacora" class="tab-content hidden space-y-6">
+      <section id="tab-bitacora" class="tab-section {{ '' if user.role == 'alumno' else '' }} space-y-6 tab-content hidden">
         <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/40 border border-amber-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Seguimiento Diario + Rueda de la Vida</span>
@@ -2262,7 +2280,7 @@
       <!-- ========================================================= -->
       <!-- SECCIÓN: EJERCICIO DEL ESPEJO PARA LA AUTOESTIMA          -->
       <!-- ========================================================= -->
-      <section id="tab-mirror" class="tab-content hidden space-y-6">
+      <section id="tab-mirror" class="tab-section {{ '' if user.role == 'alumno' else '' }} space-y-6 tab-content hidden">
         <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Ejercicio Guiado · Autoestima y Autocompasión</span>
@@ -2636,7 +2654,76 @@
              </div>
              <h2 style="margin-top:24px;">🎯 Plan de Enfoque: Tus 3 Áreas Prioritarias a Mejorar</h2>
              ${lowest3.map((item, i) => `<div class="card"><strong>Prioridad #${i + 1}: ${item.area} (${item.score}/10)</strong><br/>Acción recomendada: ${AREA_ADVICE[item.area]}</div>`).join("")}
-             <script>window.onload=()=>window.print();<\/script></body></html>
+             <script>window.onload=()=>window.print();<\/script>
+<script id="fix-tabs-override">
+  (function () {
+    const EXTRA_TABS = ["tab-habits", "tab-autocoaching", "tab-bitacora", "tab-mirror"];
+    const EXTRA_NAVS = ["nav-habits", "nav-autocoaching", "nav-bitacora", "nav-mirror"];
+
+    function hideAllExtraTabs() {
+      EXTRA_TABS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.style.display = "none";
+        }
+      });
+      document.querySelectorAll(".tab-content").forEach(el => {
+        if (EXTRA_TABS.includes(el.id)) {
+          el.classList.add("hidden");
+          el.style.display = "none";
+        }
+      });
+    }
+
+    const origShowTab = window.showTab;
+    window.showTab = function (tabName) {
+      const targetId = "tab-" + tabName;
+      if (EXTRA_TABS.includes(targetId)) {
+        // Ocultar todas las secciones dentro de <main>
+        document.querySelectorAll("main section").forEach(s => {
+          s.classList.add("hidden");
+          s.style.display = "none";
+        });
+        // Mostrar solo la sección elegida
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.classList.remove("hidden");
+          target.style.display = "block";
+        }
+        // Actualizar estado visual activo en los botones del sidebar
+        document.querySelectorAll("aside button").forEach(b => {
+          b.classList.remove("bg-amber-400", "text-slate-950", "font-extrabold");
+        });
+        const navBtn = document.getElementById("nav-" + tabName);
+        if (navBtn) {
+          navBtn.classList.add("bg-amber-400");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Si es una sección original, ocultar las 4 nuevas y restaurar las originales
+      hideAllExtraTabs();
+      document.querySelectorAll("main section").forEach(s => {
+        if (!EXTRA_TABS.includes(s.id)) s.style.display = "";
+      });
+      if (typeof origShowTab === "function") {
+        origShowTab(tabName);
+      }
+      EXTRA_NAVS.forEach(nid => {
+        const nb = document.getElementById(nid);
+        if (nb) nb.classList.remove("bg-amber-400");
+      });
+    };
+
+    // Al cargar la página, garantizar que las 4 nuevas estén ocultas
+    document.addEventListener("DOMContentLoaded", hideAllExtraTabs);
+    hideAllExtraTabs();
+  })();
+</script>
+
+</body></html>
            `);
            win.document.close();
          }
