@@ -8027,13 +8027,59 @@
 
   function renderProgram(prog) {
     const sections = Array.from(document.querySelectorAll("main section"));
+    const isCoach = (document.body.innerText || "").includes("ADMINISTRADOR · COACH");
+    const asideBtns = Array.from(document.querySelectorAll("aside button"));
+    const progAllowed = isCoach || asideBtns.some(b => {
+      const t = (b.textContent || "").toLowerCase();
+      if (prog.id === "dp") return t.includes("desarrollo personal");
+      if (prog.id === "org") return t.includes("organizacional");
+      if (prog.id === "pareja") return t.includes("pareja");
+      if (prog.id === "constelaciones") return t.includes("constelaciones");
+      if (prog.id === "jovenes") return t.includes("jóvenes") || t.includes("jovenes");
+      if (prog.id === "pnl") return t.includes("pnl");
+      return t.includes((prog.name || "").toLowerCase());
+    });
+
+    const oldHub = document.getElementById("luna-hub-" + prog.id);
+    const oldEx = document.getElementById("luna-ex-" + prog.id);
+
+    if (!progAllowed) {
+      if (oldHub) oldHub.remove();
+      if (oldEx) oldEx.remove();
+      return;
+    }
+
+    const isCitasSection = (el) => {
+      const t = el.textContent || "";
+      return t.includes("Solicitar Sesión de Coaching") || t.includes("Historial de tus solicitudes") || t.includes("TU PRÓXIMA SESIÓN 1 A 1");
+    };
+
+    const headingMatches = (el) => {
+      const heads = Array.from(el.querySelectorAll("h1, h2, h3")).map(h => (h.textContent || "").toLowerCase());
+      const pName = (prog.name || "").toLowerCase();
+      if (prog.id === "dp") return heads.some(h => h.includes("desarrollo personal"));
+      if (prog.id === "org") return heads.some(h => h.includes("organizacional"));
+      if (prog.id === "pareja") return heads.some(h => h.includes("pareja"));
+      if (prog.id === "constelaciones") return heads.some(h => h.includes("constelaciones"));
+      if (prog.id === "jovenes") return heads.some(h => h.includes("jóvenes") || h.includes("jovenes"));
+      if (prog.id === "pnl") return heads.some(h => h.includes("pnl") || h.includes("programación"));
+      return heads.some(h => h.includes(pName));
+    };
+
     const isVis = (el) => el && el.offsetParent !== null && !el.classList.contains("hidden");
-    const matching = sections.filter(s => prog.match(s));
-    const sec = matching.find(s => isVis(s))
-      || sections.find(s => s.dataset.lunaBound === prog.id && isVis(s))
-      || sections.find(s => s.dataset.lunaBound === prog.id)
-      || matching[0];
-    if (!sec) return;
+    const validSections = sections.filter(s => !isCitasSection(s));
+    const exactMatch = validSections.filter(s => headingMatches(s));
+    const fallbackMatch = validSections.filter(s => prog.match(s));
+    const sec = exactMatch.find(s => isVis(s))
+      || fallbackMatch.find(s => isVis(s))
+      || exactMatch[0]
+      || fallbackMatch[0];
+
+    if (!sec) {
+      if (oldHub && isCitasSection(oldHub.parentElement || document.body)) oldHub.remove();
+      if (oldEx && isCitasSection(oldEx.parentElement || document.body)) oldEx.remove();
+      return;
+    }
     sec.dataset.lunaBound = prog.id;
     sec.classList.add("luna-enhanced-section");
 
