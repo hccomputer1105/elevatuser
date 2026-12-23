@@ -658,6 +658,7 @@ async def coach_save_banner(request: Request, db: Session = Depends(get_db)):
             "theme": data.get("theme") or "emerald",     # emerald | amber | blue | dark
             "cta_text": (data.get("cta_text") or "").strip(),
             "cta_url": (data.get("cta_url") or "").strip(),
+            "image_url": (data.get("image_url") or "").strip(),
             "target_all": target_all,
             "target_user_ids": [] if target_all else target_user_ids,
             "start_date": (data.get("start_date") or "").strip(),  # YYYY-MM-DD

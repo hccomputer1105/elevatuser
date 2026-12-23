@@ -8610,6 +8610,13 @@
         closeBtn.addEventListener("click", () => dismissBanner(b, todayStr, card));
         right.appendChild(closeBtn);
 
+        if (b.image_url) {
+          const img = document.createElement("img");
+          img.src = b.image_url;
+          img.alt = b.title || "Imagen del banner";
+          img.style.cssText = "width:108px; height:76px; object-fit:cover; border-radius:0.75rem; border:1px solid rgba(0,0,0,0.08); flex-shrink:0; background:#ffffff;";
+          card.appendChild(img);
+        }
         card.appendChild(left);
         card.appendChild(right);
         container.appendChild(card);
@@ -8666,6 +8673,22 @@
           <div>
             <label class="ev-lbl">Mensaje *</label>
             <textarea id="ev-b-msg" class="ev-field" rows="2" placeholder="Escribe el tip, promoción o mensaje que verá el participante..." required></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.65rem; align-items:start;">
+            <div>
+              <label class="ev-lbl">Imagen opcional (subir archivo)</label>
+              <input type="file" id="ev-b-img-file" class="ev-field" accept="image/*" style="padding:0.35rem 0.5rem;">
+              <input type="hidden" id="ev-b-img-data" value="">
+            </div>
+            <div>
+              <label class="ev-lbl">O enlace de imagen (opcional)</label>
+              <input id="ev-b-img-url" class="ev-field" placeholder="https://.../imagen.jpg">
+            </div>
+            <div id="ev-b-img-preview-wrap" style="display:none; align-items:center; gap:0.5rem; padding-top:1.1rem;">
+              <img id="ev-b-img-preview" src="" alt="Vista previa" style="width:72px; height:52px; object-fit:cover; border-radius:0.5rem; border:1px solid #cddad6; background:#fff;">
+              <button type="button" id="ev-b-img-clear" style="padding:0.28rem 0.6rem; border-radius:0.5rem; border:1px solid #eabec2; background:#fbecee; color:#c44550; font-size:0.7rem; font-weight:700; cursor:pointer;">Quitar</button>
+            </div>
           </div>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.65rem;">
@@ -8733,6 +8756,67 @@
     });
 
     bg.querySelector("#ev-b-cancel-edit").addEventListener("click", resetForm);
+    const imgFileEl = bg.querySelector("#ev-b-img-file");
+    const imgUrlEl = bg.querySelector("#ev-b-img-url");
+    const imgDataEl = bg.querySelector("#ev-b-img-data");
+    const prevWrap = bg.querySelector("#ev-b-img-preview-wrap");
+    const prevImg = bg.querySelector("#ev-b-img-preview");
+
+    function updateImgPreview(src) {
+      if (src) {
+        prevImg.src = src;
+        prevWrap.style.display = "flex";
+      } else {
+        prevImg.src = "";
+        prevWrap.style.display = "none";
+      }
+    }
+
+    imgFileEl.addEventListener("change", () => {
+      const file = imgFileEl.files && imgFileEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const tmp = new Image();
+        tmp.onload = () => {
+          const maxW = 800;
+          let w = tmp.width, h = tmp.height;
+          if (w > maxW) {
+            h = Math.round((h * maxW) / w);
+            w = maxW;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(tmp, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          imgDataEl.value = dataUrl;
+          imgUrlEl.value = "";
+          updateImgPreview(dataUrl);
+        };
+        tmp.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    imgUrlEl.addEventListener("input", () => {
+      const u = imgUrlEl.value.trim();
+      if (u) {
+        imgDataEl.value = "";
+        imgFileEl.value = "";
+        updateImgPreview(u);
+      } else if (!imgDataEl.value) {
+        updateImgPreview("");
+      }
+    });
+
+    bg.querySelector("#ev-b-img-clear").addEventListener("click", () => {
+      imgFileEl.value = "";
+      imgUrlEl.value = "";
+      imgDataEl.value = "";
+      updateImgPreview("");
+    });
+
     bg.querySelector("#ev-banner-form").addEventListener("submit", saveBanner);
   }
 
@@ -8744,6 +8828,16 @@
     document.getElementById("ev-b-msg").value = "";
     document.getElementById("ev-b-cta-text").value = "";
     document.getElementById("ev-b-cta-url").value = "";
+    const _f = document.getElementById("ev-b-img-file");
+    const _u = document.getElementById("ev-b-img-url");
+    const _d = document.getElementById("ev-b-img-data");
+    const _pw = document.getElementById("ev-b-img-preview-wrap");
+    const _pi = document.getElementById("ev-b-img-preview");
+    if (_f) _f.value = "";
+    if (_u) _u.value = "";
+    if (_d) _d.value = "";
+    if (_pi) _pi.src = "";
+    if (_pw) _pw.style.display = "none";
     document.getElementById("ev-b-start").value = "";
     document.getElementById("ev-b-freq").value = "weekly";
     document.getElementById("ev-b-all").checked = true;
@@ -8787,6 +8881,7 @@
       const startTxt = b.start_date ? `Desde: ${b.start_date}` : "Inmediato";
 
       row.innerHTML = `
+        ${b.image_url ? `<img src="${escapeHtml(b.image_url)}" alt="" style="width:68px; height:48px; object-fit:cover; border-radius:0.55rem; border:1px solid #d5dfdc; flex-shrink:0; background:#fff;">` : ""}
         <div style="flex:1; min-width:220px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">
             <strong style="font-size:0.86rem; color:#13282c;">${escapeHtml(b.title)}</strong>
@@ -8813,6 +8908,24 @@
         document.getElementById("ev-b-msg").value = b.message || "";
         document.getElementById("ev-b-cta-text").value = b.cta_text || "";
         document.getElementById("ev-b-cta-url").value = b.cta_url || "";
+        const _eu = document.getElementById("ev-b-img-url");
+        const _ed = document.getElementById("ev-b-img-data");
+        const _ef = document.getElementById("ev-b-img-file");
+        const _epw = document.getElementById("ev-b-img-preview-wrap");
+        const _epi = document.getElementById("ev-b-img-preview");
+        const _img = b.image_url || "";
+        if (_ef) _ef.value = "";
+        if (_img.startsWith("data:")) {
+          if (_ed) _ed.value = _img;
+          if (_eu) _eu.value = "";
+        } else {
+          if (_ed) _ed.value = "";
+          if (_eu) _eu.value = _img;
+        }
+        if (_epi && _epw) {
+          _epi.src = _img;
+          _epw.style.display = _img ? "flex" : "none";
+        }
         document.getElementById("ev-b-start").value = b.start_date || "";
         document.getElementById("ev-b-freq").value = b.frequency || "weekly";
         document.getElementById("ev-b-all").checked = !!b.target_all;
@@ -8881,6 +8994,7 @@
       message: document.getElementById("ev-b-msg").value.trim(),
       cta_text: document.getElementById("ev-b-cta-text").value.trim(),
       cta_url: document.getElementById("ev-b-cta-url").value.trim(),
+      image_url: (document.getElementById("ev-b-img-data").value.trim() || document.getElementById("ev-b-img-url").value.trim()),
       start_date: document.getElementById("ev-b-start").value,
       frequency: document.getElementById("ev-b-freq").value,
       target_all: targetAll,
