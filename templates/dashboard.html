@@ -8134,6 +8134,7 @@
 })();
 </script>
 
+
 <script id="google-calendar-link-js">
 (function () {
   const GCAL_URL = "https://calendar.app.google/MwNMbE7qykuKhhxLA";
@@ -8152,29 +8153,43 @@
     const card = findSessionCard();
     if (!card) return;
 
-    // 1. Botón junto al campo de Fecha y Hora sugerida
-    if (!document.getElementById("btn-gcal-picker")) {
+    // 1. Aviso claro de 2 pasos encima del formulario
+    if (!document.getElementById("gcal-steps-banner")) {
       const dateInput = card.querySelector('input[type="datetime-local"], input[type="date"]');
-      if (dateInput && dateInput.parentElement) {
-        const gcalLink = document.createElement("a");
-        gcalLink.id = "btn-gcal-picker";
-        gcalLink.href = GCAL_URL;
-        gcalLink.target = "_blank";
-        gcalLink.rel = "noopener noreferrer";
-        gcalLink.style.cssText =
-          "display:inline-flex; align-items:center; justify-content:center; gap:0.35rem; " +
-          "margin-top:0.45rem; padding:0.38rem 0.7rem; border-radius:0.6rem; " +
-          "background:#e8f0fe; color:#1967d2; border:1px solid #c6dafc; " +
-          "font-size:0.72rem; font-weight:700; text-decoration:none; width:100%; " +
-          "transition:background 0.15s ease;";
-        gcalLink.textContent = "📅 Ver horarios disponibles en Google Calendar";
-        gcalLink.addEventListener("mouseenter", () => { gcalLink.style.background = "#d2e3fc"; });
-        gcalLink.addEventListener("mouseleave", () => { gcalLink.style.background = "#e8f0fe"; });
-        dateInput.parentElement.appendChild(gcalLink);
+      const formGrid = dateInput ? dateInput.closest("form") || dateInput.parentElement.parentElement : null;
+      if (formGrid && formGrid.parentElement) {
+        const banner = document.createElement("div");
+        banner.id = "gcal-steps-banner";
+        banner.style.cssText =
+          "display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; " +
+          "margin:0.75rem 0; padding:0.7rem 0.95rem; border-radius:0.85rem; " +
+          "background:#eef5ff; border:1px solid #c6dafc; color:#1b3135; font-size:0.78rem;";
+        banner.innerHTML =
+          `<div>
+            <strong style="color:#1967d2;">Cómo agendar tu sesión:</strong>
+            <span style="margin-left:0.35rem;"><strong>1)</strong> Elige tu hora libre en Google Calendar &nbsp;→&nbsp; <strong>2)</strong> Vuelve aquí, coloca esa misma fecha/hora y motivo, y pulsa <strong>Solicitar Sesión</strong>.</span>
+          </div>
+          <a href="${GCAL_URL}" target="_blank" rel="noopener noreferrer"
+             style="flex-shrink:0; display:inline-flex; align-items:center; gap:0.35rem; padding:0.42rem 0.85rem; border-radius:0.6rem; background:#1967d2; color:#ffffff; font-weight:700; font-size:0.74rem; text-decoration:none;">
+            📅 Paso 1: Abrir Google Calendar
+          </a>`;
+        formGrid.parentElement.insertBefore(banner, formGrid);
       }
     }
 
-    // 2. Acceso rápido dentro de la barra de cada solicitud en el historial
+    // 2. Nota rápida bajo el selector de fecha para confirmar sin confusión
+    if (!document.getElementById("gcal-date-hint")) {
+      const dateInput = card.querySelector('input[type="datetime-local"], input[type="date"]');
+      if (dateInput && dateInput.parentElement) {
+        const hint = document.createElement("div");
+        hint.id = "gcal-date-hint";
+        hint.style.cssText = "margin-top:0.35rem; font-size:0.69rem; color:#4f676a; font-weight:600;";
+        hint.textContent = "Paso 2: Copia aquí la fecha y hora que elegiste en Google Calendar.";
+        dateInput.parentElement.appendChild(hint);
+      }
+    }
+
+    // 3. Acceso rápido dentro de cada solicitud en el historial
     card.querySelectorAll(".student-session-bar").forEach((bar) => {
       if (bar.querySelector(".gcal-hist-link")) return;
       const a = document.createElement("a");
@@ -8185,7 +8200,7 @@
       a.style.cssText =
         "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; " +
         "background:#e8f0fe; color:#1967d2; border:1px solid #c6dafc; text-decoration:none;";
-      a.textContent = "📅 Google Calendar";
+      a.textContent = "📅 Reprogramar en Calendar";
       bar.insertBefore(a, bar.firstChild);
     });
   }
