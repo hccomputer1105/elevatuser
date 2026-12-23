@@ -8067,7 +8067,7 @@
       : (listWrap.tagName === "DIV" && /grid/.test(listWrap.className) ? Array.from(listWrap.children) : [listWrap]);
 
     items.forEach((item, idx) => {
-      if (item.dataset.sessionEnhanced === "3") return;
+      if (item.dataset.sessionEnhanced === "4") return;
       const txt = (item.innerText || item.textContent || "").trim();
       if (!txt || /aún no|sin solicitudes/i.test(txt)) return;
 
@@ -8090,7 +8090,21 @@
 
       const bar = document.createElement("div");
       bar.className = "student-session-bar";
-      bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:0.45rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #d5dfdc;";
+      bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.45rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #d5dfdc;";
+
+      const leftSlot = document.createElement("div");
+      leftSlot.style.cssText = "display:flex; align-items:center; gap:0.4rem;";
+      if (matchedReq && matchedReq.status === "attended") {
+        const doneTag = document.createElement("span");
+        doneTag.style.cssText = "background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; font-weight:800; padding:0.28rem 0.65rem; border-radius:0.55rem; font-size:0.72rem; display:inline-flex; align-items:center; gap:0.3rem;";
+        doneTag.textContent = "🏁 Solicitud ya atendida";
+        leftSlot.appendChild(doneTag);
+      }
+      bar.appendChild(leftSlot);
+
+      const rightSlot = document.createElement("div");
+      rightSlot.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem; margin-left:auto;";
+      bar.appendChild(rightSlot);
 
       const waLink = document.createElement("a");
       waLink.href = buildWaUrl(matchedReq ? matchedReq.topic : "", matchedReq ? matchedReq.preferred_date : "");
@@ -8098,7 +8112,7 @@
       waLink.rel = "noopener noreferrer";
       waLink.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#e8f5f1; color:#1f6b5d; border:1px solid #b8dbd2; text-decoration:none;";
       waLink.textContent = "💬 WhatsApp";
-      bar.appendChild(waLink);
+      rightSlot.appendChild(waLink);
 
       // Mostrar Modificar y Eliminar solo si aún no fue marcada como Atendida
       if (matchedReq && matchedReq.id && matchedReq.status !== "attended") {
@@ -8107,18 +8121,18 @@
         modBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; cursor:pointer;";
         modBtn.textContent = "✏️ Modificar";
         modBtn.addEventListener("click", () => modifySessionRequest(matchedReq, modBtn));
-        bar.appendChild(modBtn);
+        rightSlot.appendChild(modBtn);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#fbecee; color:#c44550; border:1px solid #eabec2; cursor:pointer;";
         delBtn.textContent = "🗑️ Eliminar";
         delBtn.addEventListener("click", () => deleteSessionRequest(matchedReq.id, delBtn));
-        bar.appendChild(delBtn);
+        rightSlot.appendChild(delBtn);
       }
 
       item.appendChild(bar);
-      item.dataset.sessionEnhanced = "3";
+      item.dataset.sessionEnhanced = "4";
     });
   }
 
@@ -8319,7 +8333,7 @@
         "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; " +
         "background:#e8f0fe; color:#1967d2; border:1px solid #c6dafc; text-decoration:none;";
       a.textContent = "📅 Reprogramar en Calendar";
-      bar.insertBefore(a, bar.firstChild);
+      const target = bar.children[1] || bar; target.insertBefore(a, target.firstChild);
     });
   }
 
