@@ -8164,6 +8164,33 @@
     }
   }
 
+  async function adminResetFreeSessions(studentId, btn) {
+    if (!studentId) return;
+    if (!confirm("¿Resetear el contador a 0 usadas (3 sesiones gratis disponibles) para este participante?")) return;
+    const origTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Reseteando...";
+    try {
+      const res = await fetch("/api/coach/reset-free-sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ student_id: studentId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo resetear el contador.");
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        return;
+      }
+      window.location.reload();
+    } catch (e) {
+      alert("Error de conexión al resetear las sesiones.");
+      btn.disabled = false;
+      btn.textContent = origTxt;
+    }
+  }
+
   async function enhanceAdminScheduledSessions() {
     const cards = document.querySelectorAll(".ap-card-wrapped");
     for (const card of cards) {
@@ -8184,6 +8211,25 @@
         if (!res.ok) continue;
         const data = await res.json();
         const studentId = data.student_id;
+
+        // Botón para resetear las 3 sesiones gratuitas junto a "+ Habilitar 1 Sesión Extra"
+        if (studentId && !sessBox.querySelector(".btn-reset-free-sessions")) {
+          const extraBtn = Array.from(sessBox.querySelectorAll("button")).find(b =>
+            (b.textContent || "").includes("Habilitar 1 Sesi")
+          );
+          if (extraBtn && extraBtn.parentElement) {
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "btn-reset-free-sessions";
+            resetBtn.style.cssText =
+              "background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; " +
+              "font-weight:700; padding:0.35rem 0.7rem; border-radius:0.55rem; " +
+              "font-size:0.72rem; cursor:pointer; margin-right:0.4rem;";
+            resetBtn.textContent = "↻ Resetear 3 gratis";
+            resetBtn.addEventListener("click", () => adminResetFreeSessions(studentId, resetBtn));
+            extraBtn.parentElement.insertBefore(resetBtn, extraBtn);
+          }
+        }
         const scheduled = (data.session_requests || []).filter(r => r.status === "approved" || r.status === "attended");
         if (!scheduled.length) continue;
 

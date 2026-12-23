@@ -385,8 +385,7 @@ async def student_request_session(request: Request, db: Session = Depends(get_db
         comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
         hist = json.loads(prog.sessions_history) if prog.sessions_history else []
 
-        approved_count = sum(1 for r in comm.get("session_requests", []) if r.get("status") == "approved")
-        used_count = max(int(comm.get("sessions_used", 0)), len(hist), approved_count)
+        used_count = int(comm.get("sessions_used", len(hist)))
         extra_credits = int(comm.get("extra_credits", 0))
         free_left = max(0, 3 - used_count)
         requires_payment = (free_left == 0 and extra_credits <= 0)
@@ -559,6 +558,32 @@ async def coach_manage_session_request(request: Request, db: Session = Depends(g
             "sessions_used": int(comm.get("sessions_used", len(hist))),
             "extra_credits": int(comm.get("extra_credits", 0))
         }
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/reset-free-sessions")
+async def coach_reset_free_sessions(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = int(data.get("student_id"))
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student_id).first()
+        if not prog:
+            prog = UserProgress(user_id=student_id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["sessions_used"] = 0
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "sessions_used": 0}
     except Exception as e:
         db.rollback()
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
