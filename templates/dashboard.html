@@ -295,7 +295,8 @@
   #nav-habits,
   #nav-autocoaching,
   #nav-bitacora,
-  #nav-mirror {
+  #nav-mirror,
+  #nav-pnl {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
@@ -662,6 +663,10 @@
             >
               🎓 Coaching para Jóvenes
             </button>
+          <button id="nav-pnl" onclick="showTab('pnl')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left text-sm font-semibold text-slate-300 hover:bg-slate-800/80 transition">
+            <span>🔮</span>
+            <span>PNL · Programación NL</span>
+          </button>
             {% endif %}
           </div>
           {% endif %}
@@ -2556,6 +2561,95 @@
           </div>
           <div id="mirror-21-grid" class="grid grid-cols-7 md:grid-cols-21 gap-1.5"></div>
           <div id="mirror-history-list" class="space-y-2 pt-3 border-t border-slate-800 text-xs"></div>
+        </div>
+      </section>
+
+    
+      <!-- ========================================================= -->
+      <!-- SECCIÓN: PROGRAMA DE PNL (PROGRAMACIÓN NEUROLINGÜÍSTICA)  -->
+      <!-- ========================================================= -->
+      <section id="tab-pnl" class="tab-content hidden space-y-6">
+        <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Programa de Coaching · Practitioner Guiado</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">🔮 PNL · Programación Neurolingüística</h2>
+            <p class="text-xs text-slate-400 mt-1">Reprograma patrones mentales, mejora tu comunicación y diseña estados emocionales de excelencia con 6 módulos prácticos.</p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-4 py-3 rounded-xl">
+            <div class="text-center">
+              <div id="pnl-progress-pct" class="text-2xl font-black text-emerald-400">0%</div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Avance del Programa</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ruta de los 6 Módulos Interactivos -->
+        <div id="pnl-modules-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <!-- Panel 1: Test Rápido de Canal Representacional (VAK) -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">👁️ Test Rápido VAK (Sistema Representacional)</h3>
+              <p class="text-xs text-slate-400">Descubre cómo procesas y comunicas mejor la información: Visual, Auditivo o Kinestésico.</p>
+            </div>
+            <span id="pnl-vak-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold">Sin evaluar</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="font-bold text-white">1. Cuando aprendes algo nuevo prefieres...</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak1" value="V" class="accent-emerald-500"> Ver diagramas o videos</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak1" value="A" class="accent-emerald-500"> Escuchar una explicación</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak1" value="K" class="accent-emerald-500"> Practicarlo directamente</label>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="font-bold text-white">2. En una conversación notas primero...</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak2" value="V" class="accent-emerald-500"> Gestos y expresión facial</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak2" value="A" class="accent-emerald-500"> Tono y ritmo de la voz</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak2" value="K" class="accent-emerald-500"> La energía o clima emocional</label>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="font-bold text-white">3. Cuando recuerdas un logro...</div>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak3" value="V" class="accent-emerald-500"> Ves la imagen clara</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak3" value="A" class="accent-emerald-500"> Recuerdas lo que te dijeron</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="vak3" value="K" class="accent-emerald-500"> Sientes la emoción en el cuerpo</label>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p id="pnl-vak-result" class="text-xs text-slate-400">Responde las 3 preguntas para ver tu perfil y recomendaciones de comunicación.</p>
+            <button type="button" onclick="calculateVakProfile()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold cursor-pointer">
+              Calcular mi Perfil VAK
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 2: Laboratorio de Reencuadre y Patrón Swish -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-sm font-extrabold text-white">🔄 Laboratorio Práctico: Reencuadre de Creencia y Patrón Swish</h3>
+          <form onsubmit="savePnlExercise(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">1. Creencia limitante o disparador automático</label>
+              <input id="pnl-limiting" type="text" required placeholder="Ej. 'Siempre me bloqueo cuando hablo en público'" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">2. Pregunta del Metamodelo (¿Qué evidencia real la contradice?)</label>
+              <input id="pnl-metamodel" type="text" required placeholder="Ej. ¿Siempre? ¿En qué ocasión sí me expresé con claridad?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-emerald-300 mb-1">3. Nuevo Reencuadre / Imagen de Recurso (Swish)</label>
+              <input id="pnl-reframe" type="text" required placeholder="Ej. Me visualizo respirando, con postura firme y voz serena" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-emerald-500/40 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-amber-300 mb-1">4. Anclaje físico o verbal elegido</label>
+              <input id="pnl-anchor" type="text" required placeholder="Ej. Unir pulgar e índice + inhalar profundo + frase 'Estoy listo'" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white outline-none focus:border-emerald-400" />
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-white font-extrabold text-xs cursor-pointer">
+                💾 Guardar Reprogramación en mi Bitácora PNL
+              </button>
+            </div>
+          </form>
+          <div id="pnl-exercises-list" class="space-y-2 pt-3 border-t border-slate-800 text-xs"></div>
         </div>
       </section>
 
@@ -6555,8 +6649,8 @@
   
 <script id="fix-tabs-override">
   (function () {
-    const EXTRA_TABS = ["tab-habits", "tab-autocoaching", "tab-bitacora", "tab-mirror"];
-    const EXTRA_NAVS = ["nav-habits", "nav-autocoaching", "nav-bitacora", "nav-mirror"];
+    const EXTRA_TABS = ["tab-habits", "tab-autocoaching", "tab-bitacora", "tab-mirror", "tab-pnl"];
+    const EXTRA_NAVS = ["nav-habits", "nav-autocoaching", "nav-bitacora", "nav-mirror", "nav-pnl"];
 
     function hideAllExtraTabs() {
       EXTRA_TABS.forEach(id => {
@@ -6881,5 +6975,183 @@
   });
 })();
 </script>
+
+
+<script id="pnl-program-script">
+  (function () {
+    const PNL_MODULES = [
+      {
+        id: "m1",
+        num: "Módulo 1",
+        title: "Fundamentos y Rapport",
+        desc: "El mapa no es el territorio, presuposiciones clave, calibración y sintonía verbal/no verbal.",
+        task: "Observa hoy la postura y ritmo de voz de 1 persona antes de responder."
+      },
+      {
+        id: "m2",
+        num: "Módulo 2",
+        title: "Sistemas Representacionales (VAK)",
+        desc: "Identifica canales Visual, Auditivo y Kinestésico para comunicarte con mayor claridad.",
+        task: "Completa el Test Rápido VAK de abajo."
+      },
+      {
+        id: "m3",
+        num: "Módulo 3",
+        title: "Metamodelo del Lenguaje",
+        desc: "Preguntas de precisión para desarmar generalizaciones, omisiones y creencias limitantes.",
+        task: "Cuestiona un pensamiento 'siempre/nunca' con evidencia real."
+      },
+      {
+        id: "m4",
+        num: "Módulo 4",
+        title: "Anclajes y Gestión de Estados",
+        desc: "Asocia un gesto o palabra a un estado emocional de calma, seguridad o enfoque.",
+        task: "Practica tu anclaje 3 veces en un momento de tranquilidad."
+      },
+      {
+        id: "m5",
+        num: "Módulo 5",
+        title: "Reencuadre y Patrón Swish",
+        desc: "Cambia el significado de una situación difícil y sustituye disparadores automáticos.",
+        task: "Registra 1 reencuadre en el Laboratorio Práctico."
+      },
+      {
+        id: "m6",
+        num: "Módulo 6",
+        title: "Objetivos Bien Formados y Disney",
+        desc: "Enfoque en positivo, evidencia sensorial, chequeo ecológico y roles Soñador/Realista/Crítico.",
+        task: "Define tu próximo objetivo en positivo y con primer paso concreto."
+      }
+    ];
+
+    let pnlState = { completed: [], vak: null, exercises: [] };
+    try {
+      if (typeof userCommitments !== "undefined" && userCommitments && userCommitments.pnl_program) {
+        pnlState = Object.assign(pnlState, userCommitments.pnl_program);
+      }
+    } catch (e) {}
+
+    async function persistPnl() {
+      try {
+        await fetch("/api/student/save-pnl", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pnl_program: pnlState })
+        });
+      } catch (e) {
+        console.error("Error guardando PNL:", e);
+      }
+    }
+
+    function renderPnl() {
+      const grid = document.getElementById("pnl-modules-grid");
+      const pctEl = document.getElementById("pnl-progress-pct");
+      const vakBadge = document.getElementById("pnl-vak-badge");
+      const vakRes = document.getElementById("pnl-vak-result");
+      const exList = document.getElementById("pnl-exercises-list");
+      if (!grid) return;
+
+      const doneCount = pnlState.completed.length;
+      if (pctEl) pctEl.textContent = Math.round((doneCount / PNL_MODULES.length) * 100) + "%";
+
+      grid.innerHTML = PNL_MODULES.map(m => {
+        const isDone = pnlState.completed.includes(m.id);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-900/90 border ${isDone ? "border-emerald-500/50" : "border-slate-800"} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">${m.num}</span>
+                <span class="text-[11px] font-bold ${isDone ? "text-emerald-400" : "text-slate-400"}">${isDone ? "✅ Completado" : "Pendiente"}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-white">${m.title}</h4>
+              <p class="text-xs text-slate-400 mt-1">${m.desc}</p>
+              <p class="text-[11px] text-amber-300 mt-2"><strong>Reto:</strong> ${m.task}</p>
+            </div>
+            <button type="button" onclick="window.togglePnlModule('${m.id}')" class="w-full py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              isDone
+                ? "bg-emerald-500 text-white border-emerald-500"
+                : "bg-slate-800 text-slate-200 border-slate-700 hover:border-emerald-400"
+            }">
+              ${isDone ? "Marcar como pendiente" : "Marcar módulo completado"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      if (pnlState.vak && vakBadge && vakRes) {
+        vakBadge.textContent = "Perfil dominante: " + pnlState.vak.label;
+        vakRes.textContent = pnlState.vak.tip;
+      }
+
+      if (exList) {
+        if (!pnlState.exercises.length) {
+          exList.innerHTML = `<p class="text-slate-400">Aún no has guardado ejercicios de reencuadre o anclaje.</p>`;
+        } else {
+          exList.innerHTML = pnlState.exercises.slice(0, 6).map(x => `
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">${x.date}</span>
+                <span class="text-[11px] text-amber-300 font-semibold">Anclaje: ${x.anchor}</span>
+              </div>
+              <div class="text-slate-400 line-through">${x.limiting}</div>
+              <div class="text-emerald-400 font-semibold">➔ ${x.reframe}</div>
+            </div>
+          `).join("");
+        }
+      }
+    }
+
+    window.togglePnlModule = async function (modId) {
+      if (pnlState.completed.includes(modId)) {
+        pnlState.completed = pnlState.completed.filter(id => id !== modId);
+      } else {
+        pnlState.completed.push(modId);
+      }
+      renderPnl();
+      await persistPnl();
+    };
+
+    window.calculateVakProfile = async function () {
+      const counts = { V: 0, A: 0, K: 0 };
+      ["vak1", "vak2", "vak3"].forEach(n => {
+        const checked = document.querySelector(`input[name="${n}"]:checked`);
+        if (checked) counts[checked.value]++;
+      });
+      if (counts.V + counts.A + counts.K < 3) {
+        return alert("Responde las 3 preguntas del Test VAK para calcular tu perfil.");
+      }
+      const winner = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+      const map = {
+        V: { label: "Visual", tip: "Aprendes mejor con imágenes, mapas mentales, colores y metas escritas a la vista." },
+        A: { label: "Auditivo", tip: "Aprendes mejor escuchando, explicando en voz alta y usando afirmaciones habladas." },
+        K: { label: "Kinestésico", tip: "Aprendes mejor practicando, con respiración consciente, movimiento y anclajes físicos." }
+      };
+      pnlState.vak = map[winner];
+      renderPnl();
+      await persistPnl();
+    };
+
+    window.savePnlExercise = async function (e) {
+      e.preventDefault();
+      const entry = {
+        id: "pnl_" + Date.now(),
+        date: new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }),
+        limiting: document.getElementById("pnl-limiting").value.trim(),
+        metamodel: document.getElementById("pnl-metamodel").value.trim(),
+        reframe: document.getElementById("pnl-reframe").value.trim(),
+        anchor: document.getElementById("pnl-anchor").value.trim()
+      };
+      pnlState.exercises.unshift(entry);
+      e.target.reset();
+      renderPnl();
+      await persistPnl();
+      alert("✅ Reprogramación PNL guardada correctamente.");
+    };
+
+    document.addEventListener("DOMContentLoaded", renderPnl);
+    renderPnl();
+  })();
+</script>
+
 </body>
 </html>
