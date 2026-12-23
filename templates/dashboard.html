@@ -813,6 +813,109 @@
     border-color: #2e7d6f !important;
   }
 </style>
+<style id="admin-banners-css">
+  #student-banners-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    width: 100%;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .ev-banner-card {
+    border-radius: 1rem;
+    padding: 0.9rem 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 6px 20px rgba(19, 40, 44, 0.08);
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .ev-banner-emerald { background: linear-gradient(135deg, #e8f5f1 0%, #d4eee6 100%); border-color: #9fd3c4; color: #133833; }
+  .ev-banner-amber   { background: linear-gradient(135deg, #fef6e4 0%, #fceac4 100%); border-color: #f0ca7d; color: #4e3410; }
+  .ev-banner-blue    { background: linear-gradient(135deg, #e8f2fc 0%, #d3e5fa 100%); border-color: #a9cdf5; color: #153459; }
+  .ev-banner-dark    { background: linear-gradient(135deg, #13282c 0%, #1e4248 100%); border-color: #2f5f66; color: #f1f7f6; }
+
+  .ev-banner-modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 29, 32, 0.6);
+    backdrop-filter: blur(3px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .ev-banner-modal-bg.open { display: flex; }
+  .ev-banner-modal {
+    background: #ffffff;
+    border-radius: 1.25rem;
+    width: 100%;
+    max-width: 920px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    color: #1b3135;
+  }
+  .ev-field {
+    width: 100%;
+    border: 1px solid #cddad6;
+    border-radius: 0.65rem;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.82rem;
+    background: #f8fbfa;
+    color: #1b3135;
+  }
+  .ev-lbl {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #4f676a;
+    margin-bottom: 0.25rem;
+  }
+  .ev-students-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.4rem;
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 0.6rem;
+    border: 1px solid #d5dfdc;
+    border-radius: 0.7rem;
+    background: #f8fbfa;
+  }
+  .ev-stu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.76rem;
+    background: #ffffff;
+    border: 1px solid #e1eae7;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  .ev-list-card {
+    border: 1px solid #d5dfdc;
+    border-radius: 0.85rem;
+    padding: 0.8rem 0.95rem;
+    background: #f8fbfa;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+  }
+</style>
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -8387,6 +8490,453 @@
     setTimeout(injectGoogleCalendarButtons, 350);
     const obs = new MutationObserver(() => setTimeout(injectGoogleCalendarButtons, 150));
     obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+<script id="admin-banners-js">
+(function () {
+  const FREQ_LABELS = {
+    once: "Una vez (fija)",
+    daily: "Diaria",
+    every3d: "Cada 3 días",
+    weekly: "1 vez por semana",
+    monthly: "Mensual"
+  };
+  const KIND_LABELS = {
+    tip: "💡 Tip informativo",
+    publicidad: "📢 Publicidad / Promo",
+    aviso: "📌 Aviso importante"
+  };
+
+  let adminBanners = [];
+  let adminStudents = [];
+
+  function isCoachView() {
+    const txt = document.body.innerText || "";
+    return txt.includes("Admin · Alumnos y Libros") || txt.includes("ADMINISTRADOR · COACH");
+  }
+
+  function getCycleKey(banner, todayStr) {
+    const d = new Date(todayStr + "T00:00:00");
+    const freq = banner.frequency || "weekly";
+    if (freq === "daily") return todayStr;
+    if (freq === "every3d") {
+      const days = Math.floor(d.getTime() / 86400000);
+      return "3d_" + Math.floor(days / 3);
+    }
+    if (freq === "weekly") {
+      const days = Math.floor(d.getTime() / 86400000);
+      return "wk_" + Math.floor(days / 7);
+    }
+    if (freq === "monthly") return todayStr.slice(0, 7);
+    return "once";
+  }
+
+  function isDismissed(banner, todayStr) {
+    try {
+      const key = "ev_banner_closed_" + banner.id;
+      return localStorage.getItem(key) === getCycleKey(banner, todayStr);
+    } catch (e) { return false; }
+  }
+
+  function dismissBanner(banner, todayStr, el) {
+    try {
+      localStorage.setItem("ev_banner_closed_" + banner.id, getCycleKey(banner, todayStr));
+    } catch (e) {}
+    if (el) el.remove();
+  }
+
+  // === VISTA PARTICIPANTE: MOSTRAR BANNERS ===
+  async function loadStudentBanners() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    try {
+      const res = await fetch("/api/student/banners");
+      if (!res.ok) return;
+      const data = await res.json();
+      const todayStr = data.today || new Date().toISOString().slice(0, 10);
+      const banners = (data.banners || []).filter(b => !isDismissed(b, todayStr));
+
+      let container = document.getElementById("student-banners-container");
+      if (!banners.length) {
+        if (container) container.remove();
+        return;
+      }
+      if (!container) {
+        container = document.createElement("div");
+        container.id = "student-banners-container";
+        main.insertBefore(container, main.firstChild);
+      }
+
+      container.innerHTML = "";
+      banners.forEach(b => {
+        const card = document.createElement("div");
+        const theme = b.theme || "emerald";
+        card.className = `ev-banner-card ev-banner-${theme}`;
+        const isDark = theme === "dark";
+
+        const left = document.createElement("div");
+        left.style.cssText = "flex:1; min-width:220px;";
+        left.innerHTML = `
+          <div style="font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; opacity:0.8; margin-bottom:0.15rem;">
+            ${KIND_LABELS[b.kind] || "💡 Tip"} · ${FREQ_LABELS[b.frequency] || ""}
+          </div>
+          <div style="font-size:0.95rem; font-weight:900; line-height:1.25;">${escapeHtml(b.title)}</div>
+          <div style="font-size:0.81rem; opacity:0.92; margin-top:0.2rem; line-height:1.4;">${escapeHtml(b.message)}</div>
+        `;
+
+        const right = document.createElement("div");
+        right.style.cssText = "display:flex; align-items:center; gap:0.45rem; flex-shrink:0;";
+        if (b.cta_url && b.cta_text) {
+          const a = document.createElement("a");
+          a.href = b.cta_url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.style.cssText = isDark
+            ? "padding:0.4rem 0.8rem; border-radius:0.6rem; background:#e8a855; color:#13282c; font-size:0.75rem; font-weight:800; text-decoration:none;"
+            : "padding:0.4rem 0.8rem; border-radius:0.6rem; background:#1b3135; color:#ffffff; font-size:0.75rem; font-weight:800; text-decoration:none;";
+          a.textContent = b.cta_text;
+          right.appendChild(a);
+        }
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.title = "Cerrar banner";
+        closeBtn.style.cssText = isDark
+          ? "padding:0.3rem 0.55rem; border-radius:0.5rem; background:rgba(255,255,255,0.12); color:#fff; border:none; cursor:pointer; font-size:0.8rem;"
+          : "padding:0.3rem 0.55rem; border-radius:0.5rem; background:rgba(0,0,0,0.08); color:inherit; border:none; cursor:pointer; font-size:0.8rem;";
+        closeBtn.textContent = "✕";
+        closeBtn.addEventListener("click", () => dismissBanner(b, todayStr, card));
+        right.appendChild(closeBtn);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        container.appendChild(card);
+      });
+    } catch (e) {}
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  // === PANEL ADMINISTRADOR: MODAL Y BOTÓN EN EL MENÚ ===
+  function ensureAdminModal() {
+    if (document.getElementById("ev-banner-modal-bg")) return;
+    const bg = document.createElement("div");
+    bg.id = "ev-banner-modal-bg";
+    bg.className = "ev-banner-modal-bg";
+    bg.innerHTML = `
+      <div class="ev-banner-modal">
+        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e1eae7; padding-bottom:0.8rem; margin-bottom:1rem;">
+          <div>
+            <h3 style="margin:0; font-size:1.1rem; font-weight:900; color:#13282c;">📢 Publicidad, Tips y Banners Programados</h3>
+            <div style="font-size:0.75rem; color:#627a7d;">Envía avisos o tips como banner a todos o solo a los participantes que elijas.</div>
+          </div>
+          <button type="button" id="ev-bm-close" style="background:#f1f5f4; border:1px solid #d5dfdc; border-radius:0.6rem; padding:0.35rem 0.7rem; font-weight:800; cursor:pointer; color:#1b3135;">✕ Cerrar</button>
+        </div>
+
+        <form id="ev-banner-form" style="display:flex; flex-direction:column; gap:0.75rem; background:#f4f8f7; border:1px solid #d5dfdc; border-radius:1rem; padding:1rem; margin-bottom:1.15rem;">
+          <input type="hidden" id="ev-b-id" value="">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.65rem;">
+            <div>
+              <label class="ev-lbl">Título del banner *</label>
+              <input id="ev-b-title" class="ev-field" placeholder="Ej. Tip de la semana: Respiración consciente" required>
+            </div>
+            <div>
+              <label class="ev-lbl">Tipo</label>
+              <select id="ev-b-kind" class="ev-field">
+                <option value="tip">💡 Tip informativo</option>
+                <option value="publicidad">📢 Publicidad / Promo</option>
+                <option value="aviso">📌 Aviso importante</option>
+              </select>
+            </div>
+            <div>
+              <label class="ev-lbl">Color del banner</label>
+              <select id="ev-b-theme" class="ev-field">
+                <option value="emerald">Verde suave</option>
+                <option value="amber">Dorado / Promo</option>
+                <option value="blue">Azul informativo</option>
+                <option value="dark">Oscuro elegante</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="ev-lbl">Mensaje *</label>
+            <textarea id="ev-b-msg" class="ev-field" rows="2" placeholder="Escribe el tip, promoción o mensaje que verá el participante..." required></textarea>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.65rem;">
+            <div>
+              <label class="ev-lbl">Texto botón (opcional)</label>
+              <input id="ev-b-cta-text" class="ev-field" placeholder="Ej. Ver más / Reservar">
+            </div>
+            <div>
+              <label class="ev-lbl">Enlace botón (opcional)</label>
+              <input id="ev-b-cta-url" class="ev-field" placeholder="https://...">
+            </div>
+            <div>
+              <label class="ev-lbl">Fecha de inicio (opcional)</label>
+              <input type="date" id="ev-b-start" class="ev-field">
+            </div>
+            <div>
+              <label class="ev-lbl">Frecuencia de envío</label>
+              <select id="ev-b-freq" class="ev-field">
+                <option value="weekly">1 vez por semana</option>
+                <option value="once">Una vez (fija)</option>
+                <option value="daily">Diaria</option>
+                <option value="every3d">Cada 3 días</option>
+                <option value="monthly">Mensual</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem;">
+            <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="ev-b-all" checked>
+              Enviar a <strong>todos los participantes</strong>
+            </label>
+            <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.8rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" id="ev-b-active" checked>
+              Activo / Visible
+            </label>
+          </div>
+
+          <div id="ev-b-students-wrap" style="display:none;">
+            <label class="ev-lbl">Selecciona los participantes que recibirán este banner:</label>
+            <div id="ev-b-students-box" class="ev-students-box"></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:flex-end;">
+            <button type="button" id="ev-b-cancel-edit" style="display:none; padding:0.48rem 0.9rem; border-radius:0.65rem; border:1px solid #cddad6; background:#fff; color:#4f676a; font-weight:700; font-size:0.8rem; cursor:pointer;">Cancelar edición</button>
+            <button type="submit" id="ev-b-submit" style="padding:0.48rem 1.15rem; border-radius:0.65rem; border:none; background:#2e7d6f; color:#fff; font-weight:800; font-size:0.8rem; cursor:pointer;">💾 Guardar y Programar Banner</button>
+          </div>
+        </form>
+
+        <div>
+          <strong style="font-size:0.88rem; color:#13282c;">📋 Publicidad y Tips creados</strong>
+          <div id="ev-b-list" style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.55rem;"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(bg);
+
+    bg.querySelector("#ev-bm-close").addEventListener("click", () => bg.classList.remove("open"));
+    bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+
+    const allChk = bg.querySelector("#ev-b-all");
+    const stuWrap = bg.querySelector("#ev-b-students-wrap");
+    allChk.addEventListener("change", () => {
+      stuWrap.style.display = allChk.checked ? "none" : "block";
+    });
+
+    bg.querySelector("#ev-b-cancel-edit").addEventListener("click", resetForm);
+    bg.querySelector("#ev-banner-form").addEventListener("submit", saveBanner);
+  }
+
+  function resetForm() {
+    document.getElementById("ev-b-id").value = "";
+    document.getElementById("ev-b-title").value = "";
+    document.getElementById("ev-b-kind").value = "tip";
+    document.getElementById("ev-b-theme").value = "emerald";
+    document.getElementById("ev-b-msg").value = "";
+    document.getElementById("ev-b-cta-text").value = "";
+    document.getElementById("ev-b-cta-url").value = "";
+    document.getElementById("ev-b-start").value = "";
+    document.getElementById("ev-b-freq").value = "weekly";
+    document.getElementById("ev-b-all").checked = true;
+    document.getElementById("ev-b-active").checked = true;
+    document.getElementById("ev-b-students-wrap").style.display = "none";
+    document.querySelectorAll(".ev-stu-chk").forEach(c => { c.checked = false; });
+    document.getElementById("ev-b-cancel-edit").style.display = "none";
+    document.getElementById("ev-b-submit").textContent = "💾 Guardar y Programar Banner";
+  }
+
+  function renderStudentsCheckboxes(selectedIds) {
+    const box = document.getElementById("ev-b-students-box");
+    if (!box) return;
+    if (!adminStudents.length) {
+      box.innerHTML = `<div style="font-size:0.75rem; color:#627a7d;">No hay participantes registrados.</div>`;
+      return;
+    }
+    const selSet = new Set((selectedIds || []).map(Number));
+    box.innerHTML = adminStudents.map(s => `
+      <label class="ev-stu-item">
+        <input type="checkbox" class="ev-stu-chk" value="${s.id}" ${selSet.has(Number(s.id)) ? "checked" : ""}>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(s.email)}">${escapeHtml(s.name)}</span>
+      </label>
+    `).join("");
+  }
+
+  function renderBannersList() {
+    const list = document.getElementById("ev-b-list");
+    if (!list) return;
+    if (!adminBanners.length) {
+      list.innerHTML = `<div style="font-size:0.78rem; color:#627a7d; padding:0.75rem; text-align:center; background:#f8fbfa; border-radius:0.75rem; border:1px dashed #cddad6;">Aún no has creado ningún tip ni anuncio.</div>`;
+      return;
+    }
+    list.innerHTML = "";
+    adminBanners.forEach(b => {
+      const row = document.createElement("div");
+      row.className = "ev-list-card";
+      const targetTxt = b.target_all
+        ? "Todos los participantes"
+        : `${(b.target_user_ids || []).length} participante(s)`;
+      const startTxt = b.start_date ? `Desde: ${b.start_date}` : "Inmediato";
+
+      row.innerHTML = `
+        <div style="flex:1; min-width:220px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem;">
+            <strong style="font-size:0.86rem; color:#13282c;">${escapeHtml(b.title)}</strong>
+            <span style="font-size:0.66rem; font-weight:800; padding:0.15rem 0.45rem; border-radius:999px; background:${b.active ? "#e4f5ef" : "#f1f3f4"}; color:${b.active ? "#1f6b5d" : "#6b7280"};">
+              ${b.active ? "● Activo" : "○ Pausado"}
+            </span>
+          </div>
+          <div style="font-size:0.75rem; color:#4f676a; margin:0.2rem 0;">${escapeHtml(b.message)}</div>
+          <div style="font-size:0.69rem; color:#627a7d; font-weight:700;">
+            ${KIND_LABELS[b.kind] || b.kind} · ${FREQ_LABELS[b.frequency] || b.frequency} · ${startTxt} · Para: ${targetTxt}
+          </div>
+        </div>
+        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+          <button type="button" class="ev-edit-btn" style="padding:0.32rem 0.65rem; border-radius:0.55rem; background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; font-size:0.72rem; font-weight:700; cursor:pointer;">✏️ Modificar</button>
+          <button type="button" class="ev-del-btn" style="padding:0.32rem 0.65rem; border-radius:0.55rem; background:#fbecee; color:#c44550; border:1px solid #eabec2; font-size:0.72rem; font-weight:700; cursor:pointer;">🗑️ Eliminar</button>
+        </div>
+      `;
+
+      row.querySelector(".ev-edit-btn").addEventListener("click", () => {
+        document.getElementById("ev-b-id").value = b.id || "";
+        document.getElementById("ev-b-title").value = b.title || "";
+        document.getElementById("ev-b-kind").value = b.kind || "tip";
+        document.getElementById("ev-b-theme").value = b.theme || "emerald";
+        document.getElementById("ev-b-msg").value = b.message || "";
+        document.getElementById("ev-b-cta-text").value = b.cta_text || "";
+        document.getElementById("ev-b-cta-url").value = b.cta_url || "";
+        document.getElementById("ev-b-start").value = b.start_date || "";
+        document.getElementById("ev-b-freq").value = b.frequency || "weekly";
+        document.getElementById("ev-b-all").checked = !!b.target_all;
+        document.getElementById("ev-b-active").checked = b.active !== false;
+        document.getElementById("ev-b-students-wrap").style.display = b.target_all ? "none" : "block";
+        renderStudentsCheckboxes(b.target_user_ids || []);
+        document.getElementById("ev-b-cancel-edit").style.display = "inline-block";
+        document.getElementById("ev-b-submit").textContent = "💾 Actualizar Banner";
+        document.querySelector(".ev-banner-modal").scrollTop = 0;
+      });
+
+      row.querySelector(".ev-del-btn").addEventListener("click", async () => {
+        if (!confirm(`¿Eliminar "${b.title}"?`)) return;
+        const res = await fetch("/api/coach/banners/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: b.id })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          adminBanners = data.banners || [];
+          renderBannersList();
+          loadStudentBanners();
+        } else {
+          alert(data.error || "No se pudo eliminar.");
+        }
+      });
+
+      list.appendChild(row);
+    });
+  }
+
+  async function openAdminModal() {
+    ensureAdminModal();
+    document.getElementById("ev-banner-modal-bg").classList.add("open");
+    try {
+      const res = await fetch("/api/coach/banners");
+      const data = await res.json();
+      if (res.ok) {
+        adminBanners = data.banners || [];
+        adminStudents = data.students || [];
+        renderStudentsCheckboxes([]);
+        renderBannersList();
+      } else {
+        alert(data.error || "Error cargando banners.");
+      }
+    } catch (e) {
+      alert("Error de conexión al cargar Publicidad y Tips.");
+    }
+  }
+
+  async function saveBanner(e) {
+    e.preventDefault();
+    const targetAll = document.getElementById("ev-b-all").checked;
+    const selectedIds = Array.from(document.querySelectorAll(".ev-stu-chk:checked")).map(c => Number(c.value));
+    if (!targetAll && !selectedIds.length) {
+      alert("Selecciona al menos un participante o marca 'Enviar a todos los participantes'.");
+      return;
+    }
+
+    const payload = {
+      id: document.getElementById("ev-b-id").value,
+      title: document.getElementById("ev-b-title").value.trim(),
+      kind: document.getElementById("ev-b-kind").value,
+      theme: document.getElementById("ev-b-theme").value,
+      message: document.getElementById("ev-b-msg").value.trim(),
+      cta_text: document.getElementById("ev-b-cta-text").value.trim(),
+      cta_url: document.getElementById("ev-b-cta-url").value.trim(),
+      start_date: document.getElementById("ev-b-start").value,
+      frequency: document.getElementById("ev-b-freq").value,
+      target_all: targetAll,
+      target_user_ids: selectedIds,
+      active: document.getElementById("ev-b-active").checked
+    };
+
+    const btn = document.getElementById("ev-b-submit");
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/coach/banners/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        adminBanners = data.banners || [];
+        resetForm();
+        renderBannersList();
+        loadStudentBanners();
+      } else {
+        alert(data.error || "No se pudo guardar el banner.");
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function injectAdminSidebarButton() {
+    if (!isCoachView() || document.getElementById("nav-admin-banners")) return;
+    const sidebar = document.querySelector("aside");
+    if (!sidebar) return;
+    const adminBtn = Array.from(sidebar.querySelectorAll("button")).find(b =>
+      (b.textContent || "").includes("Admin · Alumnos y Libros")
+    );
+    if (!adminBtn || !adminBtn.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.id = "nav-admin-banners";
+    btn.type = "button";
+    btn.className = adminBtn.className.replace(/bg-\[?#[a-fA-F0-9]+\]?|text-slate-9\d\d|font-extrabold/g, "");
+    btn.style.cssText = "width:100%; display:flex; align-items:center; gap:0.5rem; padding:0.5rem 0.75rem; border-radius:0.65rem; font-size:0.78rem; font-weight:700; color:#e6f4f1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); margin-top:0.3rem; cursor:pointer; text-align:left;";
+    btn.innerHTML = `<span>📢</span><span>Publicidad y Tips</span>`;
+    btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(232,168,85,0.22)"; });
+    btn.addEventListener("mouseleave", () => { btn.style.background = "rgba(255,255,255,0.06)"; });
+    btn.addEventListener("click", openAdminModal);
+
+    adminBtn.parentElement.insertBefore(btn, adminBtn.nextSibling);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      injectAdminSidebarButton();
+      loadStudentBanners();
+    }, 300);
   });
 })();
 </script>

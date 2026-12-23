@@ -589,6 +589,149 @@ async def coach_reset_free_sessions(request: Request, db: Session = Depends(get_
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === APARTADO ADMIN: PUBLICIDAD, TIPS Y BANNERS PROGRAMADOS ===
+def _get_coach_progress(db: Session, coach_user=None):
+    if coach_user is None:
+        coach_user = db.query(User).filter(User.role == "coach").first()
+    if not coach_user:
+        return None, {}
+    prog = db.query(UserProgress).filter(UserProgress.user_id == coach_user.id).first()
+    if not prog:
+        prog = UserProgress(user_id=coach_user.id, active_commitments="{}", sessions_history="[]")
+        db.add(prog)
+        db.commit()
+        db.refresh(prog)
+    comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+    return prog, comm
+
+
+@app.get("/api/coach/banners")
+async def coach_get_banners(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        _, comm = _get_coach_progress(db, user)
+        banners = comm.get("admin_banners", [])
+        students_q = db.query(User).filter(User.role != "coach").all()
+        students = [
+            {
+                "id": s.id,
+                "name": getattr(s, "full_name", "") or s.email,
+                "email": s.email
+            }
+            for s in students_q
+        ]
+        return {"status": "ok", "banners": banners, "students": students}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/banners/save")
+async def coach_save_banner(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        title = (data.get("title") or "").strip()
+        message = (data.get("message") or "").strip()
+        if not title or not message:
+            return JSONResponse({"error": "El título y el mensaje son obligatorios."}, status_code=400)
+
+        import uuid
+        from datetime import datetime as dt_now
+
+        prog, comm = _get_coach_progress(db, user)
+        banners = comm.get("admin_banners", [])
+        banner_id = str(data.get("id") or "").strip()
+
+        target_all = bool(data.get("target_all", True))
+        raw_ids = data.get("target_user_ids") or []
+        target_user_ids = [int(x) for x in raw_ids if str(x).isdigit()]
+
+        record = {
+            "id": banner_id or str(uuid.uuid4())[:8],
+            "title": title,
+            "message": message,
+            "kind": data.get("kind") or "tip",          # tip | publicidad | aviso
+            "theme": data.get("theme") or "emerald",     # emerald | amber | blue | dark
+            "cta_text": (data.get("cta_text") or "").strip(),
+            "cta_url": (data.get("cta_url") or "").strip(),
+            "target_all": target_all,
+            "target_user_ids": [] if target_all else target_user_ids,
+            "start_date": (data.get("start_date") or "").strip(),  # YYYY-MM-DD
+            "frequency": data.get("frequency") or "weekly",        # once | daily | every3d | weekly | monthly
+            "active": bool(data.get("active", True)),
+            "updated_at": dt_now.now().strftime("%d/%m/%Y %H:%M")
+        }
+
+        if banner_id:
+            found = False
+            for i, b in enumerate(banners):
+                if str(b.get("id")) == banner_id:
+                    banners[i] = record
+                    found = True
+                    break
+            if not found:
+                banners.insert(0, record)
+        else:
+            banners.insert(0, record)
+
+        comm["admin_banners"] = banners
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "banner": record, "banners": banners}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/banners/delete")
+async def coach_delete_banner(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        banner_id = str(data.get("id") or "").strip()
+
+        prog, comm = _get_coach_progress(db, user)
+        banners = comm.get("admin_banners", [])
+        comm["admin_banners"] = [b for b in banners if str(b.get("id")) != banner_id]
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "banners": comm["admin_banners"]}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/student/banners")
+async def student_get_banners(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        from datetime import date as dt_date
+        today_str = dt_date.today().isoformat()
+
+        _, comm = _get_coach_progress(db)
+        all_banners = comm.get("admin_banners", [])
+        visible = []
+        for b in all_banners:
+            if not b.get("active", True):
+                continue
+            start_d = (b.get("start_date") or "").strip()
+            if start_d and start_d > today_str:
+                continue
+            if b.get("target_all", True) or user.id in (b.get("target_user_ids") or []):
+                visible.append(b)
+        return {"status": "ok", "today": today_str, "banners": visible}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
