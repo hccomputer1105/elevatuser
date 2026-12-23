@@ -419,6 +419,87 @@ async def student_request_session(request: Request, db: Session = Depends(get_db
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+@app.get("/api/student/my-sessions")
+async def student_my_sessions(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        return {
+            "status": "ok",
+            "session_requests": comm.get("session_requests", []),
+            "sessions_used": int(comm.get("sessions_used", 0)),
+            "extra_credits": int(comm.get("extra_credits", 0))
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/student/update-session-request")
+async def student_update_session_request(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        req_id = str(data.get("req_id") or "")
+        new_date = (data.get("preferred_date") or "").strip()
+        new_notes = (data.get("notes") or "").strip()
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            return JSONResponse({"error": "Progreso no encontrado"}, status_code=404)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        reqs = comm.get("session_requests", [])
+        updated = False
+        for r in reqs:
+            if str(r.get("id")) == req_id:
+                if new_date:
+                    r["preferred_date"] = new_date
+                    if r.get("status") == "approved":
+                        comm["next_date"] = new_date
+                if new_notes != "":
+                    r["notes"] = new_notes
+                updated = True
+                break
+
+        if not updated:
+            return JSONResponse({"error": "Solicitud no encontrada"}, status_code=404)
+
+        comm["session_requests"] = reqs
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok"}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/coach/student-sessions")
+async def coach_student_sessions(request: Request, email: str = "", db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        student = db.query(User).filter(User.email == email.strip()).first()
+        if not student:
+            return JSONResponse({"error": "Participante no encontrado"}, status_code=404)
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        return {
+            "status": "ok",
+            "student_id": student.id,
+            "name": getattr(student, "full_name", "") or student.email,
+            "session_requests": comm.get("session_requests", []),
+            "next_date": comm.get("next_date", "")
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:

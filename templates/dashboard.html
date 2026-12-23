@@ -7890,18 +7890,31 @@
 })();
 </script>
 
+
 <script id="student-session-actions-js">
 (function () {
-  // === CONFIGURA AQUÍ EL WHATSAPP DEL ADMIN / COACH (sin + ni espacios) ===
+  // === WHATSAPP DEL ADMIN / COACH (sin + ni espacios) ===
   const ADMIN_WHATSAPP = "584120000000";
+  let cachedMySessions = null;
+  let fetchingMySessions = false;
 
-  function getSessionRequests() {
+  async function fetchMySessions() {
+    if (cachedMySessions !== null || fetchingMySessions) return cachedMySessions || [];
+    fetchingMySessions = true;
     try {
-      if (typeof userCommitments !== "undefined" && userCommitments && Array.isArray(userCommitments.session_requests)) {
-        return userCommitments.session_requests;
+      const res = await fetch("/api/student/my-sessions");
+      if (res.ok) {
+        const data = await res.json();
+        cachedMySessions = Array.isArray(data.session_requests) ? data.session_requests : [];
+      } else {
+        cachedMySessions = [];
       }
-    } catch (e) {}
-    return [];
+    } catch (e) {
+      cachedMySessions = [];
+    } finally {
+      fetchingMySessions = false;
+    }
+    return cachedMySessions;
   }
 
   function findSessionCard() {
@@ -7924,7 +7937,6 @@
   async function deleteSessionRequest(reqId, btn) {
     if (!reqId) return;
     if (!confirm("¿Seguro que deseas eliminar esta solicitud de sesión?")) return;
-    const origText = btn.textContent;
     btn.disabled = true;
     btn.textContent = "Eliminando...";
     try {
@@ -7937,22 +7949,57 @@
       if (!res.ok) {
         alert(data.error || "No se pudo eliminar la solicitud.");
         btn.disabled = false;
-        btn.textContent = origText;
+        btn.textContent = "🗑️ Eliminar";
         return;
       }
       window.location.reload();
     } catch (err) {
       alert("Error de conexión al eliminar la solicitud.");
       btn.disabled = false;
-      btn.textContent = origText;
+      btn.textContent = "🗑️ Eliminar";
     }
   }
 
-  function enhanceStudentSessions() {
+  async function modifySessionRequest(reqObj, btn) {
+    if (!reqObj || !reqObj.id) return;
+    const currentDate = reqObj.preferred_date || "";
+    const newDate = prompt("Nueva fecha y hora (ej. 2026-12-26T15:00 o escribe la nueva fecha):", currentDate);
+    if (newDate === null) return;
+    const newNotes = prompt("Actualizar motivo de la sesión (opcional):", reqObj.notes || "");
+    if (newNotes === null) return;
+
+    btn.disabled = true;
+    btn.textContent = "Guardando...";
+    try {
+      const res = await fetch("/api/student/update-session-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          req_id: reqObj.id,
+          preferred_date: newDate.trim(),
+          notes: newNotes.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo modificar la cita.");
+        btn.disabled = false;
+        btn.textContent = "✏️ Modificar";
+        return;
+      }
+      window.location.reload();
+    } catch (err) {
+      alert("Error de conexión al modificar la cita.");
+      btn.disabled = false;
+      btn.textContent = "✏️ Modificar";
+    }
+  }
+
+  async function enhanceStudentSessions() {
     const card = findSessionCard();
     if (!card) return;
 
-    // 1. Botón de WhatsApp directo con el Admin en la cabecera de la tarjeta
+    // 1. Botón WhatsApp junto a "Solicitar Sesión Gratuita"
     if (!document.getElementById("btn-wa-admin-session")) {
       const formBtn = card.querySelector("button[type='submit']") || Array.from(card.querySelectorAll("button")).find(b => /Solicitar Sesi/i.test(b.textContent || ""));
       if (formBtn && formBtn.parentElement) {
@@ -7961,61 +8008,127 @@
         waBtn.href = buildWaUrl("", "");
         waBtn.target = "_blank";
         waBtn.rel = "noopener noreferrer";
-        waBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold transition cursor-pointer";
+        waBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-extrabold transition cursor-pointer";
         waBtn.style.cssText = "background:#25a366; color:#ffffff; text-decoration:none; margin-right:0.5rem;";
         waBtn.textContent = "💬 WhatsApp con el Coach";
         formBtn.parentElement.insertBefore(waBtn, formBtn);
       }
     }
 
-    // 2. Botones "Eliminar" y "WhatsApp" en cada tarjeta del Historial de solicitudes
-    const reqs = getSessionRequests();
+    // 2. Traer solicitudes reales desde el backend para tener IDs exactos
+    const reqs = await fetchMySessions();
     const histTitle = Array.from(card.querySelectorAll("div, p, h4, span")).find(el => (el.textContent || "").trim() === "Historial de tus solicitudes:");
     if (!histTitle || !histTitle.nextElementSibling) return;
 
     const listWrap = histTitle.nextElementSibling;
     const items = listWrap.children.length === 1 && listWrap.children[0].classList.contains("grid")
       ? Array.from(listWrap.children[0].children)
-      : (listWrap.tagName === "DIV" && /rounded/.test(listWrap.className) ? [listWrap] : Array.from(listWrap.children));
+      : (listWrap.tagName === "DIV" && /grid/.test(listWrap.className) ? Array.from(listWrap.children) : [listWrap]);
 
     items.forEach((item, idx) => {
-      if (item.dataset.sessionEnhanced === "1") return;
+      if (item.dataset.sessionEnhanced === "2") return;
       const txt = (item.innerText || item.textContent || "").trim();
       if (!txt || /aún no|sin solicitudes/i.test(txt)) return;
 
-      // Buscar el ID correspondiente en userCommitments.session_requests
-      let matchedReq = reqs.find(r => r.topic && txt.includes(r.topic) && (!r.preferred_date || txt.includes(r.preferred_date.slice(0, 10))));
+      // Limpiar barra previa si existía
+      const oldBar = item.querySelector(".student-session-bar");
+      if (oldBar) oldBar.remove();
+
+      // Emparejar por fecha (día/hora) o posición
+      let matchedReq = reqs.find(r => {
+        if (!r.preferred_date) return false;
+        const hhmm = (r.preferred_date.match(/(\d{2}:\d{2})/) || [])[1];
+        return hhmm && txt.includes(hhmm);
+      });
       if (!matchedReq && reqs[idx]) matchedReq = reqs[idx];
-      if (!matchedReq && reqs.length === 1) matchedReq = reqs[0];
 
       const bar = document.createElement("div");
-      bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:0.5rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #d5dfdc;";
+      bar.className = "student-session-bar";
+      bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:0.45rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #d5dfdc;";
 
       const waLink = document.createElement("a");
       waLink.href = buildWaUrl(matchedReq ? matchedReq.topic : "", matchedReq ? matchedReq.preferred_date : "");
       waLink.target = "_blank";
       waLink.rel = "noopener noreferrer";
-      waLink.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.7rem; border-radius:0.55rem; background:#e8f5f1; color:#1f6b5d; border:1px solid #b8dbd2; text-decoration:none;";
-      waLink.textContent = "💬 Consultar por WhatsApp";
+      waLink.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#e8f5f1; color:#1f6b5d; border:1px solid #b8dbd2; text-decoration:none;";
+      waLink.textContent = "💬 WhatsApp";
       bar.appendChild(waLink);
 
       if (matchedReq && matchedReq.id) {
+        const modBtn = document.createElement("button");
+        modBtn.type = "button";
+        modBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; cursor:pointer;";
+        modBtn.textContent = "✏️ Modificar";
+        modBtn.addEventListener("click", () => modifySessionRequest(matchedReq, modBtn));
+        bar.appendChild(modBtn);
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
-        delBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.7rem; border-radius:0.55rem; background:#fbecee; color:#c44550; border:1px solid #eabec2; cursor:pointer;";
-        delBtn.textContent = "🗑️ Eliminar solicitud";
+        delBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#fbecee; color:#c44550; border:1px solid #eabec2; cursor:pointer;";
+        delBtn.textContent = "🗑️ Eliminar";
         delBtn.addEventListener("click", () => deleteSessionRequest(matchedReq.id, delBtn));
         bar.appendChild(delBtn);
       }
 
       item.appendChild(bar);
-      item.dataset.sessionEnhanced = "1";
+      item.dataset.sessionEnhanced = "2";
     });
   }
 
+  // === PANEL ADMIN: MOSTRAR CITAS PROGRAMADAS EN CADA PARTICIPANTE ===
+  async function enhanceAdminScheduledSessions() {
+    const cards = document.querySelectorAll(".ap-card-wrapped");
+    for (const card of cards) {
+      if (card.dataset.adminSchedLoaded === "1") continue;
+      const email = (card.dataset.apEmail || "").trim();
+      if (!email) continue;
+
+      const body = card.querySelector(".ap-details-body") || card;
+      const sessBox = Array.from(body.querySelectorAll("div")).find(d => {
+        const t = d.textContent || "";
+        return t.includes("Sesiones 30 min:") && d.children.length >= 2 && d.children.length <= 5;
+      });
+      if (!sessBox) continue;
+
+      card.dataset.adminSchedLoaded = "1";
+      try {
+        const res = await fetch("/api/coach/student-sessions?email=" + encodeURIComponent(email));
+        if (!res.ok) continue;
+        const data = await res.json();
+        const approved = (data.session_requests || []).filter(r => r.status === "approved");
+        if (!approved.length) continue;
+
+        const wrap = document.createElement("div");
+        wrap.className = "admin-scheduled-list";
+        wrap.style.cssText = "margin-top:0.65rem; padding-top:0.55rem; border-top:1px dashed #b8d3cf; display:flex; flex-direction:column; gap:0.4rem;";
+        wrap.innerHTML = `<div style="font-size:0.72rem; font-weight:800; color:#1f6b5d;">📅 Citas programadas / aprobadas (${approved.length}):</div>` +
+          approved.map(r => `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem; background:#ffffff; border:1px solid #cce3dc; border-radius:0.6rem; padding:0.45rem 0.65rem; font-size:0.73rem;">
+              <div>
+                <strong style="color:#1b3135;">${r.topic || "Sesión de Coaching"}</strong>
+                <span style="color:#627a7d; margin-left:0.4rem;">· ${r.preferred_date || "Fecha por definir"}</span>
+                ${r.notes ? `<div style="color:#4f676a; font-size:0.7rem;">Motivo: ${r.notes}</div>` : ""}
+              </div>
+              <span style="background:#e8f5f1; color:#1f6b5d; font-weight:700; padding:0.15rem 0.5rem; border-radius:999px; font-size:0.68rem;">✅ Agendada</span>
+            </div>
+          `).join("");
+        sessBox.appendChild(wrap);
+      } catch (e) {}
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(enhanceStudentSessions, 250);
-    const obs = new MutationObserver(() => setTimeout(enhanceStudentSessions, 100));
+    setTimeout(() => {
+      enhanceStudentSessions();
+      enhanceAdminScheduledSessions();
+    }, 300);
+
+    const obs = new MutationObserver(() => {
+      setTimeout(() => {
+        enhanceStudentSessions();
+        enhanceAdminScheduledSessions();
+      }, 150);
+    });
     obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
