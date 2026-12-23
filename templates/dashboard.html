@@ -8133,5 +8133,69 @@
   });
 })();
 </script>
+
+<script id="google-calendar-link-js">
+(function () {
+  const GCAL_URL = "https://calendar.app.google/MwNMbE7qykuKhhxLA";
+
+  function findSessionCard() {
+    const headings = document.querySelectorAll("main h2, main h3, main h4");
+    for (const h of headings) {
+      if ((h.textContent || "").includes("Solicitar Sesión de Coaching")) {
+        return h.closest(".rounded-2xl") || h.parentElement.parentElement;
+      }
+    }
+    return null;
+  }
+
+  function injectGoogleCalendarButtons() {
+    const card = findSessionCard();
+    if (!card) return;
+
+    // 1. Botón junto al campo de Fecha y Hora sugerida
+    if (!document.getElementById("btn-gcal-picker")) {
+      const dateInput = card.querySelector('input[type="datetime-local"], input[type="date"]');
+      if (dateInput && dateInput.parentElement) {
+        const gcalLink = document.createElement("a");
+        gcalLink.id = "btn-gcal-picker";
+        gcalLink.href = GCAL_URL;
+        gcalLink.target = "_blank";
+        gcalLink.rel = "noopener noreferrer";
+        gcalLink.style.cssText =
+          "display:inline-flex; align-items:center; justify-content:center; gap:0.35rem; " +
+          "margin-top:0.45rem; padding:0.38rem 0.7rem; border-radius:0.6rem; " +
+          "background:#e8f0fe; color:#1967d2; border:1px solid #c6dafc; " +
+          "font-size:0.72rem; font-weight:700; text-decoration:none; width:100%; " +
+          "transition:background 0.15s ease;";
+        gcalLink.textContent = "📅 Ver horarios disponibles en Google Calendar";
+        gcalLink.addEventListener("mouseenter", () => { gcalLink.style.background = "#d2e3fc"; });
+        gcalLink.addEventListener("mouseleave", () => { gcalLink.style.background = "#e8f0fe"; });
+        dateInput.parentElement.appendChild(gcalLink);
+      }
+    }
+
+    // 2. Acceso rápido dentro de la barra de cada solicitud en el historial
+    card.querySelectorAll(".student-session-bar").forEach((bar) => {
+      if (bar.querySelector(".gcal-hist-link")) return;
+      const a = document.createElement("a");
+      a.className = "gcal-hist-link";
+      a.href = GCAL_URL;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.style.cssText =
+        "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; " +
+        "background:#e8f0fe; color:#1967d2; border:1px solid #c6dafc; text-decoration:none;";
+      a.textContent = "📅 Google Calendar";
+      bar.insertBefore(a, bar.firstChild);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectGoogleCalendarButtons, 350);
+    const obs = new MutationObserver(() => setTimeout(injectGoogleCalendarButtons, 150));
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
