@@ -485,6 +485,290 @@
     background: #ffffff;
   }
 </style>
+<style id="dp-upgrade-css">
+  /* Ajustar ancho limpio y quitar espacio muerto a la izquierda en Desarrollo Personal */
+  .dp-enhanced-section {
+    width: 100% !important;
+    max-width: 1180px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+  }
+
+  /* Contenedor principal de la mejora */
+  #dp-coach-hub {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    #dp-coach-hub {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+
+  /* Tarjeta del Asistente Virtual Animado */
+  .dp-assistant-card {
+    background: linear-gradient(135deg, #13282c 0%, #1d4045 100%) !important;
+    color: #ffffff !important;
+    border-radius: 1.25rem;
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    box-shadow: 0 10px 28px rgba(19, 40, 44, 0.16);
+    border: 1px solid #2b545a;
+    position: relative;
+    overflow: hidden;
+  }
+  .dp-assistant-card::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(127, 209, 191, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Avatar SVG Animado */
+  .dp-avatar-wrap {
+    flex-shrink: 0;
+    width: 82px;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: dpFloat 3.4s ease-in-out infinite;
+  }
+  .dp-avatar-halo {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(127, 209, 191, 0.45), rgba(232, 168, 85, 0.12));
+    animation: dpPulse 2.6s ease-in-out infinite;
+  }
+  .dp-avatar-wrap.dp-cheer {
+    animation: dpCheer 0.65s ease-in-out 2;
+  }
+  .dp-eye {
+    transform-origin: center;
+    animation: dpBlink 4.2s infinite;
+  }
+
+  @keyframes dpFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes dpPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.65; }
+    50% { transform: scale(1.14); opacity: 1; }
+  }
+  @keyframes dpBlink {
+    0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+    48% { transform: scaleY(0.12); }
+  }
+  @keyframes dpCheer {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.12) rotate(-6deg); }
+    75% { transform: scale(1.12) rotate(6deg); }
+  }
+
+  .dp-bubble {
+    flex: 1;
+    min-width: 0;
+  }
+  .dp-assistant-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f0bc74 !important;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dp-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5eead4;
+    display: inline-block;
+    box-shadow: 0 0 8px #5eead4;
+  }
+  .dp-assistant-msg {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #eef6f4 !important;
+    margin: 0 0 0.7rem 0;
+  }
+  .dp-assistant-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .dp-act-btn {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dp-act-btn:hover {
+    background: #e8a855 !important;
+    color: #13282c !important;
+    border-color: #e8a855 !important;
+  }
+
+  /* Tarjeta de Estatus Actual y Avance */
+  .dp-status-card {
+    background: #ffffff !important;
+    border: 1px solid #d5dfdc;
+    border-radius: 1.25rem;
+    padding: 1.15rem 1.3rem;
+    box-shadow: 0 4px 16px rgba(19, 40, 44, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .dp-status-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .dp-level-pill {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: #e4f1ee;
+    color: #1f6b5d !important;
+    border: 1px solid #b8dbd2;
+  }
+  .dp-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    text-align: center;
+  }
+  .dp-metric-box {
+    background: #f4f7f6;
+    border: 1px solid #e2eae7;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.35rem;
+  }
+  .dp-metric-val {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #1b3135 !important;
+    line-height: 1.2;
+  }
+  .dp-metric-lbl {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #627a7d !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .dp-prog-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #e7eeec;
+    overflow: hidden;
+  }
+  .dp-prog-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2e7d6f 0%, #5ea396 60%, #e8a855 100%);
+    transition: width 0.6s ease;
+  }
+
+  /* Bloque de Ejercicios Guiados de Mejora */
+  #dp-exercises-panel {
+    background: #ffffff !important;
+    border: 1px solid #d5dfdc;
+    border-radius: 1.25rem;
+    padding: 1.15rem 1.35rem;
+    margin-top: 1.1rem;
+    box-shadow: 0 4px 16px rgba(19, 40, 44, 0.05);
+  }
+  .dp-ex-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .dp-ex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+  }
+  .dp-ex-card {
+    border: 1px solid #d9e3e0;
+    background: #f8fbfa;
+    border-radius: 0.9rem;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.6rem;
+    transition: all 0.15s ease;
+  }
+  .dp-ex-card.dp-done {
+    background: #e8f5f1;
+    border-color: #2e7d6f;
+  }
+  .dp-ex-area {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #9e652b !important;
+    letter-spacing: 0.04em;
+  }
+  .dp-ex-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #1b3135 !important;
+    margin-top: 0.15rem;
+  }
+  .dp-ex-desc {
+    font-size: 0.75rem;
+    color: #4f676a !important;
+    line-height: 1.38;
+  }
+  .dp-ex-btn {
+    width: 100%;
+    font-size: 0.73rem;
+    font-weight: 800;
+    padding: 0.42rem 0.6rem;
+    border-radius: 0.65rem;
+    border: 1px solid #cfe0dc;
+    background: #ffffff;
+    color: #1f6b5d !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dp-ex-card.dp-done .dp-ex-btn {
+    background: #2e7d6f !important;
+    color: #ffffff !important;
+    border-color: #2e7d6f !important;
+  }
+</style>
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -7153,5 +7437,309 @@
   })();
 </script>
 
+
+<script id="dp-upgrade-js">
+(function () {
+  const STORAGE_KEY = "elevatuvida_dp_tracker_v1";
+  const EXERCISES = [
+    {
+      id: "ex_cuerpo",
+      area: "Cuerpo y Energía",
+      title: "Reinicio de 10 minutos",
+      desc: "Camina 10 min sin celular, bebe 1 vaso grande de agua y estira hombros y cuello antes de tu próxima actividad."
+    },
+    {
+      id: "ex_emocional",
+      area: "Gestión Emocional",
+      title: "Pausa 4-4-6 + Etiquetado",
+      desc: "Inhala 4s, sostén 4s, exhala 6s tres veces y nombra exactamente qué emoción sientes sin juzgarla."
+    },
+    {
+      id: "ex_resultados",
+      area: "Logro de Resultados",
+      title: "Una sola roca prioritaria",
+      desc: "Elige 1 sola acción clave que mueva tu meta hoy y protégela durante 25 minutos sin distracciones."
+    },
+    {
+      id: "ex_familia",
+      area: "Familia y Vínculos",
+      title: "Mensaje de conexión real",
+      desc: "Envía hoy un mensaje o audio de agradecimiento sincero a una persona importante de tu círculo."
+    },
+    {
+      id: "ex_profesion",
+      area: "Profesión / Negocio",
+      title: "Reencuadre de próximo nivel",
+      desc: "Escribe 1 habilidad que, si la mejoras un 10% este mes, multiplicará tus resultados actuales."
+    }
+  ];
+
+  function loadTracker() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { baselinePct: null, completed: [], history: [] };
+  }
+
+  function saveTracker(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function findDpSection() {
+    const sections = document.querySelectorAll("main section");
+    for (const sec of sections) {
+      const txt = sec.textContent || "";
+      if (txt.includes("Desarrollo Personal Ontológico") || txt.includes("15 Enemigos y Brecha")) {
+        return sec;
+      }
+    }
+    return null;
+  }
+
+  function readLiveStats(section) {
+    const txt = section.innerText || section.textContent || "";
+    const pctMatch = txt.match(/(\d{1,3})\s*%/);
+    const pct = pctMatch ? Math.min(100, Math.max(0, parseInt(pctMatch[1], 10))) : 0;
+
+    // Leer puntuaciones de las 5 áreas (ej. "Cuerpo y Energía ... 2/10")
+    const areas = [
+      "Cuerpo y Energía",
+      "Gestión Emocional",
+      "Logro de Resultados",
+      "Familia y Vínculos",
+      "Profesión / Negocio"
+    ];
+    const domainScores = [];
+    areas.forEach(a => {
+      const rx = new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s\\S]{0,60}?(\\d{1,2})\\s*\\/\\s*10", "i");
+      const m = txt.match(rx);
+      if (m) {
+        domainScores.push({ name: a, score: parseInt(m[1], 10) });
+      }
+    });
+
+    domainScores.sort((a, b) => a.score - b.score);
+    const lowest = domainScores[0] || null;
+    const highest = domainScores[domainScores.length - 1] || null;
+    return { pct, domainScores, lowest, highest };
+  }
+
+  function getLevelLabel(pct) {
+    if (pct >= 85) return "🏆 Maestría en Acción";
+    if (pct >= 65) return "🌱 Observador Consciente";
+    if (pct >= 40) return "🚀 En Transformación";
+    return "✨ Despertando";
+  }
+
+  function cheerAvatar() {
+    const av = document.querySelector(".dp-avatar-wrap");
+    if (!av) return;
+    av.classList.remove("dp-cheer");
+    void av.offsetWidth;
+    av.classList.add("dp-cheer");
+  }
+
+  function buildAssistantMsg(stats, tracker, customMsg) {
+    if (customMsg) return customMsg;
+    const done = tracker.completed.length;
+    if (stats.lowest) {
+      return `¡Hola! Soy Lumi, tu asistente de coaching. Tu avance general está en <strong>${stats.pct}%</strong> y llevas <strong>${done}/${EXERCISES.length}</strong> retos de mejora. Hoy te sugiero enfocarte primero en <strong>${stats.lowest.name} (${stats.lowest.score}/10)</strong> para equilibrar tu crecimiento.`;
+    }
+    return `¡Hola! Soy Lumi, tu asistente de coaching. Tu avance actual es de <strong>${stats.pct}%</strong>. Completa los micro-ejercicios de abajo para fortalecer tus hábitos y elevar tu transformación.`;
+  }
+
+  function renderDpUpgrade() {
+    const section = findDpSection();
+    if (!section) return;
+    section.classList.add("dp-enhanced-section");
+
+    const tracker = loadTracker();
+    const stats = readLiveStats(section);
+    if (tracker.baselinePct === null && stats.pct > 0) {
+      tracker.baselinePct = stats.pct;
+      saveTracker(tracker);
+    }
+
+    // 1. Insertar Hub (Asistente Virtual + Estatus Actual)
+    let hub = document.getElementById("dp-coach-hub");
+    if (!hub) {
+      hub = document.createElement("div");
+      hub.id = "dp-coach-hub";
+      hub.innerHTML = `
+        <div class="dp-assistant-card">
+          <div class="dp-avatar-wrap" aria-label="Asistente virtual Lumi">
+            <div class="dp-avatar-halo"></div>
+            <svg width="72" height="72" viewBox="0 0 80 80" style="position:relative; z-index:2;">
+              <defs>
+                <linearGradient id="lumiGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#7fd1bf"/>
+                  <stop offset="100%" stop-color="#2e7d6f"/>
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="30" fill="url(#lumiGrad)" stroke="#d9f5ee" stroke-width="2.5"/>
+              <rect x="20" y="29" width="40" height="22" rx="11" fill="#13282c"/>
+              <circle class="dp-eye" cx="32" cy="40" r="3.6" fill="#7fd1bf"/>
+              <circle class="dp-eye" cx="48" cy="40" r="3.6" fill="#7fd1bf"/>
+              <path d="M35 45 Q40 49 45 45" stroke="#f0bc74" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <circle cx="40" cy="8" r="4" fill="#f0bc74"/>
+              <line x1="40" y1="12" x2="40" y2="10" stroke="#d9f5ee" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="dp-bubble">
+            <div class="dp-assistant-tag"><span class="dp-online-dot"></span> Lumi · Asistente Virtual de Coaching</div>
+            <p id="dp-assistant-text" class="dp-assistant-msg"></p>
+            <div class="dp-assistant-actions">
+              <button type="button" class="dp-act-btn" id="dp-btn-tip">💡 Dame un consejo ahora</button>
+              <button type="button" class="dp-act-btn" id="dp-btn-go-ex">🎯 Ir a ejercicios de mejora</button>
+              <button type="button" class="dp-act-btn" id="dp-btn-refresh">↻ Actualizar mi estatus</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-status-card">
+          <div class="dp-status-top">
+            <strong style="font-size:0.86rem; color:#1b3135;">📊 Tu Estatus y Avance</strong>
+            <span id="dp-level-badge" class="dp-level-pill"></span>
+          </div>
+          <div class="dp-metrics-row">
+            <div class="dp-metric-box">
+              <div id="dp-m-pct" class="dp-metric-val">0%</div>
+              <div class="dp-metric-lbl">Avance Hoy</div>
+            </div>
+            <div class="dp-metric-box">
+              <div id="dp-m-delta" class="dp-metric-val">+0%</div>
+              <div class="dp-metric-lbl">Vs. Inicio</div>
+            </div>
+            <div class="dp-metric-box">
+              <div id="dp-m-ex" class="dp-metric-val">0/5</div>
+              <div class="dp-metric-lbl">Retos Listos</div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#627a7d; font-weight:700; margin-bottom:0.3rem;">
+              <span>Progreso hacia tu Maestría Personal</span>
+              <span id="dp-bar-lbl">0%</span>
+            </div>
+            <div class="dp-prog-track"><div id="dp-prog-fill" class="dp-prog-fill"></div></div>
+          </div>
+        </div>
+      `;
+      section.insertBefore(hub, section.firstChild);
+
+      hub.querySelector("#dp-btn-tip").addEventListener("click", () => {
+        cheerAvatar();
+        const cur = readLiveStats(section);
+        const tips = [
+          cur.lowest
+            ? `Un paso de 5 minutos en <strong>${cur.lowest.name}</strong> hoy vale más que un plan perfecto para el próximo mes.`
+            : "Elige una sola pequeña acción hoy y cúmplela antes de dormir.",
+          "La diferencia entre saber y transformar está en practicar: marca 1 reto abajo cuando lo completes.",
+          "Respira profundo: cada vez que observas tus patrones sin juzgarte, ya estás elevando tu nivel de conciencia."
+        ];
+        const msg = tips[Math.floor(Math.random() * tips.length)];
+        document.getElementById("dp-assistant-text").innerHTML = msg;
+      });
+
+      hub.querySelector("#dp-btn-go-ex").addEventListener("click", () => {
+        const panel = document.getElementById("dp-exercises-panel");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        cheerAvatar();
+      });
+
+      hub.querySelector("#dp-btn-refresh").addEventListener("click", () => {
+        renderDpUpgrade();
+        cheerAvatar();
+      });
+    }
+
+    // Actualizar datos en vivo
+    const delta = tracker.baselinePct !== null ? (stats.pct - tracker.baselinePct) : 0;
+    const deltaTxt = (delta >= 0 ? "+" : "") + delta + "%";
+    document.getElementById("dp-assistant-text").innerHTML = buildAssistantMsg(stats, tracker);
+    document.getElementById("dp-level-badge").textContent = getLevelLabel(stats.pct);
+    document.getElementById("dp-m-pct").textContent = stats.pct + "%";
+    document.getElementById("dp-m-delta").textContent = deltaTxt;
+    document.getElementById("dp-m-ex").textContent = `${tracker.completed.length}/${EXERCISES.length}`;
+    document.getElementById("dp-bar-lbl").textContent = stats.pct + "%";
+    document.getElementById("dp-prog-fill").style.width = stats.pct + "%";
+
+    // 2. Insertar Panel de Ejercicios de Mejora al final de la sección
+    let exPanel = document.getElementById("dp-exercises-panel");
+    if (!exPanel) {
+      exPanel = document.createElement("div");
+      exPanel.id = "dp-exercises-panel";
+      section.appendChild(exPanel);
+    }
+
+    exPanel.innerHTML = `
+      <div class="dp-ex-header">
+        <div>
+          <strong style="font-size:0.95rem; color:#1b3135;">🎯 Ejercicios Guiados para Elevar tu Nivel</strong>
+          <div style="font-size:0.75rem; color:#627a7d;">Micro-retos accionables ordenados para fortalecer tus 5 áreas de Desarrollo Personal.</div>
+        </div>
+        <span style="font-size:0.75rem; font-weight:800; color:#2e7d6f;">${tracker.completed.length} de ${EXERCISES.length} completados</span>
+      </div>
+      <div class="dp-ex-grid">
+        ${EXERCISES.map(ex => {
+          const isDone = tracker.completed.includes(ex.id);
+          const isWeak = stats.lowest && stats.lowest.name === ex.area;
+          return `
+            <div class="dp-ex-card ${isDone ? "dp-done" : ""}">
+              <div>
+                <div class="dp-ex-area">${ex.area} ${isWeak && !isDone ? "· PRIORIDAD" : ""}</div>
+                <div class="dp-ex-title">${ex.title}</div>
+                <div class="dp-ex-desc">${ex.desc}</div>
+              </div>
+              <button type="button" class="dp-ex-btn" data-dp-ex="${ex.id}">
+                ${isDone ? "✅ Reto completado" : "Marcar como realizado"}
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    exPanel.querySelectorAll(".dp-ex-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-dp-ex");
+        const cur = loadTracker();
+        if (cur.completed.includes(id)) {
+          cur.completed = cur.completed.filter(x => x !== id);
+        } else {
+          cur.completed.push(id);
+          cheerAvatar();
+        }
+        saveTracker(cur);
+        renderDpUpgrade();
+        if (cur.completed.includes(id)) {
+          const msgEl = document.getElementById("dp-assistant-text");
+          if (msgEl) {
+            msgEl.innerHTML = `🎉 ¡Excelente paso! Has completado <strong>${cur.completed.length}/${EXERCISES.length}</strong> ejercicios. La constancia diaria es lo que transforma tu observador.`;
+          }
+        }
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(renderDpUpgrade, 250);
+    // Actualizar en vivo cuando el usuario mueva algún deslizador o cambie de pestaña
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.type === "range") {
+        setTimeout(renderDpUpgrade, 150);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (btn && !btn.closest("#dp-coach-hub") && !btn.closest("#dp-exercises-panel")) {
+        setTimeout(renderDpUpgrade, 200);
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
