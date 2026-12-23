@@ -385,7 +385,8 @@ async def student_request_session(request: Request, db: Session = Depends(get_db
         comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
         hist = json.loads(prog.sessions_history) if prog.sessions_history else []
 
-        used_count = int(comm.get("sessions_used", len(hist)))
+        approved_count = sum(1 for r in comm.get("session_requests", []) if r.get("status") == "approved")
+        used_count = max(int(comm.get("sessions_used", 0)), len(hist), approved_count)
         extra_credits = int(comm.get("extra_credits", 0))
         free_left = max(0, 3 - used_count)
         requires_payment = (free_left == 0 and extra_credits <= 0)
@@ -437,6 +438,7 @@ async def coach_approve_session_request(request: Request, db: Session = Depends(
             db.refresh(prog)
 
         comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        hist = json.loads(prog.sessions_history) if prog.sessions_history else []
 
         if action == "grant_credit" or not req_id:
             comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
@@ -444,10 +446,15 @@ async def coach_approve_session_request(request: Request, db: Session = Depends(
             reqs = comm.get("session_requests", [])
             for r in reqs:
                 if str(r.get("id")) == req_id:
-                    if action == "approve":
-                        if r.get("is_paid_session") and r.get("status") == "pending_payment":
-                            comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
+                    if action == "approve" and r.get("status") != "approved":
+                        was_paid_pending = (r.get("is_paid_session") and r.get("status") == "pending_payment")
+                        if not was_paid_pending and r.get("is_paid_session"):
+                            # Si ya tenía crédito pagado disponible, descontarlo
+                            comm["extra_credits"] = max(0, int(comm.get("extra_credits", 0)) - 1)
+                        # Sumar la sesión aprobada al contador de usadas
+                        comm["sessions_used"] = int(comm.get("sessions_used", len(hist))) + 1
                         r["status"] = "approved"
+                        r["counted"] = True
                         if r.get("preferred_date"):
                             comm["next_date"] = r["preferred_date"]
                             comm["goal"] = r.get("topic", comm.get("goal", ""))
@@ -457,7 +464,11 @@ async def coach_approve_session_request(request: Request, db: Session = Depends(
 
         prog.active_commitments = json.dumps(comm)
         db.commit()
-        return {"status": "ok", "extra_credits": comm.get("extra_credits", 0)}
+        return {
+            "status": "ok",
+            "sessions_used": int(comm.get("sessions_used", len(hist))),
+            "extra_credits": int(comm.get("extra_credits", 0))
+        }
     except Exception as e:
         db.rollback()
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
