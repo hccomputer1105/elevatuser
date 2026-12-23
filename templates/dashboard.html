@@ -8027,8 +8027,12 @@
 
   function renderProgram(prog) {
     const sections = Array.from(document.querySelectorAll("main section"));
-    const sec = sections.find(s => !s.dataset.lunaBound && prog.match(s))
-      || sections.find(s => s.dataset.lunaBound === prog.id);
+    const isVis = (el) => el && el.offsetParent !== null && !el.classList.contains("hidden");
+    const matching = sections.filter(s => prog.match(s));
+    const sec = matching.find(s => isVis(s))
+      || sections.find(s => s.dataset.lunaBound === prog.id && isVis(s))
+      || sections.find(s => s.dataset.lunaBound === prog.id)
+      || matching[0];
     if (!sec) return;
     sec.dataset.lunaBound = prog.id;
     sec.classList.add("luna-enhanced-section");
@@ -8111,6 +8115,9 @@
         cheerLuna(hub);
       });
     }
+    else if (hub.parentElement !== sec) {
+      sec.insertBefore(hub, sec.firstChild);
+    }
 
     const delta = tracker.baselinePct !== null ? (stats.pct - tracker.baselinePct) : 0;
     const msgText = stats.lowest
@@ -8131,6 +8138,9 @@
       exPanel = document.createElement("div");
       exPanel.id = exId;
       exPanel.className = "luna-exercises-panel";
+      sec.appendChild(exPanel);
+    }
+    else if (exPanel.parentElement !== sec) {
       sec.appendChild(exPanel);
     }
 
