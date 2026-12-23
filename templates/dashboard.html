@@ -7889,5 +7889,136 @@
   });
 })();
 </script>
+
+<script id="student-session-actions-js">
+(function () {
+  // === CONFIGURA AQUÍ EL WHATSAPP DEL ADMIN / COACH (sin + ni espacios) ===
+  const ADMIN_WHATSAPP = "584120000000";
+
+  function getSessionRequests() {
+    try {
+      if (typeof userCommitments !== "undefined" && userCommitments && Array.isArray(userCommitments.session_requests)) {
+        return userCommitments.session_requests;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function findSessionCard() {
+    const headings = document.querySelectorAll("main h2, main h3, main h4");
+    for (const h of headings) {
+      if ((h.textContent || "").includes("Solicitar Sesión de Coaching")) {
+        return h.closest(".rounded-2xl") || h.parentElement.parentElement;
+      }
+    }
+    return null;
+  }
+
+  function buildWaUrl(topic, dateTxt) {
+    const userName = (document.body.innerText.match(/Hola,\s*([^\n]+)/) || ["", "participante"])[1].trim();
+    const detail = topic ? ` sobre "${topic}"${dateTxt ? " (" + dateTxt + ")" : ""}` : "";
+    const msg = `Hola, soy ${userName}. Te escribo desde ElevaTuVida para coordinar mi sesión de coaching${detail}.`;
+    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  }
+
+  async function deleteSessionRequest(reqId, btn) {
+    if (!reqId) return;
+    if (!confirm("¿Seguro que deseas eliminar esta solicitud de sesión?")) return;
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Eliminando...";
+    try {
+      const res = await fetch("/api/student/delete-session-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ req_id: reqId })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo eliminar la solicitud.");
+        btn.disabled = false;
+        btn.textContent = origText;
+        return;
+      }
+      window.location.reload();
+    } catch (err) {
+      alert("Error de conexión al eliminar la solicitud.");
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  function enhanceStudentSessions() {
+    const card = findSessionCard();
+    if (!card) return;
+
+    // 1. Botón de WhatsApp directo con el Admin en la cabecera de la tarjeta
+    if (!document.getElementById("btn-wa-admin-session")) {
+      const formBtn = card.querySelector("button[type='submit']") || Array.from(card.querySelectorAll("button")).find(b => /Solicitar Sesi/i.test(b.textContent || ""));
+      if (formBtn && formBtn.parentElement) {
+        const waBtn = document.createElement("a");
+        waBtn.id = "btn-wa-admin-session";
+        waBtn.href = buildWaUrl("", "");
+        waBtn.target = "_blank";
+        waBtn.rel = "noopener noreferrer";
+        waBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold transition cursor-pointer";
+        waBtn.style.cssText = "background:#25a366; color:#ffffff; text-decoration:none; margin-right:0.5rem;";
+        waBtn.textContent = "💬 WhatsApp con el Coach";
+        formBtn.parentElement.insertBefore(waBtn, formBtn);
+      }
+    }
+
+    // 2. Botones "Eliminar" y "WhatsApp" en cada tarjeta del Historial de solicitudes
+    const reqs = getSessionRequests();
+    const histTitle = Array.from(card.querySelectorAll("div, p, h4, span")).find(el => (el.textContent || "").trim() === "Historial de tus solicitudes:");
+    if (!histTitle || !histTitle.nextElementSibling) return;
+
+    const listWrap = histTitle.nextElementSibling;
+    const items = listWrap.children.length === 1 && listWrap.children[0].classList.contains("grid")
+      ? Array.from(listWrap.children[0].children)
+      : (listWrap.tagName === "DIV" && /rounded/.test(listWrap.className) ? [listWrap] : Array.from(listWrap.children));
+
+    items.forEach((item, idx) => {
+      if (item.dataset.sessionEnhanced === "1") return;
+      const txt = (item.innerText || item.textContent || "").trim();
+      if (!txt || /aún no|sin solicitudes/i.test(txt)) return;
+
+      // Buscar el ID correspondiente en userCommitments.session_requests
+      let matchedReq = reqs.find(r => r.topic && txt.includes(r.topic) && (!r.preferred_date || txt.includes(r.preferred_date.slice(0, 10))));
+      if (!matchedReq && reqs[idx]) matchedReq = reqs[idx];
+      if (!matchedReq && reqs.length === 1) matchedReq = reqs[0];
+
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:0.5rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid #d5dfdc;";
+
+      const waLink = document.createElement("a");
+      waLink.href = buildWaUrl(matchedReq ? matchedReq.topic : "", matchedReq ? matchedReq.preferred_date : "");
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.7rem; border-radius:0.55rem; background:#e8f5f1; color:#1f6b5d; border:1px solid #b8dbd2; text-decoration:none;";
+      waLink.textContent = "💬 Consultar por WhatsApp";
+      bar.appendChild(waLink);
+
+      if (matchedReq && matchedReq.id) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.7rem; border-radius:0.55rem; background:#fbecee; color:#c44550; border:1px solid #eabec2; cursor:pointer;";
+        delBtn.textContent = "🗑️ Eliminar solicitud";
+        delBtn.addEventListener("click", () => deleteSessionRequest(matchedReq.id, delBtn));
+        bar.appendChild(delBtn);
+      }
+
+      item.appendChild(bar);
+      item.dataset.sessionEnhanced = "1";
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(enhanceStudentSessions, 250);
+    const obs = new MutationObserver(() => setTimeout(enhanceStudentSessions, 100));
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
