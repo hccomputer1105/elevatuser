@@ -308,6 +308,182 @@
   }
 </style>
 
+<style id="admin-participants-enhancer-css">
+  #admin-participants-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #d5dfdc;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 2px 10px rgba(19, 40, 44, 0.04);
+  }
+  .ap-search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+  }
+  .ap-search-wrap input {
+    width: 100%;
+    padding: 0.55rem 0.9rem 0.55rem 2.2rem !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid #d5dfdc !important;
+    background: #f4f7f6 !important;
+    color: #1b3135 !important;
+    font-size: 0.85rem !important;
+    outline: none !important;
+  }
+  .ap-search-wrap input:focus {
+    background: #ffffff !important;
+    border-color: #2e7d6f !important;
+    box-shadow: 0 0 0 3px rgba(46, 125, 111, 0.14) !important;
+  }
+  .ap-search-icon {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    pointer-events: none;
+    opacity: 0.65;
+  }
+  .ap-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ap-filter-btn {
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.65rem;
+    border: 1px solid #d5dfdc;
+    background: #f2f6f5;
+    color: #3c5659;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ap-filter-btn.ap-active {
+    background: #13282c !important;
+    color: #ffffff !important;
+    border-color: #13282c !important;
+  }
+  .ap-count-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #627a7d;
+    padding-left: 0.25rem;
+  }
+  .ap-card-wrapped {
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #d5dfdc !important;
+    border-radius: 0.9rem !important;
+    background: #ffffff !important;
+    margin-bottom: 0.5rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-card-wrapped:hover {
+    border-color: #2e7d6f !important;
+  }
+  .ap-card-wrapped.ap-expanded {
+    border-color: #2e7d6f !important;
+    box-shadow: 0 6px 20px rgba(19, 40, 44, 0.08) !important;
+    margin-bottom: 0.85rem !important;
+  }
+  .ap-summary-row {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1.1rem;
+    background: #ffffff;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease;
+  }
+  .ap-summary-row:hover {
+    background: #f4f8f7;
+  }
+  .ap-card-wrapped.ap-expanded > .ap-summary-row {
+    background: #edf5f3;
+    border-bottom: 1px solid #d5dfdc;
+  }
+  .ap-identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    flex: 1 1 240px;
+  }
+  .ap-name {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #1b3135;
+    line-height: 1.25;
+  }
+  .ap-email {
+    font-size: 0.76rem;
+    color: #627a7d;
+  }
+  .ap-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .ap-status-pill {
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid #cce3dc;
+    background: #e8f5f1;
+    color: #1f6b5d;
+  }
+  .ap-status-pill.ap-inactive {
+    border-color: #ebc2c6;
+    background: #fbecee;
+    color: #b53d47;
+  }
+  .ap-toggle-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #2e7d6f;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.6rem;
+    background: #eef5f3;
+    border: 1px solid #cfe0dc;
+  }
+  .ap-card-wrapped.ap-expanded .ap-toggle-label {
+    background: #13282c;
+    color: #ffffff;
+    border-color: #13282c;
+  }
+  .ap-details-body {
+    display: none;
+    padding: 1rem 1.15rem 1.15rem 1.15rem;
+    background: #fbfcfc;
+  }
+  .ap-card-wrapped.ap-expanded > .ap-details-body {
+    display: block;
+  }
+  #ap-empty-msg {
+    display: none;
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: 0.9rem;
+    border: 1px dashed #c8d6d2;
+    color: #627a7d;
+    font-size: 0.85rem;
+    background: #ffffff;
+  }
+</style>
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -6443,6 +6619,267 @@
     document.addEventListener("DOMContentLoaded", hideAllExtraTabs);
     hideAllExtraTabs();
   })();
+</script>
+
+<script id="admin-participants-enhancer">
+(function () {
+  let apQuery = "";
+  let apFilter = "all";
+  let apExpandedKey = null;
+  let apBusy = false;
+
+  function findParticipantsHeading() {
+    const els = document.querySelectorAll("main h1, main h2, main h3, main h4");
+    for (const el of els) {
+      const txt = (el.textContent || "").toLowerCase();
+      if (txt.includes("participantes") && (txt.includes("suscripci") || txt.includes("permisos"))) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function looksLikeStudentCard(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.id === "admin-participants-toolbar" || el.id === "ap-empty-msg") return false;
+    const txt = el.textContent || "";
+    const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(txt);
+    const hasControls = txt.includes("Vencimiento") || txt.includes("Tipo de Cuenta") || txt.includes("Sesiones 30 min");
+    return hasEmail && hasControls;
+  }
+
+  function findCardsContainer(heading) {
+    // 1. Buscar un contenedor hermano o descendiente directo con tarjetas de alumnos
+    let node = heading.nextElementSibling;
+    while (node) {
+      if (looksLikeStudentCard(node)) return node.parentElement;
+      const children = Array.from(node.children || []);
+      if (children.some(looksLikeStudentCard)) return node;
+      // Un nivel más adentro por si hay wrapper
+      for (const ch of children) {
+        if (Array.from(ch.children || []).some(looksLikeStudentCard)) return ch;
+      }
+      if (node.tagName === "SECTION") break;
+      node = node.nextElementSibling;
+    }
+    // 2. Fallback global dentro de <main>
+    const allDivs = document.querySelectorAll("main div");
+    for (const d of allDivs) {
+      const kids = Array.from(d.children || []);
+      if (kids.length > 0 && kids.filter(looksLikeStudentCard).length >= 1) {
+        return d;
+      }
+    }
+    return null;
+  }
+
+  function extractStudentInfo(card) {
+    const raw = (card.innerText || card.textContent || "").replace(/\s+/g, " ").trim();
+    const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    const email = emailMatch ? emailMatch[0] : "";
+
+    // Nombre: primer heading o elemento negrita antes del correo
+    let name = "";
+    const candidates = card.querySelectorAll("h3, h4, h5, strong, .font-bold, .font-extrabold, .text-lg, .text-base");
+    for (const c of candidates) {
+      const t = (c.textContent || "").trim();
+      if (!t || t.includes("@")) continue;
+      if (/^(activo|vencid|suspendid|rueda|whatsapp|vencimiento|tipo de cuenta|sesiones)/i.test(t)) continue;
+      if (t.length >= 2 && t.length <= 80) {
+        name = t;
+        break;
+      }
+    }
+    if (!name) name = email || "Participante";
+
+    // Estado y días activos
+    const statusMatch = raw.match(/(Activo\s*\([^)]+\)|Activo|Suspendido|Vencido\s*\([^)]+\)|Vencido|Inactivo)/i);
+    const statusText = statusMatch ? statusMatch[0].trim() : "Sin estado";
+    const isActive = /activo/i.test(statusText);
+
+    return {
+      key: email || name,
+      name,
+      email,
+      statusText,
+      isActive
+    };
+  }
+
+  function ensureToolbar(container) {
+    let toolbar = document.getElementById("admin-participants-toolbar");
+    if (!toolbar) {
+      toolbar = document.createElement("div");
+      toolbar.id = "admin-participants-toolbar";
+      toolbar.innerHTML = `
+        <div class="ap-search-wrap">
+          <span class="ap-search-icon">🔍</span>
+          <input id="ap-search-input" type="search" placeholder="Buscar participante por nombre o correo..." autocomplete="off" />
+        </div>
+        <div class="ap-filters">
+          <button type="button" class="ap-filter-btn ap-active" data-ap-filter="all">Todos</button>
+          <button type="button" class="ap-filter-btn" data-ap-filter="active">Activos</button>
+          <button type="button" class="ap-filter-btn" data-ap-filter="inactive">Suspendidos / Vencidos</button>
+          <span id="ap-count-badge" class="ap-count-badge">0</span>
+        </div>
+      `;
+      container.parentElement.insertBefore(toolbar, container);
+
+      const input = toolbar.querySelector("#ap-search-input");
+      input.addEventListener("input", (e) => {
+        apQuery = (e.target.value || "").toLowerCase().trim();
+        applyFilters(container);
+      });
+
+      toolbar.querySelectorAll(".ap-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          toolbar.querySelectorAll(".ap-filter-btn").forEach((b) => b.classList.remove("ap-active"));
+          btn.classList.add("ap-active");
+          apFilter = btn.getAttribute("data-ap-filter") || "all";
+          applyFilters(container);
+        });
+      });
+    } else if (toolbar.nextElementSibling !== container) {
+      container.parentElement.insertBefore(toolbar, container);
+    }
+
+    let emptyMsg = document.getElementById("ap-empty-msg");
+    if (!emptyMsg) {
+      emptyMsg = document.createElement("div");
+      emptyMsg.id = "ap-empty-msg";
+      emptyMsg.textContent = "No se encontraron participantes que coincidan con tu búsqueda.";
+      container.appendChild(emptyMsg);
+    }
+  }
+
+  function applyFilters(container) {
+    const cards = Array.from(container.children).filter((c) => c.classList && c.classList.contains("ap-card-wrapped"));
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const name = (card.dataset.apName || "").toLowerCase();
+      const email = (card.dataset.apEmail || "").toLowerCase();
+      const active = card.dataset.apActive === "1";
+
+      const matchesQuery = !apQuery || name.includes(apQuery) || email.includes(apQuery);
+      const matchesFilter =
+        apFilter === "all" ||
+        (apFilter === "active" && active) ||
+        (apFilter === "inactive" && !active);
+
+      const show = matchesQuery && matchesFilter;
+      card.style.display = show ? "" : "none";
+      if (show) visible++;
+    });
+
+    const badge = document.getElementById("ap-count-badge");
+    if (badge) {
+      badge.textContent = `${visible} de ${cards.length}`;
+    }
+
+    const emptyMsg = document.getElementById("ap-empty-msg");
+    if (emptyMsg) {
+      emptyMsg.style.display = cards.length > 0 && visible === 0 ? "block" : "none";
+    }
+  }
+
+  function enhanceParticipants() {
+    if (apBusy) return;
+    const heading = findParticipantsHeading();
+    if (!heading) return;
+    const container = findCardsContainer(heading);
+    if (!container) return;
+
+    apBusy = true;
+    try {
+      ensureToolbar(container);
+
+      const children = Array.from(container.children).filter(
+        (el) => el.id !== "ap-empty-msg" && el.id !== "admin-participants-toolbar"
+      );
+
+      children.forEach((card) => {
+        if (card.classList.contains("ap-card-wrapped")) return;
+        if (!looksLikeStudentCard(card)) return;
+
+        const info = extractStudentInfo(card);
+
+        // Mover todo el contenido original dentro de un contenedor desplegable
+        const body = document.createElement("div");
+        body.className = "ap-details-body";
+        while (card.firstChild) {
+          body.appendChild(card.firstChild);
+        }
+
+        const row = document.createElement("div");
+        row.className = "ap-summary-row";
+        row.innerHTML = `
+          <div class="ap-identity">
+            <span class="ap-name"></span>
+            <span class="ap-email"></span>
+          </div>
+          <div class="ap-meta">
+            <span class="ap-status-pill ${info.isActive ? "" : "ap-inactive"}"></span>
+            <span class="ap-toggle-label">Ver opciones ▾</span>
+          </div>
+        `;
+        row.querySelector(".ap-name").textContent = info.name;
+        row.querySelector(".ap-email").textContent = info.email;
+        row.querySelector(".ap-status-pill").textContent = info.statusText;
+
+        card.dataset.apKey = info.key;
+        card.dataset.apName = info.name;
+        card.dataset.apEmail = info.email;
+        card.dataset.apActive = info.isActive ? "1" : "0";
+        card.classList.add("ap-card-wrapped");
+
+        if (apExpandedKey && apExpandedKey === info.key) {
+          card.classList.add("ap-expanded");
+          row.querySelector(".ap-toggle-label").textContent = "Ocultar opciones ▴";
+        }
+
+        row.addEventListener("click", () => {
+          const wasExpanded = card.classList.contains("ap-expanded");
+          // Cerrar las demás filas para mantener la lista ordenada
+          container.querySelectorAll(".ap-card-wrapped.ap-expanded").forEach((other) => {
+            other.classList.remove("ap-expanded");
+            const lbl = other.querySelector(".ap-toggle-label");
+            if (lbl) lbl.textContent = "Ver opciones ▾";
+          });
+          if (!wasExpanded) {
+            card.classList.add("ap-expanded");
+            row.querySelector(".ap-toggle-label").textContent = "Ocultar opciones ▴";
+            apExpandedKey = info.key;
+          } else {
+            apExpandedKey = null;
+          }
+        });
+
+        card.appendChild(row);
+        card.appendChild(body);
+      });
+
+      // Mantener el mensaje vacío siempre al final
+      const emptyMsg = document.getElementById("ap-empty-msg");
+      if (emptyMsg && container.lastElementChild !== emptyMsg) {
+        container.appendChild(emptyMsg);
+      }
+
+      applyFilters(container);
+    } finally {
+      apBusy = false;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    enhanceParticipants();
+    // Reaplicar si el panel admin vuelve a renderizar la lista tras guardar un cambio
+    const obs = new MutationObserver(() => {
+      if (!apBusy) setTimeout(enhanceParticipants, 80);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
 </script>
 </body>
 </html>
