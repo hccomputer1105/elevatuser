@@ -733,6 +733,172 @@ async def student_get_banners(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === APARTADO ADMIN: DASHBOARD DE MÉTRICAS Y EVALUACIÓN ===
+@app.get("/api/coach/analytics")
+async def coach_get_analytics(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+
+        from datetime import date as dt_date
+        from sqlalchemy import inspect as sa_inspect, text as sa_text
+
+        today = dt_date.today()
+
+        # 1. Participantes y estado de suscripción
+        students_q = db.query(User).filter(User.role != "coach").all()
+        total_students = len(students_q)
+        active_students = 0
+        suspended_students = 0
+
+        status_counts = {
+            "pending_schedule": 0,
+            "pending_payment": 0,
+            "approved": 0,
+            "attended": 0,
+            "rejected": 0
+        }
+        total_sessions_history = 0
+        total_sessions_used = 0
+        participant_rows = []
+
+        for s in students_q:
+            # Detectar si está activo o suspendido/vencido según los campos disponibles en User
+            is_active = True
+            for flag in ("is_active", "active"):
+                if hasattr(s, flag) and getattr(s, flag) is False:
+                    is_active = False
+            exp_val = getattr(s, "subscription_end", None) or getattr(s, "expires_at", None) or getattr(s, "valid_until", None)
+            if exp_val:
+                try:
+                    exp_date = exp_val.date() if hasattr(exp_val, "date") else dt_date.fromisoformat(str(exp_val)[:10])
+                    if exp_date < today:
+                        is_active = False
+                except Exception:
+                    pass
+            if getattr(s, "status", None) in ("suspended", "inactive", "expired"):
+                is_active = False
+
+            if is_active:
+                active_students += 1
+            else:
+                suspended_students += 1
+
+            prog = db.query(UserProgress).filter(UserProgress.user_id == s.id).first()
+            comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+            hist = json.loads(prog.sessions_history) if (prog and prog.sessions_history) else []
+
+            reqs = comm.get("session_requests", []) or []
+            p_pending = 0
+            p_approved = 0
+            p_attended = 0
+            p_rejected = 0
+            last_topic = ""
+            last_date = ""
+
+            for r in reqs:
+                st = r.get("status") or "pending_schedule"
+                if st not in status_counts:
+                    status_counts[st] = 0
+                status_counts[st] += 1
+                if st in ("pending_schedule", "pending_payment"):
+                    p_pending += 1
+                elif st == "approved":
+                    p_approved += 1
+                elif st == "attended":
+                    p_attended += 1
+                elif st == "rejected":
+                    p_rejected += 1
+                if r.get("preferred_date"):
+                    last_date = r.get("preferred_date")
+                if r.get("topic"):
+                    last_topic = r.get("topic")
+
+            used_cnt = int(comm.get("sessions_used", len(hist)))
+            total_sessions_used += used_cnt
+            total_sessions_history += len(hist)
+
+            # Evaluación simple por actividad registrada en sesiones
+            activity_score = (p_attended * 3) + (len(hist) * 3) + (p_approved * 2) + p_pending
+            if activity_score >= 6:
+                eval_label = "Alta participación"
+                eval_level = "high"
+            elif activity_score >= 2:
+                eval_label = "En progreso"
+                eval_level = "mid"
+            else:
+                eval_label = "Requiere seguimiento"
+                eval_level = "low"
+
+            participant_rows.append({
+                "id": s.id,
+                "name": getattr(s, "full_name", "") or s.email,
+                "email": s.email,
+                "is_active": is_active,
+                "sessions_used": used_cnt,
+                "history_count": len(hist),
+                "pending": p_pending,
+                "approved": p_approved,
+                "attended": p_attended,
+                "rejected": p_rejected,
+                "last_topic": last_topic or (hist[0].get("session_type", "") if hist else ""),
+                "last_date": last_date or (hist[0].get("date", "") if hist else ""),
+                "eval_label": eval_label,
+                "eval_level": eval_level,
+                "activity_score": activity_score
+            })
+
+        # Ordenar por mayor actividad
+        participant_rows.sort(key=lambda x: x["activity_score"], reverse=True)
+
+        # 2. Libros y guías compartidas (detecta automáticamente la tabla de recursos)
+        total_resources = 0
+        resource_table_found = None
+        try:
+            inspector = sa_inspect(db.bind)
+            tables = inspector.get_table_names()
+            for tname in tables:
+                tl = tname.lower()
+                if any(k in tl for k in ("resource", "library", "libro", "material", "book", "guide", "guia")):
+                    cnt = db.execute(sa_text(f'SELECT COUNT(*) FROM "{tname}"')).scalar() or 0
+                    total_resources += int(cnt)
+                    resource_table_found = tname
+        except Exception:
+            pass
+
+        # 3. Publicidades y tips creados por el admin
+        _, coach_comm = _get_coach_progress(db, user)
+        banners = coach_comm.get("admin_banners", []) or []
+        banners_active = sum(1 for b in banners if b.get("active", True))
+        banners_paused = len(banners) - banners_active
+        banner_kinds = {"tip": 0, "publicidad": 0, "aviso": 0}
+        for b in banners:
+            k = b.get("kind") or "tip"
+            banner_kinds[k] = banner_kinds.get(k, 0) + 1
+
+        return {
+            "status": "ok",
+            "kpis": {
+                "total_students": total_students,
+                "active_students": active_students,
+                "suspended_students": suspended_students,
+                "total_sessions_used": total_sessions_used,
+                "total_sessions_history": total_sessions_history,
+                "total_resources": total_resources,
+                "resource_source": resource_table_found or "",
+                "total_banners": len(banners),
+                "banners_active": banners_active,
+                "banners_paused": banners_paused
+            },
+            "session_status": status_counts,
+            "banner_kinds": banner_kinds,
+            "participants": participant_rows
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
