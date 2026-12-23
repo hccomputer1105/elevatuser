@@ -8076,6 +8076,33 @@
   }
 
   // === PANEL ADMIN: MOSTRAR CITAS PROGRAMADAS EN CADA PARTICIPANTE ===
+  async function adminManageSession(studentId, reqId, action, btn) {
+    if (!studentId || !reqId) return;
+    if (action === "delete" && !confirm("¿Seguro que deseas eliminar esta cita? Si estaba Agendada se devolverá al contador.")) return;
+    const origTxt = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = action === "attend" ? "Guardando..." : "Eliminando...";
+    try {
+      const res = await fetch("/api/coach/manage-session-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ student_id: studentId, req_id: reqId, action })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo actualizar la cita.");
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        return;
+      }
+      window.location.reload();
+    } catch (e) {
+      alert("Error de conexión al gestionar la cita.");
+      btn.disabled = false;
+      btn.textContent = origTxt;
+    }
+  }
+
   async function enhanceAdminScheduledSessions() {
     const cards = document.querySelectorAll(".ap-card-wrapped");
     for (const card of cards) {
@@ -8095,23 +8122,67 @@
         const res = await fetch("/api/coach/student-sessions?email=" + encodeURIComponent(email));
         if (!res.ok) continue;
         const data = await res.json();
-        const approved = (data.session_requests || []).filter(r => r.status === "approved");
-        if (!approved.length) continue;
+        const studentId = data.student_id;
+        const scheduled = (data.session_requests || []).filter(r => r.status === "approved" || r.status === "attended");
+        if (!scheduled.length) continue;
 
         const wrap = document.createElement("div");
         wrap.className = "admin-scheduled-list";
         wrap.style.cssText = "margin-top:0.65rem; padding-top:0.55rem; border-top:1px dashed #b8d3cf; display:flex; flex-direction:column; gap:0.4rem;";
-        wrap.innerHTML = `<div style="font-size:0.72rem; font-weight:800; color:#1f6b5d;">📅 Citas programadas / aprobadas (${approved.length}):</div>` +
-          approved.map(r => `
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem; background:#ffffff; border:1px solid #cce3dc; border-radius:0.6rem; padding:0.45rem 0.65rem; font-size:0.73rem;">
-              <div>
-                <strong style="color:#1b3135;">${r.topic || "Sesión de Coaching"}</strong>
-                <span style="color:#627a7d; margin-left:0.4rem;">· ${r.preferred_date || "Fecha por definir"}</span>
-                ${r.notes ? `<div style="color:#4f676a; font-size:0.7rem;">Motivo: ${r.notes}</div>` : ""}
-              </div>
-              <span style="background:#e8f5f1; color:#1f6b5d; font-weight:700; padding:0.15rem 0.5rem; border-radius:999px; font-size:0.68rem;">✅ Agendada</span>
-            </div>
-          `).join("");
+
+        const title = document.createElement("div");
+        title.style.cssText = "font-size:0.72rem; font-weight:800; color:#1f6b5d;";
+        title.textContent = `📅 Citas programadas / atendidas (${scheduled.length}):`;
+        wrap.appendChild(title);
+
+        scheduled.forEach(r => {
+          const isAttended = r.status === "attended";
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; background:#ffffff; border:1px solid #cce3dc; border-radius:0.6rem; padding:0.45rem 0.65rem; font-size:0.73rem;";
+
+          const info = document.createElement("div");
+          info.innerHTML = `
+            <strong style="color:#1b3135;">${r.topic || "Sesión de Coaching"}</strong>
+            <span style="color:#627a7d; margin-left:0.4rem;">· ${r.preferred_date || "Fecha por definir"}</span>
+            ${r.notes ? `<div style="color:#4f676a; font-size:0.7rem;">Motivo: ${r.notes}</div>` : ""}
+          `;
+
+          const actions = document.createElement("div");
+          actions.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;";
+
+          const badge = document.createElement("span");
+          if (isAttended) {
+            badge.style.cssText = "background:#eef4f8; color:#2b5c74; font-weight:700; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.68rem; border:1px solid #c3d8e4;";
+            badge.textContent = "🏁 Atendida";
+          } else {
+            badge.style.cssText = "background:#e8f5f1; color:#1f6b5d; font-weight:700; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.68rem; border:1px solid #b8dbd2;";
+            badge.textContent = "✅ Agendada";
+          }
+          actions.appendChild(badge);
+
+          if (!isAttended && r.id) {
+            const attendBtn = document.createElement("button");
+            attendBtn.type = "button";
+            attendBtn.style.cssText = "background:#2e7d6f; color:#ffffff; font-weight:700; padding:0.22rem 0.6rem; border-radius:0.5rem; font-size:0.69rem; border:none; cursor:pointer;";
+            attendBtn.textContent = "✔️ Atendida";
+            attendBtn.addEventListener("click", () => adminManageSession(studentId, r.id, "attend", attendBtn));
+            actions.appendChild(attendBtn);
+          }
+
+          if (r.id) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.style.cssText = "background:#fbecee; color:#c44550; font-weight:700; padding:0.22rem 0.6rem; border-radius:0.5rem; font-size:0.69rem; border:1px solid #eabec2; cursor:pointer;";
+            delBtn.textContent = "🗑️ Eliminar";
+            delBtn.addEventListener("click", () => adminManageSession(studentId, r.id, "delete", delBtn));
+            actions.appendChild(delBtn);
+          }
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          wrap.appendChild(row);
+        });
+
         sessBox.appendChild(wrap);
       } catch (e) {}
     }

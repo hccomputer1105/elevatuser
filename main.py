@@ -500,6 +500,70 @@ async def coach_student_sessions(request: Request, email: str = "", db: Session 
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+@app.post("/api/coach/manage-session-request")
+async def coach_manage_session_request(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = int(data.get("student_id"))
+        req_id = str(data.get("req_id") or "")
+        action = str(data.get("action") or "")
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student_id).first()
+        if not prog:
+            return JSONResponse({"error": "Progreso no encontrado"}, status_code=404)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        hist = json.loads(prog.sessions_history) if prog.sessions_history else []
+        reqs = comm.get("session_requests", [])
+
+        if action == "attend":
+            found = False
+            for r in reqs:
+                if str(r.get("id")) == req_id:
+                    r["status"] = "attended"
+                    found = True
+                    break
+            if not found:
+                return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
+            comm["session_requests"] = reqs
+
+        elif action == "delete":
+            removed = None
+            new_reqs = []
+            for r in reqs:
+                if str(r.get("id")) == req_id and removed is None:
+                    removed = r
+                else:
+                    new_reqs.append(r)
+            if not removed:
+                return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
+            # Solo devolver el crédito si aún no había sido marcada como atendida
+            if removed.get("status") == "approved":
+                if removed.get("is_paid_session"):
+                    comm["extra_credits"] = int(comm.get("extra_credits", 0)) + 1
+                current_used = int(comm.get("sessions_used", len(hist)))
+                comm["sessions_used"] = max(len(hist), current_used - 1)
+                if comm.get("next_date") == removed.get("preferred_date"):
+                    comm["next_date"] = ""
+            comm["session_requests"] = new_reqs
+        else:
+            return JSONResponse({"error": "Acción no válida"}, status_code=400)
+
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {
+            "status": "ok",
+            "sessions_used": int(comm.get("sessions_used", len(hist))),
+            "extra_credits": int(comm.get("extra_credits", 0))
+        }
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
