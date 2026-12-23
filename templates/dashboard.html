@@ -7995,6 +7995,47 @@
     }
   }
 
+  function applyStatusBadge(item, status) {
+    const badge = Array.from(item.querySelectorAll("span, div")).find(el => {
+      const t = (el.textContent || "").trim();
+      return el.children.length === 0 && (
+        t.includes("Habilitada / Agendada") ||
+        t.includes("Pendiente de confirmar") ||
+        t.includes("Pendiente de pago") ||
+        t.includes("Rechazada") ||
+        t.includes("Atendida")
+      );
+    });
+    if (!badge) return;
+
+    const map = {
+      attended: {
+        text: "🏁 Atendida",
+        css: "background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; font-weight:700; padding:0.2rem 0.6rem; border-radius:0.5rem; font-size:0.75rem;"
+      },
+      approved: {
+        text: "✅ Habilitada / Agendada",
+        css: "background:#dcfce7; color:#166534; border:1px solid #86efac; font-weight:700; padding:0.2rem 0.6rem; border-radius:0.5rem; font-size:0.75rem;"
+      },
+      rejected: {
+        text: "❌ Rechazada",
+        css: "background:#fbecee; color:#c44550; border:1px solid #eabec2; font-weight:700; padding:0.2rem 0.6rem; border-radius:0.5rem; font-size:0.75rem;"
+      },
+      pending_payment: {
+        text: "💳 Pendiente de pago",
+        css: "background:#fef3c7; color:#92400e; border:1px solid #fcd34d; font-weight:700; padding:0.2rem 0.6rem; border-radius:0.5rem; font-size:0.75rem;"
+      },
+      pending_schedule: {
+        text: "⏳ Pendiente de confirmar hora",
+        css: "background:#e0f2fe; color:#075985; border:1px solid #bae6fd; font-weight:700; padding:0.2rem 0.6rem; border-radius:0.5rem; font-size:0.75rem;"
+      }
+    };
+
+    const cfg = map[status] || map.pending_schedule;
+    badge.textContent = cfg.text;
+    badge.style.cssText = cfg.css;
+  }
+
   async function enhanceStudentSessions() {
     const card = findSessionCard();
     if (!card) return;
@@ -8015,7 +8056,7 @@
       }
     }
 
-    // 2. Traer solicitudes reales desde el backend para tener IDs exactos
+    // 2. Traer solicitudes reales desde el backend para tener estatus e IDs exactos
     const reqs = await fetchMySessions();
     const histTitle = Array.from(card.querySelectorAll("div, p, h4, span")).find(el => (el.textContent || "").trim() === "Historial de tus solicitudes:");
     if (!histTitle || !histTitle.nextElementSibling) return;
@@ -8026,21 +8067,26 @@
       : (listWrap.tagName === "DIV" && /grid/.test(listWrap.className) ? Array.from(listWrap.children) : [listWrap]);
 
     items.forEach((item, idx) => {
-      if (item.dataset.sessionEnhanced === "2") return;
+      if (item.dataset.sessionEnhanced === "3") return;
       const txt = (item.innerText || item.textContent || "").trim();
       if (!txt || /aún no|sin solicitudes/i.test(txt)) return;
 
-      // Limpiar barra previa si existía
-      const oldBar = item.querySelector(".student-session-bar");
-      if (oldBar) oldBar.remove();
-
-      // Emparejar por fecha (día/hora) o posición
+      // Emparejar por hora (HH:MM) o posición
       let matchedReq = reqs.find(r => {
         if (!r.preferred_date) return false;
         const hhmm = (r.preferred_date.match(/(\d{2}:\d{2})/) || [])[1];
         return hhmm && txt.includes(hhmm);
       });
       if (!matchedReq && reqs[idx]) matchedReq = reqs[idx];
+
+      // Sincronizar la insignia de estado con la del admin
+      if (matchedReq && matchedReq.status) {
+        applyStatusBadge(item, matchedReq.status);
+      }
+
+      // Limpiar barra previa si existía
+      const oldBar = item.querySelector(".student-session-bar");
+      if (oldBar) oldBar.remove();
 
       const bar = document.createElement("div");
       bar.className = "student-session-bar";
@@ -8054,7 +8100,8 @@
       waLink.textContent = "💬 WhatsApp";
       bar.appendChild(waLink);
 
-      if (matchedReq && matchedReq.id) {
+      // Mostrar Modificar y Eliminar solo si aún no fue marcada como Atendida
+      if (matchedReq && matchedReq.id && matchedReq.status !== "attended") {
         const modBtn = document.createElement("button");
         modBtn.type = "button";
         modBtn.style.cssText = "font-size:0.72rem; font-weight:700; padding:0.32rem 0.65rem; border-radius:0.55rem; background:#eef4f8; color:#2b5c74; border:1px solid #c3d8e4; cursor:pointer;";
@@ -8071,7 +8118,7 @@
       }
 
       item.appendChild(bar);
-      item.dataset.sessionEnhanced = "2";
+      item.dataset.sessionEnhanced = "3";
     });
   }
 
