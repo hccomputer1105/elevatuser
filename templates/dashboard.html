@@ -7832,20 +7832,57 @@
     });
   }
 
+  let lunaBusy = false;
+  let lunaTimer = null;
+
   function renderAllPrograms() {
-    PROGRAMS.forEach(renderProgram);
+    if (lunaBusy) return;
+    lunaBusy = true;
+    try {
+      PROGRAMS.forEach(renderProgram);
+    } finally {
+      lunaBusy = false;
+    }
+  }
+
+  function scheduleLunaRender(delay) {
+    if (lunaTimer) clearTimeout(lunaTimer);
+    lunaTimer = setTimeout(renderAllPrograms, delay);
+  }
+
+  function isLunaMissing() {
+    for (const prog of PROGRAMS) {
+      const sec = document.querySelector(`main section[data-luna-bound="${prog.id}"]`);
+      if (sec && (!document.getElementById("luna-hub-" + prog.id) || !document.getElementById("luna-ex-" + prog.id))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     setTimeout(renderAllPrograms, 250);
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("aside button")) {
-        setTimeout(renderAllPrograms, 220);
+
+    // Reinyectar Luna si alguna sub-pestaña interna re-renderiza la sección
+    const mainEl = document.querySelector("main") || document.body;
+    const lunaObserver = new MutationObserver(() => {
+      if (!lunaBusy && isLunaMissing()) {
+        scheduleLunaRender(40);
       }
     });
+    lunaObserver.observe(mainEl, { childList: true, subtree: true });
+
+    // Escuchar clics tanto en el menú lateral como en los botones internos de cada programa
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".luna-coach-hub") || e.target.closest(".luna-exercises-panel")) return;
+      if (e.target.closest("aside button") || e.target.closest("main button")) {
+        scheduleLunaRender(80);
+      }
+    });
+
     document.addEventListener("input", (e) => {
       if (e.target && e.target.type === "range") {
-        setTimeout(renderAllPrograms, 180);
+        scheduleLunaRender(180);
       }
     });
   });
