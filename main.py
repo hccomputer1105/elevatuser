@@ -1226,6 +1226,236 @@ async def coach_get_softskills_status(request: Request, email: str = "", db: Ses
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === APARTADO: EVALUACIÓN RRHH (RESULTADO SOLO VISIBLE PARA ADMIN) ===
+RRHH_CATEGORY_LABELS = {
+    "blandas": "Habilidades Blandas",
+    "equipo": "Trabajo en Equipo",
+    "coordinador": "Habilidades de Coordinador",
+    "gerencia": "Habilidades de Gerencia"
+}
+
+
+def _compute_rrhh_result(answers: dict, open_answers: dict):
+    from datetime import datetime as dt_now
+    cat_scores = {}
+    total_pts = 0
+    total_max = 0
+
+    for cat_key, cat_label in RRHH_CATEGORY_LABELS.items():
+        vals = []
+        for i in range(1, 7):
+            k = f"{cat_key}_{i}"
+            try:
+                v = int(answers.get(k, 0))
+            except Exception:
+                v = 0
+            v = max(1, min(5, v)) if v > 0 else 0
+            vals.append(v)
+        cat_sum = sum(vals)
+        cat_max = len(vals) * 5
+        cat_pct = round((cat_sum / cat_max) * 100) if cat_max else 0
+        cat_avg = round(cat_sum / len(vals), 2) if vals else 0
+        cat_scores[cat_key] = {
+            "label": cat_label,
+            "score": cat_sum,
+            "max": cat_max,
+            "avg": cat_avg,
+            "pct": cat_pct
+        }
+        total_pts += cat_sum
+        total_max += cat_max
+
+    overall_pct = round((total_pts / total_max) * 100) if total_max else 0
+    overall_avg = round((total_pts / 24), 2)
+
+    # Perfil sugerido para RRHH
+    ger_pct = cat_scores["gerencia"]["pct"]
+    coord_pct = cat_scores["coordinador"]["pct"]
+    eq_pct = cat_scores["equipo"]["pct"]
+
+    if overall_pct >= 82 and ger_pct >= 80:
+        profile = "Alto potencial Gerencial / Líder Estratégico"
+        level = "high"
+    elif overall_pct >= 72 and coord_pct >= 72:
+        profile = "Perfil Coordinador / Supervisión Operativa"
+        level = "high"
+    elif overall_pct >= 58 and eq_pct >= 60:
+        profile = "Colaborador Efectivo / Buen Ajuste en Equipo"
+        level = "mid"
+    else:
+        profile = "En Desarrollo / Evaluar con entrevista profunda"
+        level = "low"
+
+    return {
+        "submitted_at": dt_now.now().strftime("%d/%m/%Y %H:%M"),
+        "overall_score": total_pts,
+        "overall_max": total_max,
+        "overall_avg": overall_avg,
+        "overall_pct": overall_pct,
+        "profile": profile,
+        "level": level,
+        "categories": cat_scores,
+        "answers": answers,
+        "open_answers": {
+            "conflicto": str((open_answers or {}).get("conflicto") or "").strip(),
+            "prioridad": str((open_answers or {}).get("prioridad") or "").strip()
+        }
+    }
+
+
+@app.get("/api/student/rrhh-access")
+async def student_rrhh_access(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        if user.role == "coach":
+            return {"status": "ok", "enabled": True, "submitted": False}
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        return {
+            "status": "ok",
+            "enabled": bool(comm.get("rrhh_enabled", False)),
+            "submitted": bool(comm.get("rrhh_evaluation"))
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/student/rrhh-submit")
+async def student_rrhh_submit(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        answers = data.get("answers") or {}
+        open_answers = data.get("open_answers") or {}
+
+        # Validar que las 24 preguntas estén respondidas
+        missing = []
+        for cat_key in RRHH_CATEGORY_LABELS.keys():
+            for i in range(1, 7):
+                k = f"{cat_key}_{i}"
+                try:
+                    v = int(answers.get(k, 0))
+                except Exception:
+                    v = 0
+                if v < 1 or v > 5:
+                    missing.append(k)
+        if missing:
+            return JSONResponse({"error": f"Faltan {len(missing)} pregunta(s) por responder."}, status_code=400)
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            prog = UserProgress(user_id=user.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        if user.role != "coach" and not comm.get("rrhh_enabled", False):
+            return JSONResponse({"error": "Esta evaluación no está habilitada para tu perfil."}, status_code=403)
+        if user.role != "coach" and comm.get("rrhh_evaluation"):
+            return JSONResponse({"error": "Ya completaste esta evaluación. El administrador revisará tus resultados."}, status_code=400)
+
+        result = _compute_rrhh_result(answers, open_answers)
+        comm["rrhh_evaluation"] = result
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+
+        # NO se devuelve el resultado al participante por privacidad de RRHH
+        return {
+            "status": "ok",
+            "message": "Evaluación enviada correctamente. Los resultados serán revisados por Recursos Humanos."
+        }
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/coach/rrhh-status")
+async def coach_rrhh_status(request: Request, email: str = "", db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        student = db.query(User).filter(User.email == email.strip()).first()
+        if not student:
+            return {"status": "ok", "student_id": None, "enabled": False, "submitted": False, "evaluation": None}
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        ev = comm.get("rrhh_evaluation")
+        return {
+            "status": "ok",
+            "student_id": student.id,
+            "student_name": getattr(student, "full_name", "") or student.email,
+            "student_email": student.email,
+            "enabled": bool(comm.get("rrhh_enabled", False)),
+            "submitted": bool(ev),
+            "evaluation": ev
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/toggle-rrhh")
+async def coach_toggle_rrhh(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = data.get("student_id")
+        email = (data.get("email") or "").strip().lower()
+        enabled = bool(data.get("enabled", False))
+
+        student = None
+        if student_id:
+            student = db.query(User).filter(User.id == int(student_id)).first()
+        elif email:
+            student = db.query(User).filter(User.email == email).first()
+        if not student:
+            return JSONResponse({"error": "Participante no encontrado"}, status_code=404)
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student.id).first()
+        if not prog:
+            prog = UserProgress(user_id=student.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["rrhh_enabled"] = enabled
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "student_id": student.id, "enabled": enabled}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/rrhh-reset")
+async def coach_rrhh_reset(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = int(data.get("student_id"))
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student_id).first()
+        if not prog:
+            return JSONResponse({"error": "Progreso no encontrado"}, status_code=404)
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm.pop("rrhh_evaluation", None)
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok"}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
