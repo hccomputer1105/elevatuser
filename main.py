@@ -1313,10 +1313,26 @@ async def student_rrhh_access(request: Request, db: Session = Depends(get_db)):
             return {"status": "ok", "enabled": True, "submitted": False}
         prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
         comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        ev = comm.get("rrhh_evaluation")
+        share_res = bool(comm.get("rrhh_share_result", False))
+        shared_payload = None
+        if ev and share_res:
+            shared_payload = {
+                "submitted_at": ev.get("submitted_at", ""),
+                "overall_score": ev.get("overall_score", 0),
+                "overall_max": ev.get("overall_max", 120),
+                "overall_avg": ev.get("overall_avg", 0),
+                "overall_pct": ev.get("overall_pct", 0),
+                "profile": ev.get("profile", ""),
+                "level": ev.get("level", "mid"),
+                "categories": ev.get("categories", {})
+            }
         return {
             "status": "ok",
             "enabled": bool(comm.get("rrhh_enabled", False)),
-            "submitted": bool(comm.get("rrhh_evaluation"))
+            "submitted": bool(ev),
+            "share_result": share_res,
+            "evaluation": shared_payload
         }
     except Exception as e:
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
@@ -1393,6 +1409,7 @@ async def coach_rrhh_status(request: Request, email: str = "", db: Session = Dep
             "student_email": student.email,
             "enabled": bool(comm.get("rrhh_enabled", False)),
             "submitted": bool(ev),
+            "share_result": bool(comm.get("rrhh_share_result", False)),
             "evaluation": ev
         }
     except Exception as e:
@@ -1435,6 +1452,29 @@ async def coach_toggle_rrhh(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+@app.post("/api/coach/rrhh-toggle-share")
+async def coach_rrhh_toggle_share(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = int(data.get("student_id"))
+        share_result = bool(data.get("share_result", False))
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student_id).first()
+        if not prog:
+            return JSONResponse({"error": "Progreso no encontrado"}, status_code=404)
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["rrhh_share_result"] = share_result
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "share_result": share_result}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/rrhh-reset")
 async def coach_rrhh_reset(request: Request, db: Session = Depends(get_db)):
     try:
@@ -1448,6 +1488,7 @@ async def coach_rrhh_reset(request: Request, db: Session = Depends(get_db)):
             return JSONResponse({"error": "Progreso no encontrado"}, status_code=404)
         comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
         comm.pop("rrhh_evaluation", None)
+        comm.pop("rrhh_share_result", None)
         prog.active_commitments = json.dumps(comm)
         db.commit()
         return {"status": "ok"}
