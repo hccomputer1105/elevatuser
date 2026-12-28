@@ -11288,9 +11288,12 @@
     const backBtn = sec.querySelector("#ss-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", () => {
-        sec.style.display = "none";
-        const firstAside = document.querySelector("aside button");
-        if (firstAside) firstAside.click();
+        restoreOtherSections();
+        const navBtn = Array.from(document.querySelectorAll("aside button")).find(b => {
+          const t = (b.textContent || "").toLowerCase();
+          return t.includes("actividades") || t.includes("admin");
+        });
+        if (navBtn) navBtn.click();
       });
     }
 
@@ -11660,8 +11663,11 @@
       `;
       sec.querySelector("#rrhh-back-home").addEventListener("click", () => {
         restoreOtherSections();
-        const firstAside = document.querySelector("aside button");
-        if (firstAside) firstAside.click();
+        const navBtn = Array.from(document.querySelectorAll("aside button")).find(b => {
+          const t = (b.textContent || "").toLowerCase();
+          return t.includes("actividades") || t.includes("admin");
+        });
+        if (navBtn) navBtn.click();
       });
       return;
     }
