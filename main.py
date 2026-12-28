@@ -1157,6 +1157,75 @@ async def coach_validate_billing_payment(request: Request, db: Session = Depends
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === PERMISO POR PARTICIPANTE: DESARROLLO DE HABILIDADES BLANDAS ===
+@app.get("/api/student/softskills-access")
+async def student_softskills_access(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        if user.role == "coach":
+            return {"status": "ok", "enabled": True}
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        return {"status": "ok", "enabled": bool(comm.get("softskills_enabled", False))}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/toggle-softskills")
+async def coach_toggle_softskills(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        student_id = data.get("student_id")
+        email = (data.get("email") or "").strip().lower()
+        enabled = bool(data.get("enabled", False))
+
+        student = None
+        if student_id:
+            student = db.query(User).filter(User.id == int(student_id)).first()
+        elif email:
+            student = db.query(User).filter(User.email == email).first()
+
+        if not student:
+            return JSONResponse({"error": "Participante no encontrado"}, status_code=404)
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student.id).first()
+        if not prog:
+            prog = UserProgress(user_id=student.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["softskills_enabled"] = enabled
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "student_id": student.id, "enabled": enabled}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/coach/softskills-status")
+async def coach_get_softskills_status(request: Request, email: str = "", db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        student = db.query(User).filter(User.email == email.strip()).first()
+        if not student:
+            return {"status": "ok", "student_id": None, "enabled": False}
+        prog = db.query(UserProgress).filter(UserProgress.user_id == student.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        return {"status": "ok", "student_id": student.id, "enabled": bool(comm.get("softskills_enabled", False))}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
