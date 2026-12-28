@@ -17,11 +17,12 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 DEFAULT_PERMISSIONS = (
-    '{"wheel": true, "vision": true, "abcd": true, "library": true, '
-    '"tool_ikigai": true, "tool_leadership_wheel": false, '
+    '{"wheel": true, "vision": true, "abcd": false, "library": false, '
+    '"tool_ikigai": false, "tool_leadership_wheel": false, '
     '"mod_personal": true, "mod_org": false, "mod_couple": false, '
     '"mod_constellations": false, "mod_youth": false, '
-    '"ex_circle": false, "ex_levels": false, "ex_focus": false}'
+    '"ex_circle": false, "ex_levels": false, "ex_focus": false, '
+    '"ex_mirror": true}'
 )
 
 class Company(Base):

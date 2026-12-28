@@ -94,7 +94,7 @@ def register(
     db.commit()
     db.refresh(new_user)
 
-    db.add(UserProgress(user_id=new_user.id))
+    db.add(UserProgress(user_id=new_user.id, permissions=DEFAULT_PERMISSIONS))
     db.commit()
 
     request.session["user_id"] = new_user.id
