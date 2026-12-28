@@ -899,6 +899,264 @@ async def coach_get_analytics(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === SUSCRIPCIONES, MÉTODOS DE PAGO (BINANCE / PAGO MÓVIL / ZELLE) Y VALIDACIÓN ===
+def _get_user_expiry_info(u):
+    from datetime import date as dt_date
+    today = dt_date.today()
+    exp_val = None
+    exp_attr = None
+    for attr in ("subscription_end", "expires_at", "valid_until"):
+        if hasattr(u, attr):
+            val = getattr(u, attr)
+            if val:
+                exp_val = val
+                exp_attr = attr
+                break
+            elif exp_attr is None:
+                exp_attr = attr
+
+    days_left = None
+    exp_str = ""
+    if exp_val:
+        try:
+            exp_date = exp_val.date() if hasattr(exp_val, "date") else dt_date.fromisoformat(str(exp_val)[:10])
+            days_left = (exp_date - today).days
+            exp_str = exp_date.isoformat()
+        except Exception:
+            exp_str = str(exp_val)[:10]
+
+    is_active = True
+    for flag in ("is_active", "active"):
+        if hasattr(u, flag) and getattr(u, flag) is False:
+            is_active = False
+    if getattr(u, "status", None) in ("suspended", "inactive", "expired"):
+        is_active = False
+    if days_left is not None and days_left < 0:
+        is_active = False
+
+    return {
+        "is_active": is_active,
+        "days_left": days_left,
+        "expires_at": exp_str,
+        "exp_attr": exp_attr
+    }
+
+
+def _default_billing_config():
+    return {
+        "subscription_price": "20",
+        "subscription_days": 30,
+        "extra_session_price": "15",
+        "currency_label": "USD",
+        "binance": {"enabled": True, "label": "Binance Pay", "pay_id": "", "email": "", "network": "USDT (TRC20 / Binance Pay)", "notes": "", "qr_url": ""},
+        "pago_movil": {"enabled": True, "label": "Pago Móvil (Venezuela)", "bank": "", "phone": "", "ci_rif": "", "notes": "", "qr_url": ""},
+        "zelle": {"enabled": True, "label": "Zelle", "email": "", "holder": "", "notes": "", "qr_url": ""}
+    }
+
+
+def _get_billing_data(db: Session, coach_user=None):
+    prog, comm = _get_coach_progress(db, coach_user)
+    cfg = _default_billing_config()
+    saved_cfg = comm.get("billing_config") or {}
+    for k, v in saved_cfg.items():
+        if isinstance(v, dict) and isinstance(cfg.get(k), dict):
+            cfg[k].update(v)
+        else:
+            cfg[k] = v
+    payments = comm.get("subscription_payments", []) or []
+    return prog, comm, cfg, payments
+
+
+@app.get("/api/student/subscription-info")
+async def student_subscription_info(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        info = _get_user_expiry_info(user)
+        _, _, cfg, payments = _get_billing_data(db)
+        my_payments = [p for p in payments if int(p.get("user_id", -1)) == int(user.id)]
+        return {
+            "status": "ok",
+            "subscription": {
+                "is_active": info["is_active"],
+                "days_left": info["days_left"],
+                "expires_at": info["expires_at"]
+            },
+            "config": cfg,
+            "my_payments": my_payments[:10]
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/student/submit-subscription-payment")
+async def student_submit_subscription_payment(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        method = (data.get("method") or "").strip()
+        reference = (data.get("reference") or "").strip()
+        amount = (data.get("amount") or "").strip()
+        proof_url = (data.get("proof_url") or "").strip()
+        notes = (data.get("notes") or "").strip()
+
+        if not method or not reference:
+            return JSONResponse({"error": "Selecciona el método de pago e indica el número de referencia."}, status_code=400)
+
+        import uuid
+        from datetime import datetime as dt_now
+
+        prog, comm, cfg, payments = _get_billing_data(db)
+        if not prog:
+            return JSONResponse({"error": "No se encontró el perfil del administrador."}, status_code=500)
+
+        rec = {
+            "id": str(uuid.uuid4())[:8],
+            "user_id": user.id,
+            "user_name": getattr(user, "full_name", "") or user.email,
+            "user_email": user.email,
+            "method": method,
+            "reference": reference,
+            "amount": amount or f"{cfg.get('subscription_price', '20')} {cfg.get('currency_label', 'USD')}",
+            "days_requested": int(cfg.get("subscription_days", 30) or 30),
+            "proof_url": proof_url,
+            "notes": notes,
+            "status": "pending",  # pending | approved | rejected
+            "created_at": dt_now.now().strftime("%d/%m/%Y %H:%M")
+        }
+        payments.insert(0, rec)
+        comm["subscription_payments"] = payments
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "payment": rec}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/coach/billing")
+async def coach_get_billing(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        _, _, cfg, payments = _get_billing_data(db, user)
+        return {"status": "ok", "config": cfg, "payments": payments}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/billing/save-config")
+async def coach_save_billing_config(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        prog, comm, cfg, _ = _get_billing_data(db, user)
+
+        for key in ("subscription_price", "extra_session_price", "currency_label"):
+            if key in data:
+                cfg[key] = str(data.get(key) or "").strip()
+        if "subscription_days" in data:
+            try:
+                cfg["subscription_days"] = max(1, int(data.get("subscription_days") or 30))
+            except Exception:
+                cfg["subscription_days"] = 30
+
+        for mkey in ("binance", "pago_movil", "zelle"):
+            if isinstance(data.get(mkey), dict):
+                cfg[mkey].update(data[mkey])
+
+        comm["billing_config"] = cfg
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "config": cfg}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/billing/validate-payment")
+async def coach_validate_billing_payment(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        payment_id = str(data.get("id") or "").strip()
+        action = str(data.get("action") or "").strip()  # approve | reject | delete
+        days_to_add = int(data.get("days") or 30)
+
+        from datetime import date as dt_date, datetime as dt_now, timedelta
+
+        prog, comm, cfg, payments = _get_billing_data(db, user)
+        target = next((p for p in payments if str(p.get("id")) == payment_id), None)
+        if not target:
+            return JSONResponse({"error": "Pago no encontrado."}, status_code=404)
+
+        if action == "delete":
+            comm["subscription_payments"] = [p for p in payments if str(p.get("id")) != payment_id]
+            prog.active_commitments = json.dumps(comm)
+            db.commit()
+            return {"status": "ok", "payments": comm["subscription_payments"]}
+
+        if action == "reject":
+            target["status"] = "rejected"
+            target["reviewed_at"] = dt_now.now().strftime("%d/%m/%Y %H:%M")
+            comm["subscription_payments"] = payments
+            prog.active_commitments = json.dumps(comm)
+            db.commit()
+            return {"status": "ok", "payments": payments}
+
+        if action == "approve":
+            student = db.query(User).filter(User.id == int(target.get("user_id"))).first()
+            new_exp_str = ""
+            if student:
+                info = _get_user_expiry_info(student)
+                today = dt_date.today()
+                base_date = today
+                if info["expires_at"]:
+                    try:
+                        cur_exp = dt_date.fromisoformat(info["expires_at"])
+                        if cur_exp > today:
+                            base_date = cur_exp
+                    except Exception:
+                        pass
+                new_exp_date = base_date + timedelta(days=max(1, days_to_add))
+                new_exp_str = new_exp_date.isoformat()
+
+                exp_attr = info["exp_attr"]
+                if exp_attr and hasattr(student, exp_attr):
+                    cur_val = getattr(student, exp_attr)
+                    if isinstance(cur_val, dt_now):
+                        setattr(student, exp_attr, dt_now.combine(new_exp_date, cur_val.time()))
+                    else:
+                        setattr(student, exp_attr, new_exp_date)
+                for flag in ("is_active", "active"):
+                    if hasattr(student, flag):
+                        setattr(student, flag, True)
+                if hasattr(student, "status") and getattr(student, "status") in ("suspended", "inactive", "expired"):
+                    setattr(student, "status", "active")
+
+            target["status"] = "approved"
+            target["days_granted"] = max(1, days_to_add)
+            target["new_expires_at"] = new_exp_str
+            target["reviewed_at"] = dt_now.now().strftime("%d/%m/%Y %H:%M")
+            comm["subscription_payments"] = payments
+            prog.active_commitments = json.dumps(comm)
+            db.commit()
+            return {"status": "ok", "payments": payments, "new_expires_at": new_exp_str}
+
+        return JSONResponse({"error": "Acción no válida."}, status_code=400)
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
