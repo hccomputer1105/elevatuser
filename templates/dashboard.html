@@ -1828,6 +1828,120 @@
     display: none !important;
   }
 </style>
+<style id="ev-onboarding-css">
+  #ev-onb-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 29, 32, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 10099;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  #ev-onb-overlay.open { display: flex; }
+  .ev-onb-card {
+    background: #ffffff;
+    color: #13282c;
+    border-radius: 1.25rem;
+    width: 100%;
+    max-width: 540px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    border: 1px solid #d5e2de;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .ev-onb-head {
+    background: linear-gradient(135deg, #13282c 0%, #1d6f8a 100%);
+    color: #ffffff;
+    padding: 1.35rem 1.5rem;
+  }
+  .ev-onb-head small {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a8dcd2;
+    margin-bottom: 0.25rem;
+  }
+  .ev-onb-head h2 { margin: 0; font-size: 1.25rem; font-weight: 900; }
+  .ev-onb-head p { margin: 0.35rem 0 0; font-size: 0.82rem; color: #e2f2f0; }
+  .ev-onb-body { padding: 1.2rem 1.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .ev-onb-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: #f4faf8;
+    border: 1px solid #d2e6e0;
+    border-radius: 0.9rem;
+    padding: 0.8rem 0.95rem;
+  }
+  .ev-onb-step.done {
+    background: #e8f6ef;
+    border-color: #7ccba3;
+  }
+  .ev-onb-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #1d6f8a;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ev-onb-step.done .ev-onb-num { background: #1fa463; }
+  .ev-onb-info { flex: 1; }
+  .ev-onb-info strong { display: block; font-size: 0.88rem; color: #13282c; }
+  .ev-onb-info span { display: block; font-size: 0.76rem; color: #4f676a; margin-top: 0.1rem; }
+  .ev-onb-go {
+    padding: 0.42rem 0.8rem;
+    border-radius: 0.6rem;
+    border: none;
+    background: #2e7d6f;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ev-onb-go:hover { background: #236358; }
+  .ev-onb-foot {
+    padding: 0.9rem 1.5rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    border-top: 1px solid #e6eeec;
+    background: #fafcfb;
+  }
+  .ev-onb-skip {
+    background: transparent;
+    border: 1px solid #cddad6;
+    color: #355054;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.6rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ev-onb-close {
+    background: #13282c;
+    border: none;
+    color: #ffffff;
+    padding: 0.48rem 1rem;
+    border-radius: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -15046,6 +15160,174 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
 
   document.addEventListener("DOMContentLoaded", () => {
     setTimeout(hydrateFromServer, 200);
+  });
+})();
+</script>
+
+<script id="ev-onboarding-js">
+(function () {
+  const STORE_KEY = "ev_onboarding_v1";
+
+  function isCoachView() {
+    const txt = document.body.innerText || "";
+    return txt.includes("ADMINISTRADOR · COACH");
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { dismissed: false, s1: false, s2: false, s3: false };
+      return JSON.parse(raw);
+    } catch (e) {
+      return { dismissed: false, s1: false, s2: false, s3: false };
+    }
+  }
+
+  function saveState(st) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function autoDetectProgress(st) {
+    try {
+      const dpRaw = localStorage.getItem("ev_dp_course_v1");
+      if (dpRaw) {
+        const dp = JSON.parse(dpRaw);
+        if ((dp.viewed && dp.viewed.length > 0) || (dp.completed && dp.completed.length > 0)) {
+          st.s3 = true;
+        }
+      }
+    } catch (e) {}
+    const waInp = Array.from(document.querySelectorAll("aside input")).find(i =>
+      (i.placeholder || "").toLowerCase().includes("whatsapp")
+    );
+    if (waInp && waInp.value.trim().length >= 7) {
+      st.s1 = true;
+    }
+    return st;
+  }
+
+  function clickNavByText(term) {
+    const sidebar = document.querySelector("aside");
+    if (!sidebar) return false;
+    const btn = Array.from(sidebar.querySelectorAll("button, a")).find(el =>
+      (el.textContent || "").toLowerCase().includes(term.toLowerCase())
+    );
+    if (btn) {
+      btn.click();
+      return true;
+    }
+    return false;
+  }
+
+  function buildModal() {
+    if (document.getElementById("ev-onb-overlay")) return document.getElementById("ev-onb-overlay");
+    const overlay = document.createElement("div");
+    overlay.id = "ev-onb-overlay";
+    overlay.innerHTML = `<div class="ev-onb-card" id="ev-onb-card"></div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal(true);
+    });
+    return overlay;
+  }
+
+  function closeModal(markDismissed) {
+    const ov = document.getElementById("ev-onb-overlay");
+    if (ov) ov.classList.remove("open");
+    if (markDismissed) {
+      const st = loadState();
+      st.dismissed = true;
+      saveState(st);
+    }
+  }
+
+  function renderModal() {
+    const ov = buildModal();
+    const card = document.getElementById("ev-onb-card");
+    const st = autoDetectProgress(loadState());
+    saveState(st);
+
+    const steps = [
+      { key: "s1", num: "1", title: "Guarda tu WhatsApp", desc: "Agrégalo en el menú izquierdo para recibir acompañamiento de tu coach.", cta: "Ir al campo", action: () => {
+        st.s1 = true; saveState(st); closeModal(false);
+        const inp = Array.from(document.querySelectorAll("aside input")).find(i => (i.placeholder || "").toLowerCase().includes("whatsapp"));
+        if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); inp.focus(); }
+      }},
+      { key: "s2", num: "2", title: "Completa tu Rueda de la Vida", desc: "Evalúa tus áreas actuales para saber por dónde empezar.", cta: "Abrir Rueda", action: () => {
+        st.s2 = true; saveState(st); closeModal(false);
+        clickNavByText("rueda de la vida");
+      }},
+      { key: "s3", num: "3", title: "Haz la Lección 1", desc: "Abre Desarrollo Personal y comienza tu primera lección guiada.", cta: "Ir al curso", action: () => {
+        st.s3 = true; saveState(st); closeModal(false);
+        clickNavByText("desarrollo personal");
+      }}
+    ];
+
+    const doneCount = steps.filter(s => st[s.key]).length;
+
+    card.innerHTML = `
+      <div class="ev-onb-head">
+        <small>ElevaTuVida · Guía de Inicio (${doneCount}/3)</small>
+        <h2>¡Bienvenido/a a tu Espacio!</h2>
+        <p>Empieza en menos de 5 minutos siguiendo estos 3 pasos:</p>
+      </div>
+      <div class="ev-onb-body">
+        ${steps.map(s => `
+          <div class="ev-onb-step ${st[s.key] ? "done" : ""}">
+            <div class="ev-onb-num">${st[s.key] ? "✓" : s.num}</div>
+            <div class="ev-onb-info">
+              <strong>${s.title}</strong>
+              <span>${s.desc}</span>
+            </div>
+            <button type="button" class="ev-onb-go" data-onb-step="${s.key}">${st[s.key] ? "Ir de nuevo" : s.cta}</button>
+          </div>
+        `).join("")}
+      </div>
+      <div class="ev-onb-foot">
+        <button type="button" class="ev-onb-skip" id="ev-onb-skip">No volver a mostrar</button>
+        <button type="button" class="ev-onb-close" id="ev-onb-close">Cerrar por ahora</button>
+      </div>
+    `;
+
+    steps.forEach(s => {
+      const btn = card.querySelector(`[data-onb-step="${s.key}"]`);
+      if (btn) btn.addEventListener("click", s.action);
+    });
+    card.querySelector("#ev-onb-skip").addEventListener("click", () => closeModal(true));
+    card.querySelector("#ev-onb-close").addEventListener("click", () => closeModal(false));
+
+    ov.classList.add("open");
+  }
+
+  function injectHelpTrigger() {
+    if (isCoachView() || document.getElementById("ev-onb-reopen-btn")) return;
+    const sidebar = document.querySelector("aside");
+    if (!sidebar) return;
+    const btn = document.createElement("button");
+    btn.id = "ev-onb-reopen-btn";
+    btn.type = "button";
+    btn.style.cssText = "width:100%; display:flex; align-items:center; justify-content:center; gap:0.4rem; padding:0.42rem 0.7rem; border-radius:0.6rem; background:rgba(125,211,200,0.14); border:1px solid rgba(125,211,200,0.35); color:#d8f3ee; font-size:0.74rem; font-weight:800; margin:0.35rem 0; cursor:pointer;";
+    btn.innerHTML = "<span>🚀</span><span>Guía de Inicio (3 pasos)</span>";
+    btn.addEventListener("click", renderModal);
+
+    const waBtn = document.getElementById("ev-stu-wa-admin-btn");
+    if (waBtn && waBtn.parentElement) {
+      waBtn.parentElement.insertBefore(btn, waBtn.nextSibling);
+    } else {
+      sidebar.appendChild(btn);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      if (isCoachView()) return;
+      injectHelpTrigger();
+      const st = autoDetectProgress(loadState());
+      const allDone = st.s1 && st.s2 && st.s3;
+      if (!st.dismissed && !allDone) {
+        renderModal();
+      }
+    }, 900);
   });
 })();
 </script>
