@@ -5,6 +5,7 @@
     paypal: { email: "", holder: "", link: "", qr: "" }
   };
   let loaded = false;
+  let needCheckboxSync = false;
   let isApplying = false;
   let applyTimer = null;
 
@@ -29,6 +30,7 @@
           paypal: Object.assign({ email: "", holder: "", link: "", qr: "" }, data.config.paypal || {})
         };
         loaded = true;
+        needCheckboxSync = true;
         scheduleRun();
       }
     } catch (e) {}
@@ -47,6 +49,34 @@
         if (data && data.config) extraCfg = data.config;
       }
     } catch (e) {}
+  }
+
+  function getRealCardsGrid(modal) {
+    return Array.from(modal.querySelectorAll("div")).find(el => {
+      const kids = Array.from(el.children);
+      if (kids.length < 3 || kids.length > 6) return false;
+      const hasBinance = kids.some(k => {
+        const t = (k.textContent || "").toLowerCase();
+        return t.includes("binance") && !t.includes("pago móvil") && !t.includes("pago movil");
+      });
+      const hasPM = kids.some(k => {
+        const t = (k.textContent || "").toLowerCase();
+        return (t.includes("pago móvil") || t.includes("pago movil")) && !t.includes("zelle");
+      });
+      const hasZelle = kids.some(k => {
+        const t = (k.textContent || "").toLowerCase();
+        return t.includes("zelle") && !t.includes("binance");
+      });
+      return hasBinance && hasPM && hasZelle;
+    }) || null;
+  }
+
+  function findMethodCard(grid, keyword) {
+    return Array.from(grid.children).find(el => {
+      if (el.classList.contains("ev-stu-zinli-card") || el.classList.contains("ev-stu-paypal-card")) return false;
+      const t = (el.textContent || "").toLowerCase();
+      return t.includes(keyword);
+    }) || null;
   }
 
   function syncFromAdminInputs() {
@@ -89,21 +119,24 @@
     reader.readAsDataURL(file);
   }
 
-  function makeToggleHtml(key, checked) {
-    return `
-      <label style="display:flex;align-items:center;gap:0.35rem;font-size:0.71rem;font-weight:800;color:#1d6f8a;background:#eef6f5;border:1px solid #cce2de;padding:0.25rem 0.5rem;border-radius:0.5rem;cursor:pointer;margin:0.35rem 0 0.55rem 0;user-select:none;">
-        <input type="checkbox" id="ev-vis-${key}" ${checked ? "checked" : ""} style="accent-color:#2e7d6f;cursor:pointer;" />
-        <span>Mostrar al participante</span>
-      </label>
-    `;
-  }
-
-  function findMethodCard(grid, keyword) {
-    return Array.from(grid.children).find(el => {
-      if (el.classList.contains("ev-stu-zinli-card") || el.classList.contains("ev-stu-paypal-card")) return false;
-      const firstTxt = (el.textContent || "").toLowerCase();
-      return firstTxt.includes(keyword);
+  function makeToggleEl(key, checked) {
+    const lbl = document.createElement("label");
+    lbl.className = "ev-vis-label";
+    lbl.style.cssText = "display:flex;align-items:center;gap:0.35rem;font-size:0.71rem;font-weight:800;color:#1d6f8a;background:#eef6f5;border:1px solid #cce2de;padding:0.25rem 0.5rem;border-radius:0.5rem;cursor:pointer;margin:0.35rem 0 0.55rem 0;user-select:none;";
+    const inp = document.createElement("input");
+    inp.type = "checkbox";
+    inp.id = "ev-vis-" + key;
+    inp.checked = !!checked;
+    inp.style.cssText = "accent-color:#2e7d6f;cursor:pointer;";
+    inp.addEventListener("change", () => {
+      extraCfg.visibility[key] = !!inp.checked;
+      saveExtraConfig();
     });
+    const sp = document.createElement("span");
+    sp.textContent = "Mostrar al participante";
+    lbl.appendChild(inp);
+    lbl.appendChild(sp);
+    return lbl;
   }
 
   function enhanceAdminModal() {
@@ -125,25 +158,28 @@
       });
     }
 
-    const grids = Array.from(modal.querySelectorAll("div")).filter(el => {
-      const kids = el.children;
-      if (kids.length < 3) return false;
-      const t = el.textContent || "";
-      return t.includes("Binance Pay") && t.includes("Pago Móvil") && t.includes("Zelle");
-    });
-    const grid = grids.sort((a, b) => a.children.length - b.children.length)[0];
+    const grid = getRealCardsGrid(modal);
     if (!grid) return;
 
+    // Eliminar cualquier casilla duplicada que haya quedado fuera de la cuadrícula de tarjetas
+    modal.querySelectorAll(".ev-vis-label").forEach(lbl => {
+      if (!grid.contains(lbl)) lbl.remove();
+    });
+
     [
-      { key: "binance", kw: "binance pay" },
+      { key: "binance", kw: "binance" },
       { key: "pagomovil", kw: "pago móvil" },
       { key: "zelle", kw: "zelle" }
     ].forEach(item => {
       const card = findMethodCard(grid, item.kw);
-      if (!card || card.querySelector("#ev-vis-" + item.key)) return;
-      const wrap = document.createElement("div");
-      wrap.innerHTML = makeToggleHtml(item.key, !!extraCfg.visibility[item.key]);
-      card.insertBefore(wrap.firstElementChild, card.children[1] || card.firstChild);
+      if (!card) return;
+      const existing = card.querySelector("#ev-vis-" + item.key);
+      if (!existing) {
+        const lbl = makeToggleEl(item.key, !!extraCfg.visibility[item.key]);
+        card.insertBefore(lbl, card.children[1] || card.firstChild);
+      } else if (needCheckboxSync) {
+        existing.checked = !!extraCfg.visibility[item.key];
+      }
     });
 
     grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
@@ -154,7 +190,6 @@
       zinliCard.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.9rem;background:#ffffff;display:flex;flex-direction:column;gap:0.45rem;";
       zinliCard.innerHTML = `
         <div style="font-size:0.92rem;font-weight:900;color:#6c2bd9;">💜 Zinli</div>
-        ${makeToggleHtml("zinli", !!extraCfg.visibility.zinli)}
         <label style="font-size:0.68rem;font-weight:800;color:#3d585b;text-transform:uppercase;">Correo / Teléfono</label>
         <input id="ev-zinli-email" type="text" value="${esc(extraCfg.zinli.email)}" placeholder="correo@zinli.com" style="width:100%;padding:0.48rem 0.65rem;border:1px solid #cfdcd9;border-radius:0.6rem;font-size:0.8rem;" />
         <label style="font-size:0.68rem;font-weight:800;color:#3d585b;text-transform:uppercase;">Titular</label>
@@ -165,10 +200,14 @@
         <input id="ev-zinli-qr-file" type="file" accept="image/*" style="font-size:0.74rem;" />
         <img id="ev-zinli-qr-prev" src="${esc(extraCfg.zinli.qr)}" style="max-width:120px;border-radius:0.6rem;border:1px solid #d5e2de;margin-top:0.25rem;display:${extraCfg.zinli.qr ? "block" : "none"};" />
       `;
+      zinliCard.insertBefore(makeToggleEl("zinli", !!extraCfg.visibility.zinli), zinliCard.children[1]);
       grid.appendChild(zinliCard);
       zinliCard.querySelector("#ev-zinli-qr-file").addEventListener("change", function () {
         readQrFile(this, "zinli", "ev-zinli-qr-prev");
       });
+    } else if (needCheckboxSync) {
+      const zc = document.getElementById("ev-vis-zinli");
+      if (zc) zc.checked = !!extraCfg.visibility.zinli;
     }
 
     if (!document.getElementById("ev-card-paypal")) {
@@ -177,7 +216,6 @@
       ppCard.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.9rem;background:#ffffff;display:flex;flex-direction:column;gap:0.45rem;";
       ppCard.innerHTML = `
         <div style="font-size:0.92rem;font-weight:900;color:#0070ba;">💙 PayPal</div>
-        ${makeToggleHtml("paypal", !!extraCfg.visibility.paypal)}
         <label style="font-size:0.68rem;font-weight:800;color:#3d585b;text-transform:uppercase;">Correo PayPal</label>
         <input id="ev-paypal-email" type="text" value="${esc(extraCfg.paypal.email)}" placeholder="correo@paypal.com" style="width:100%;padding:0.48rem 0.65rem;border:1px solid #cfdcd9;border-radius:0.6rem;font-size:0.8rem;" />
         <label style="font-size:0.68rem;font-weight:800;color:#3d585b;text-transform:uppercase;">Titular</label>
@@ -188,18 +226,23 @@
         <input id="ev-paypal-qr-file" type="file" accept="image/*" style="font-size:0.74rem;" />
         <img id="ev-paypal-qr-prev" src="${esc(extraCfg.paypal.qr)}" style="max-width:120px;border-radius:0.6rem;border:1px solid #d5e2de;margin-top:0.25rem;display:${extraCfg.paypal.qr ? "block" : "none"};" />
       `;
+      ppCard.insertBefore(makeToggleEl("paypal", !!extraCfg.visibility.paypal), ppCard.children[1]);
       grid.appendChild(ppCard);
       ppCard.querySelector("#ev-paypal-qr-file").addEventListener("change", function () {
         readQrFile(this, "paypal", "ev-paypal-qr-prev");
       });
+    } else if (needCheckboxSync) {
+      const pc = document.getElementById("ev-vis-paypal");
+      if (pc) pc.checked = !!extraCfg.visibility.paypal;
     }
+
+    if (loaded) needCheckboxSync = false;
   }
 
   function applyParticipantVisibility() {
     if (isCoachView() || !loaded) return;
     const vis = extraCfg.visibility;
 
-    // Buscar ÚNICAMENTE dentro del modal "Renovar Suscripción y Métodos de Pago"
     const stuHeading = Array.from(document.querySelectorAll("h1, h2, h3, div")).find(el =>
       (el.textContent || "").includes("Renovar Suscripción y Métodos de Pago") && el.children.length <= 2
     );
@@ -207,14 +250,7 @@
     const modal = stuHeading.closest("div.bg-white, div.rounded-2xl, div.rounded-3xl, div[role='dialog']") || stuHeading.parentElement?.parentElement;
     if (!modal) return;
 
-    const candidates = Array.from(modal.querySelectorAll("div")).filter(el => {
-      const kids = Array.from(el.children);
-      if (kids.length < 3 || kids.length > 6) return false;
-      const t = (el.textContent || "").toLowerCase();
-      return t.includes("binance") && (t.includes("pago móvil") || t.includes("pago movil")) && t.includes("zelle");
-    });
-
-    const grid = candidates.sort((a, b) => a.querySelectorAll("*").length - b.querySelectorAll("*").length)[0];
+    const grid = getRealCardsGrid(modal);
     if (grid) {
       grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
 
