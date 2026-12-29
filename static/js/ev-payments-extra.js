@@ -5,13 +5,15 @@
     paypal: { email: "", holder: "", link: "", qr: "" }
   };
   let loaded = false;
+  let isApplying = false;
+  let applyTimer = null;
 
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
   function isCoachView() {
-    const txt = document.body.innerText || "";
+    const txt = document.body ? (document.body.innerText || "") : "";
     return txt.includes("ADMINISTRADOR · COACH");
   }
 
@@ -27,8 +29,7 @@
           paypal: Object.assign({ email: "", holder: "", link: "", qr: "" }, data.config.paypal || {})
         };
         loaded = true;
-        enhanceAdminModal();
-        applyParticipantVisibility();
+        scheduleRun();
       }
     } catch (e) {}
   }
@@ -99,6 +100,7 @@
 
   function findMethodCard(grid, keyword) {
     return Array.from(grid.children).find(el => {
+      if (el.classList.contains("ev-stu-zinli-card") || el.classList.contains("ev-stu-paypal-card")) return false;
       const firstTxt = (el.textContent || "").toLowerCase();
       return firstTxt.includes(keyword);
     });
@@ -123,7 +125,6 @@
       });
     }
 
-    // Buscar el grid que contiene Binance Pay, Pago Móvil y Zelle
     const grids = Array.from(modal.querySelectorAll("div")).filter(el => {
       const kids = el.children;
       if (kids.length < 3) return false;
@@ -133,13 +134,11 @@
     const grid = grids.sort((a, b) => a.children.length - b.children.length)[0];
     if (!grid) return;
 
-    // 1. Agregar interruptor "Mostrar al participante" a Binance, Pago Móvil y Zelle
-    const existingMap = [
+    [
       { key: "binance", kw: "binance pay" },
       { key: "pagomovil", kw: "pago móvil" },
       { key: "zelle", kw: "zelle" }
-    ];
-    existingMap.forEach(item => {
+    ].forEach(item => {
       const card = findMethodCard(grid, item.kw);
       if (!card || card.querySelector("#ev-vis-" + item.key)) return;
       const wrap = document.createElement("div");
@@ -147,10 +146,8 @@
       card.insertBefore(wrap.firstElementChild, card.children[1] || card.firstChild);
     });
 
-    // Asegurar que el grid permita envolver las 5 tarjetas cómodamente
     grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
 
-    // 2. Agregar tarjeta Zinli
     if (!document.getElementById("ev-card-zinli")) {
       const zinliCard = document.createElement("div");
       zinliCard.id = "ev-card-zinli";
@@ -174,7 +171,6 @@
       });
     }
 
-    // 3. Agregar tarjeta PayPal
     if (!document.getElementById("ev-card-paypal")) {
       const ppCard = document.createElement("div");
       ppCard.id = "ev-card-paypal";
@@ -199,20 +195,23 @@
     }
   }
 
-  // === VISTA DEL PARTICIPANTE: ocultar métodos desactivados y mostrar Zinli/PayPal ===
   function applyParticipantVisibility() {
     if (isCoachView() || !loaded) return;
     const vis = extraCfg.visibility;
 
-    // Buscar el contenedor más interno que agrupa directamente las tarjetas Binance, Pago Móvil y Zelle
-    const candidates = Array.from(document.querySelectorAll("div")).filter(el => {
+    // Buscar ÚNICAMENTE dentro del modal "Renovar Suscripción y Métodos de Pago"
+    const stuHeading = Array.from(document.querySelectorAll("h1, h2, h3, div")).find(el =>
+      (el.textContent || "").includes("Renovar Suscripción y Métodos de Pago") && el.children.length <= 2
+    );
+    if (!stuHeading) return;
+    const modal = stuHeading.closest("div.bg-white, div.rounded-2xl, div.rounded-3xl, div[role='dialog']") || stuHeading.parentElement?.parentElement;
+    if (!modal) return;
+
+    const candidates = Array.from(modal.querySelectorAll("div")).filter(el => {
       const kids = Array.from(el.children);
       if (kids.length < 3 || kids.length > 6) return false;
       const t = (el.textContent || "").toLowerCase();
-      if (!(t.includes("binance") && (t.includes("pago móvil") || t.includes("pago movil")) && t.includes("zelle"))) return false;
-      // Verificar que los hijos sean tarjetas individuales y no un wrapper grande
-      return kids.some(k => (k.textContent || "").toLowerCase().includes("binance")) &&
-             kids.some(k => (k.textContent || "").toLowerCase().includes("zelle"));
+      return t.includes("binance") && (t.includes("pago móvil") || t.includes("pago movil")) && t.includes("zelle");
     });
 
     const grid = candidates.sort((a, b) => a.querySelectorAll("*").length - b.querySelectorAll("*").length)[0];
@@ -228,7 +227,15 @@
         if (card) card.style.display = vis[item.key] ? "" : "none";
       });
 
-      // Zinli para participante (mostrar siempre si está marcado)
+      const hasZinli = extraCfg.zinli.email || extraCfg.zinli.holder || extraCfg.zinli.note || extraCfg.zinli.qr;
+      const zHtml = `
+        <div style="font-weight:900;color:#6c2bd9;margin-bottom:0.35rem;">💜 Zinli</div>
+        ${extraCfg.zinli.email ? `<div><strong>Correo/Tel:</strong> ${esc(extraCfg.zinli.email)}</div>` : ""}
+        ${extraCfg.zinli.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.zinli.holder)}</div>` : ""}
+        ${extraCfg.zinli.note ? `<div style="color:#5b7477;font-size:0.74rem;margin-top:0.2rem;">${esc(extraCfg.zinli.note)}</div>` : ""}
+        ${extraCfg.zinli.qr ? `<img src="${esc(extraCfg.zinli.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
+        ${!hasZinli ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
+      `;
       let zBox = grid.querySelector(".ev-stu-zinli-card");
       if (vis.zinli) {
         if (!zBox) {
@@ -237,20 +244,23 @@
           zBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(zBox);
         }
-        const hasData = extraCfg.zinli.email || extraCfg.zinli.holder || extraCfg.zinli.note || extraCfg.zinli.qr;
-        zBox.innerHTML = `
-          <div style="font-weight:900;color:#6c2bd9;margin-bottom:0.35rem;">💜 Zinli</div>
-          ${extraCfg.zinli.email ? `<div><strong>Correo/Tel:</strong> ${esc(extraCfg.zinli.email)}</div>` : ""}
-          ${extraCfg.zinli.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.zinli.holder)}</div>` : ""}
-          ${extraCfg.zinli.note ? `<div style="color:#5b7477;font-size:0.74rem;margin-top:0.2rem;">${esc(extraCfg.zinli.note)}</div>` : ""}
-          ${extraCfg.zinli.qr ? `<img src="${esc(extraCfg.zinli.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
-          ${!hasData ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
-        `;
+        if (zBox.dataset.evSig !== zHtml) {
+          zBox.dataset.evSig = zHtml;
+          zBox.innerHTML = zHtml;
+        }
       } else if (zBox) {
         zBox.remove();
       }
 
-      // PayPal para participante (mostrar siempre si está marcado)
+      const hasPp = extraCfg.paypal.email || extraCfg.paypal.holder || extraCfg.paypal.link || extraCfg.paypal.qr;
+      const pHtml = `
+        <div style="font-weight:900;color:#0070ba;margin-bottom:0.35rem;">💙 PayPal</div>
+        ${extraCfg.paypal.email ? `<div><strong>Correo:</strong> ${esc(extraCfg.paypal.email)}</div>` : ""}
+        ${extraCfg.paypal.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.paypal.holder)}</div>` : ""}
+        ${extraCfg.paypal.link ? `<div style="margin-top:0.25rem;"><a href="${esc(extraCfg.paypal.link)}" target="_blank" rel="noopener" style="color:#0070ba;font-weight:800;text-decoration:underline;">Ir a PayPal.me →</a></div>` : ""}
+        ${extraCfg.paypal.qr ? `<img src="${esc(extraCfg.paypal.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
+        ${!hasPp ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
+      `;
       let pBox = grid.querySelector(".ev-stu-paypal-card");
       if (vis.paypal) {
         if (!pBox) {
@@ -259,22 +269,16 @@
           pBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(pBox);
         }
-        const hasData = extraCfg.paypal.email || extraCfg.paypal.holder || extraCfg.paypal.link || extraCfg.paypal.qr;
-        pBox.innerHTML = `
-          <div style="font-weight:900;color:#0070ba;margin-bottom:0.35rem;">💙 PayPal</div>
-          ${extraCfg.paypal.email ? `<div><strong>Correo:</strong> ${esc(extraCfg.paypal.email)}</div>` : ""}
-          ${extraCfg.paypal.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.paypal.holder)}</div>` : ""}
-          ${extraCfg.paypal.link ? `<div style="margin-top:0.25rem;"><a href="${esc(extraCfg.paypal.link)}" target="_blank" rel="noopener" style="color:#0070ba;font-weight:800;text-decoration:underline;">Ir a PayPal.me →</a></div>` : ""}
-          ${extraCfg.paypal.qr ? `<img src="${esc(extraCfg.paypal.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
-          ${!hasData ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
-        `;
+        if (pBox.dataset.evSig !== pHtml) {
+          pBox.dataset.evSig = pHtml;
+          pBox.innerHTML = pHtml;
+        }
       } else if (pBox) {
         pBox.remove();
       }
     }
 
-    // Ocultar opciones desactivadas en <select> de métodos de pago y agregar Zinli/PayPal si están activos
-    document.querySelectorAll("select").forEach(sel => {
+    modal.querySelectorAll("select").forEach(sel => {
       const textAll = (sel.textContent || "").toLowerCase();
       if (!(textAll.includes("binance") && textAll.includes("zelle"))) return;
       Array.from(sel.options).forEach(opt => {
@@ -300,11 +304,26 @@
     });
   }
 
+  function runSafe() {
+    if (isApplying) return;
+    isApplying = true;
+    try {
+      enhanceAdminModal();
+      applyParticipantVisibility();
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  function scheduleRun() {
+    clearTimeout(applyTimer);
+    applyTimer = setTimeout(runSafe, 180);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     loadExtraConfig();
     const obs = new MutationObserver(() => {
-      enhanceAdminModal();
-      applyParticipantVisibility();
+      if (!isApplying) scheduleRun();
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
