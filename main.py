@@ -2244,6 +2244,91 @@ async def toggle_daily_challenge(program_slug: str, request: Request, db: Sessio
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === CONFIGURACIÓN EXTRA DE PAGOS: ZINLI, PAYPAL Y VISIBILIDAD POR MÉTODO ===
+def _default_payment_extra_config():
+    return {
+        "visibility": {
+            "binance": True,
+            "pagomovil": True,
+            "zelle": True,
+            "zinli": False,
+            "paypal": False,
+        },
+        "zinli": {
+            "email": "",
+            "holder": "",
+            "note": "",
+            "qr": "",
+        },
+        "paypal": {
+            "email": "",
+            "holder": "",
+            "link": "",
+            "qr": "",
+        },
+    }
+
+
+@app.get("/api/payments/extra-config")
+async def get_payment_extra_config(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        coach = db.query(User).filter(User.role == "coach").first()
+        cfg = _default_payment_extra_config()
+        if coach:
+            prog = db.query(UserProgress).filter(UserProgress.user_id == coach.id).first()
+            comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+            saved = comm.get("payment_extra_config")
+            if isinstance(saved, dict):
+                if isinstance(saved.get("visibility"), dict):
+                    cfg["visibility"].update({k: bool(v) for k, v in saved["visibility"].items() if k in cfg["visibility"]})
+                for m in ("zinli", "paypal"):
+                    if isinstance(saved.get(m), dict):
+                        for k in cfg[m]:
+                            if k in saved[m] and saved[m][k] is not None:
+                                cfg[m][k] = str(saved[m][k])
+        return {"status": "ok", "config": cfg}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/payments/extra-config")
+async def save_payment_extra_config(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "Solo el administrador puede guardar métodos de pago."}, status_code=403)
+        data = await request.json()
+        cfg = _default_payment_extra_config()
+        if isinstance(data.get("visibility"), dict):
+            for k in cfg["visibility"]:
+                if k in data["visibility"]:
+                    cfg["visibility"][k] = bool(data["visibility"][k])
+        for m in ("zinli", "paypal"):
+            if isinstance(data.get(m), dict):
+                for k in cfg[m]:
+                    if k in data[m] and data[m][k] is not None:
+                        cfg[m][k] = str(data[m][k]).strip() if k != "qr" else str(data[m][k])
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            prog = UserProgress(user_id=user.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["payment_extra_config"] = cfg
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "config": cfg}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
