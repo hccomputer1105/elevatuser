@@ -2651,3 +2651,15 @@ async def delete_activity(activity_id: int, request: Request, db: Session = Depe
         db.delete(act)
         db.commit()
     return {"status": "ok"}
+
+# === FASE 3: PÁGINAS LEGALES ===
+@app.get("/terminos", response_class=HTMLResponse)
+async def terminos_page(request: Request):
+    return templates.TemplateResponse("terminos.html", {"request": request})
+
+
+@app.get("/privacidad", response_class=HTMLResponse)
+async def privacidad_page(request: Request):
+    return templates.TemplateResponse("privacidad.html", {"request": request})
+
+

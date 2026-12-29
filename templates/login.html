@@ -425,5 +425,51 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
 });
 </script>
 
+
+<script id="ev-legal-accept-js">
+(function () {
+  function injectLegalConsent() {
+    const regForm = document.querySelector('form[action="/register"]') ||
+      Array.from(document.querySelectorAll("form")).find(f => (f.getAttribute("action") || "").includes("register"));
+    if (regForm && !regForm.querySelector("#ev-legal-checkbox")) {
+      const wrap = document.createElement("label");
+      wrap.style.cssText = "display:flex; align-items:flex-start; gap:0.5rem; font-size:0.76rem; color:#cbd5e1; margin:0.65rem 0; cursor:pointer; line-height:1.4;";
+      wrap.innerHTML = `
+        <input id="ev-legal-checkbox" type="checkbox" required style="margin-top:2px; accent-color:#2e7d6f; cursor:pointer;" />
+        <span>Acepto los <a href="/terminos" target="_blank" style="color:#7dd3c8; text-decoration:underline;">Términos de Uso</a> y la <a href="/privacidad" target="_blank" style="color:#7dd3c8; text-decoration:underline;">Política de Privacidad</a>.</span>
+      `;
+      const submitBtn = regForm.querySelector('button[type="submit"], input[type="submit"]');
+      if (submitBtn && submitBtn.parentElement) {
+        submitBtn.parentElement.insertBefore(wrap, submitBtn);
+      } else {
+        regForm.appendChild(wrap);
+      }
+      regForm.addEventListener("submit", (e) => {
+        const chk = regForm.querySelector("#ev-legal-checkbox");
+        if (chk && !chk.checked) {
+          e.preventDefault();
+          alert("Debes aceptar los Términos de Uso y la Política de Privacidad para registrarte.");
+        }
+      });
+    }
+
+    // Pie legal discreto debajo del login
+    if (!document.getElementById("ev-login-legal-footer")) {
+      const f = document.createElement("div");
+      f.id = "ev-login-legal-footer";
+      f.style.cssText = "text-align:center; font-size:0.72rem; color:#94a3b8; margin-top:1rem;";
+      f.innerHTML = `<a href="/terminos" style="color:#94a3b8; text-decoration:underline;">Términos de Uso</a> · <a href="/privacidad" style="color:#94a3b8; text-decoration:underline;">Política de Privacidad</a>`;
+      const card = document.querySelector("form")?.parentElement;
+      if (card) card.appendChild(f);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    injectLegalConsent();
+    setTimeout(injectLegalConsent, 400);
+    document.addEventListener("click", () => setTimeout(injectLegalConsent, 120));
+  });
+})();
+</script>
 </body>
 </html>
