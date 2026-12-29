@@ -111,6 +111,160 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), d
     request.session["user_id"] = user.id
     return RedirectResponse(url="/dashboard", status_code=303)
 
+# === RECUPERACIÓN DE CONTRASEÑA PARA PARTICIPANTES ===
+def _send_reset_email(to_email: str, code: str, full_name: str):
+    import os, smtplib
+    from email.mime.text import MIMEText
+    host = os.environ.get("SMTP_HOST", "").strip()
+    user = os.environ.get("SMTP_USER", "").strip()
+    pwd = os.environ.get("SMTP_PASS", "").strip()
+    port = int(os.environ.get("SMTP_PORT", "587") or 587)
+    if not (host and user and pwd):
+        return False
+    body = (
+        f"Hola {full_name or to_email},\n\n"
+        f"Recibimos una solicitud para restablecer tu contraseña en ElevaTuVida.\n"
+        f"Tu código de verificación es: {code}\n\n"
+        f"Este código vence en 30 minutos. Si no solicitaste este cambio, ignora este correo."
+    )
+    msg = MIMEText(body, "plain", "utf-8")
+    msg["Subject"] = "Código de recuperación · ElevaTuVida"
+    msg["From"] = user
+    msg["To"] = to_email
+    with smtplib.SMTP(host, port, timeout=12) as server:
+        server.starttls()
+        server.login(user, pwd)
+        server.sendmail(user, [to_email], msg.as_string())
+    return True
+
+
+@app.post("/api/auth/request-reset")
+async def auth_request_reset(request: Request, db: Session = Depends(get_db)):
+    try:
+        import random
+        from datetime import datetime as dt_now, timedelta
+        data = await request.json()
+        email = (data.get("email") or "").strip().lower()
+        if not email:
+            return JSONResponse({"error": "Ingresa tu correo electrónico."}, status_code=400)
+
+        target = db.query(User).filter(User.email.ilike(email)).first()
+        if not target:
+            return JSONResponse({"error": "No encontramos una cuenta con ese correo."}, status_code=404)
+
+        code = str(random.randint(100000, 999999))
+        expires = (dt_now.now() + timedelta(minutes=30)).isoformat()
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == target.id).first()
+        if not prog:
+            prog = UserProgress(user_id=target.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["password_reset"] = {"code": code, "expires_at": expires}
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+
+        sent_email = False
+        try:
+            sent_email = _send_reset_email(target.email, code, getattr(target, "full_name", ""))
+        except Exception:
+            sent_email = False
+
+        if sent_email:
+            return {"status": "ok", "email_sent": True, "message": "Enviamos un código de 6 dígitos a tu correo."}
+        return {
+            "status": "ok",
+            "email_sent": False,
+            "message": "Se generó tu solicitud. Como el correo automático no está configurado, pídele al Administrador tu código de recuperación (o que te asigne una clave temporal)."
+        }
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/auth/reset-password")
+async def auth_reset_password(request: Request, db: Session = Depends(get_db)):
+    try:
+        from datetime import datetime as dt_now
+        data = await request.json()
+        email = (data.get("email") or "").strip().lower()
+        code = (data.get("code") or "").strip()
+        new_password = (data.get("new_password") or "").strip()
+
+        if not email or not code or len(new_password) < 6:
+            return JSONResponse({"error": "Completa correo, código y una contraseña de al menos 6 caracteres."}, status_code=400)
+
+        target = db.query(User).filter(User.email.ilike(email)).first()
+        if not target:
+            return JSONResponse({"error": "Cuenta no encontrada."}, status_code=404)
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == target.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+        pr = comm.get("password_reset") or {}
+        if not pr or str(pr.get("code")) != code:
+            return JSONResponse({"error": "Código inválido."}, status_code=400)
+
+        try:
+            exp = dt_now.fromisoformat(pr.get("expires_at", ""))
+            if dt_now.now() > exp:
+                return JSONResponse({"error": "El código ha vencido. Solicita uno nuevo."}, status_code=400)
+        except Exception:
+            pass
+
+        target.hashed_password = pwd_context.hash(new_password)
+        comm.pop("password_reset", None)
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "message": "Contraseña actualizada. Ya puedes iniciar sesión."}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/reset-student-password")
+async def coach_reset_student_password(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        email = (data.get("email") or "").strip().lower()
+        new_password = (data.get("new_password") or "").strip()
+
+        target = db.query(User).filter(User.email.ilike(email)).first()
+        if not target:
+            return JSONResponse({"error": "Participante no encontrado."}, status_code=404)
+
+        if new_password:
+            if len(new_password) < 6:
+                return JSONResponse({"error": "La clave debe tener al menos 6 caracteres."}, status_code=400)
+            target.hashed_password = pwd_context.hash(new_password)
+            db.commit()
+            return {"status": "ok", "message": f"Clave actualizada para {target.email}."}
+
+        import random
+        from datetime import datetime as dt_now, timedelta
+        code = str(random.randint(100000, 999999))
+        expires = (dt_now.now() + timedelta(minutes=30)).isoformat()
+        prog = db.query(UserProgress).filter(UserProgress.user_id == target.id).first()
+        if not prog:
+            prog = UserProgress(user_id=target.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["password_reset"] = {"code": code, "expires_at": expires}
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "code": code, "message": f"Código de recuperación (válido 30 min): {code}"}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.get("/logout")
 def logout(request: Request):
     request.session.clear()
@@ -149,28 +303,31 @@ async def submit_360_form(token: str, request: Request, db: Session = Depends(ge
     return templates.TemplateResponse(request=request, name="eval360.html", context={"target_user": target, "submitted": True})
 
 @app.post("/api/student/update-phone")
-async def student_update_phone(request: Request):
+async def student_update_phone(request: Request, db: Session = Depends(get_db)):
     try:
-        user = get_current_user(request)
+        user = get_current_user(request, db)
         if not user:
             return JSONResponse({"error": "No autorizado"}, status_code=401)
         data = await request.json()
         phone = str(data.get("phone") or "").strip()
-        _db = get_db()
-        conn = next(_db) if hasattr(_db, "__next__") else _db
-        cur = conn.cursor() if hasattr(conn, "cursor") else conn
-        ph = "%s" if "psycopg" in str(type(conn)).lower() or hasattr(conn, "cursor") else "?"
+
+        from sqlalchemy import text as sa_text
         try:
-            cur.execute("ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''")
-            conn.commit()
+            db.execute(sa_text("ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''"))
+            db.commit()
         except Exception:
-            if hasattr(conn, "rollback"): conn.rollback()
-        cur.execute(f"UPDATE users SET phone = {ph} WHERE id = {ph}", (phone, user["id"]))
-        conn.commit()
-        if hasattr(conn, "close"): conn.close()
+            db.rollback()
+
+        if hasattr(user, "phone"):
+            user.phone = phone
+        else:
+            db.execute(sa_text("UPDATE users SET phone = :phone WHERE id = :uid"), {"phone": phone, "uid": user.id})
+        db.commit()
         return {"status": "ok", "phone": phone}
     except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=400)
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
 
 
 @app.get("/dashboard", response_class=HTMLResponse)

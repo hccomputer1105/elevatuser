@@ -313,7 +313,13 @@
         class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer transition shadow-lg">
         Entrar a la Plataforma
       </button>
-    </form>
+    
+      <div class="text-right mt-1">
+        <button type="button" onclick="document.getElementById('forgot-pw-modal').classList.remove('hidden')" class="text-xs font-semibold text-amber-300 hover:underline">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+      </form>
 
     <!-- Formulario de Registro (Oculto por defecto) -->
     <form id="register-form" action="/register" method="POST" class="hidden space-y-4">
@@ -370,5 +376,54 @@
       document.getElementById('toggle-auth-btn').innerText = isRegister ? '¿Ya tienes cuenta? Inicia sesión aquí' : '¿Primera vez aquí? Regístrate gratis';
     }
   </script>
+
+<div id="forgot-pw-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 text-white shadow-2xl space-y-4">
+    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+      <h3 class="text-base font-extrabold">🔑 Recuperar Contraseña</h3>
+      <button type="button" onclick="document.getElementById('forgot-pw-modal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+    </div>
+    <div id="fp-step-1" class="space-y-3">
+      <p class="text-xs text-slate-300">Ingresa tu correo registrado para generar un código de verificación de 6 dígitos.</p>
+      <input id="fp-email" type="email" placeholder="tu@correo.com" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white">
+      <button type="button" id="fp-btn-req" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 text-sm">Solicitar código</button>
+    </div>
+    <div id="fp-step-2" class="hidden space-y-3">
+      <p id="fp-msg" class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5"></p>
+      <input id="fp-code" type="text" placeholder="Código de 6 dígitos" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white">
+      <input id="fp-new-pass" type="password" placeholder="Nueva contraseña (mín. 6 caracteres)" class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white">
+      <button type="button" id="fp-btn-save" class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2 text-sm">Guardar nueva contraseña</button>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('fp-btn-req')?.addEventListener('click', async () => {
+  const email = document.getElementById('fp-email').value.trim();
+  if (!email) return alert('Escribe tu correo electrónico.');
+  const res = await fetch('/api/auth/request-reset', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  });
+  const data = await res.json();
+  if (!res.ok) return alert(data.error || 'No se pudo procesar la solicitud.');
+  document.getElementById('fp-msg').textContent = data.message || 'Código generado.';
+  document.getElementById('fp-step-1').classList.add('hidden');
+  document.getElementById('fp-step-2').classList.remove('hidden');
+});
+document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
+  const email = document.getElementById('fp-email').value.trim();
+  const code = document.getElementById('fp-code').value.trim();
+  const new_password = document.getElementById('fp-new-pass').value.trim();
+  const res = await fetch('/api/auth/reset-password', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, code, new_password })
+  });
+  const data = await res.json();
+  if (!res.ok) return alert(data.error || 'No se pudo cambiar la contraseña.');
+  alert(data.message || 'Contraseña actualizada.');
+  document.getElementById('forgot-pw-modal').classList.add('hidden');
+});
+</script>
+
 </body>
 </html>
