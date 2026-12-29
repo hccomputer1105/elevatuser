@@ -1542,6 +1542,158 @@
     border-radius: 999px;
   }
 </style>
+<style id="ev-dp-course-css">
+  #dp-self-course-box {
+    background: #ffffff;
+    border: 1px solid #cce3dc;
+    border-radius: 1.15rem;
+    padding: 1.1rem 1.25rem;
+    margin: 0.75rem 0 0.9rem 0;
+    box-shadow: 0 6px 20px rgba(19, 40, 44, 0.05);
+    color: #13282c;
+  }
+  .dpc-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+  }
+  .dpc-badge {
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #1d6f8a;
+  }
+  .dpc-title {
+    margin: 0.12rem 0 0;
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: #13282c;
+  }
+  .dpc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    margin: 0.85rem 0 0.75rem;
+  }
+  .dpc-tab {
+    padding: 0.38rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid #cddad6;
+    background: #f6faf9;
+    color: #355054;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dpc-tab:hover { background: #e8f5f1; }
+  .dpc-tab.active {
+    background: #1d6f8a;
+    color: #ffffff;
+    border-color: #1d6f8a;
+  }
+  .dpc-tab.done {
+    border-color: #2e7d6f;
+    background: #e6f5ef;
+    color: #16594c;
+  }
+  .dpc-tab.done.active {
+    background: #2e7d6f;
+    color: #ffffff;
+  }
+  .dpc-lesson {
+    background: #f4faf8;
+    border: 1px solid #d2e6e0;
+    border-radius: 0.95rem;
+    padding: 0.95rem 1.05rem;
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: #1c3b38;
+  }
+  .dpc-lesson h4 {
+    margin: 0 0 0.35rem;
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #13282c;
+  }
+  .dpc-points {
+    margin: 0.45rem 0 0.65rem;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+  .dpc-reflect {
+    margin-top: 0.7rem;
+    background: #ffffff;
+    border: 1px solid #d5e2de;
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.85rem;
+  }
+  .dpc-reflect label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #13282c;
+    margin-bottom: 0.3rem;
+  }
+  .dpc-reflect textarea {
+    width: 100%;
+    min-height: 60px;
+    border: 1px solid #cddad6;
+    border-radius: 0.6rem;
+    padding: 0.48rem 0.65rem;
+    font-size: 0.8rem;
+    background: #f8fbfa;
+    color: #13282c;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  .dpc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .dpc-btn-primary {
+    padding: 0.44rem 0.95rem;
+    border-radius: 0.6rem;
+    border: none;
+    background: #2e7d6f;
+    color: #ffffff;
+    font-size: 0.77rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dpc-btn-sec {
+    padding: 0.38rem 0.78rem;
+    border-radius: 0.6rem;
+    border: 1px solid #cddad6;
+    background: #ffffff;
+    color: #2b4447;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dpc-prog-track {
+    width: 100%;
+    height: 7px;
+    background: #e4eeeb;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.55rem;
+  }
+  .dpc-prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1d6f8a 0%, #2e7d6f 100%);
+    transition: width 0.25s ease;
+  }
+</style>
 </head>
   <body
     class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row"
@@ -12377,6 +12529,245 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     setTimeout(injectResetButtons, 700);
     const obs = new MutationObserver(() => setTimeout(injectResetButtons, 300));
     obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+<script id="ev-dp-course-js">
+(function () {
+  const STORE_KEY = "ev_dp_course_v1";
+  const LESSONS = [
+    {
+      id: "m1",
+      short: "1. Qué es Coaching",
+      title: "Lección 1 · ¿Qué es el Coaching para el Desarrollo Personal?",
+      intro: "El coaching personal es un proceso de autoconocimiento y acción diseñado para acortar la distancia entre donde estás hoy y donde quieres estar.",
+      points: [
+        "No busca diagnosticar ni decirte qué hacer: te entrena a hacerte mejores preguntas.",
+        "Se apoya en la responsabilidad personal: dejar de explicar por qué no puedes y elegir qué acción sí depende de ti.",
+        "En este curso te conviertes en tu propio observador para aplicar las herramientas en tu día a día."
+      ],
+      prompt: "Auto-aplicación: ¿En qué área de tu vida estás esperando un cambio externo en lugar de tomar una primera acción propia?",
+      placeholder: "Escribe una situación concreta y qué sí está bajo tu control..."
+    },
+    {
+      id: "m2",
+      short: "2. Observador y OSAR",
+      title: "Lección 2 · Transformación del Observador (Modelo OSAR)",
+      intro: "No actuamos según cómo son las cosas, sino según cómo las interpretamos. Ese conjunto de interpretaciones es tu 'Observador'.",
+      points: [
+        "O (Observador) → S (Sistema / Contexto) → A (Acciones) → R (Resultados).",
+        "Aprendizaje de 1er orden: cambiar tus acciones sin cambiar tu forma de pensar (resultados limitados).",
+        "Aprendizaje de 2do orden: cambiar el observador que eres para ver nuevas opciones y lograr resultados distintos."
+      ],
+      prompt: "Auto-aplicación: Piensa en un resultado que no te gusta hoy. ¿Qué creencia tuya está sosteniendo tus acciones actuales?",
+      placeholder: "Ej: 'Creo que si delego saldrá mal, por eso termino saturado...' "
+    },
+    {
+      id: "m3",
+      short: "3. Lenguaje y PNL",
+      title: "Lección 3 · Lenguaje, Juicios y Creencias Limitantes (PNL)",
+      intro: "El lenguaje no solo describe la realidad: también la crea. La forma en que te hablas programa tu foco, tu ánimo y tus decisiones.",
+      points: [
+        "Distingue entre hechos comprobables ('llegué 10 min tarde') y juicios ('soy un desastre').",
+        "Identifica palabras que te frenan ('siempre', 'nunca', 'no puedo') y cámbialas por 'todavía no' o 'elijo probar'.",
+        "Reencuadre PNL: pregunta '¿qué me está enseñando este obstáculo?' en lugar de '¿por qué me pasa esto?'."
+      ],
+      prompt: "Auto-aplicación: Escribe una frase limitante que te repitas y transfórmala en una frase que te impulse a actuar.",
+      placeholder: "De: '...'  →  A: '...'"
+    },
+    {
+      id: "m4",
+      short: "4. Emociones",
+      title: "Lección 4 · Gestión Emocional y Estados de Ánimo",
+      intro: "Las emociones no son buenas ni malas: son señales que predisponen tu cuerpo y tu mente hacia ciertas acciones.",
+      points: [
+        "Resignación ('esto no va a cambiar') cierra posibilidades; Ambición sana abre caminos y energía.",
+        "Resentimiento te ata al pasado; Aceptación y paz te permiten poner límites y avanzar.",
+        "Cuando cambias tu postura, respiración (4-4-6) y foco mental, puedes regular tu estado emocional en minutos."
+      ],
+      prompt: "Auto-aplicación: ¿Qué emoción ha predominado en ti esta semana y qué mensaje o necesidad está intentando mostrarte?",
+      placeholder: "Ej: 'Sentí ansiedad porque necesitaba claridad en mis prioridades...'"
+    },
+    {
+      id: "m5",
+      short: "5. Plan GROW",
+      title: "Lección 5 · Tu Sesión de Auto-Coaching (Método GROW)",
+      intro: "Con el modelo GROW puedes hacerte una sesión de coaching personal en 10 minutos cada semana.",
+      points: [
+        "G · Goal (Meta): ¿Qué resultado específico quiero lograr en los próximos 30 días?",
+        "R · Reality (Realidad): ¿Dónde estoy hoy del 1 al 10 y qué me ha frenado?",
+        "O · Options (Opciones): ¿Qué 3 caminos distintos podría intentar?",
+        "W · Will (Voluntad): ¿Qué paso concreto haré en las próximas 48 horas y cómo sabré que lo cumplí?"
+      ],
+      prompt: "Auto-aplicación: Escribe tu mini-plan GROW de esta semana (Meta + Primer paso en 48 h).",
+      placeholder: "Meta: ... | Paso en 48 h: ..."
+    }
+  ];
+
+  function loadCourseState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return { active: 0, completed: [], notes: {}, open: true };
+      const parsed = JSON.parse(raw);
+      return {
+        active: typeof parsed.active === "number" ? parsed.active : 0,
+        completed: Array.isArray(parsed.completed) ? parsed.completed : [],
+        notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+        open: parsed.open !== false
+      };
+    } catch (e) {
+      return { active: 0, completed: [], notes: {}, open: true };
+    }
+  }
+
+  function saveCourseState(st) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function renderCourseBox(box) {
+    const st = loadCourseState();
+    const cur = LESSONS[st.active] || LESSONS[0];
+    const doneCnt = st.completed.length;
+    const pct = Math.round((doneCnt / LESSONS.length) * 100);
+    const isDone = st.completed.includes(cur.id);
+
+    box.innerHTML = `
+      <div class="dpc-top">
+        <div>
+          <div class="dpc-badge">CURSO INTERACTIVO · AUTO-COACHING</div>
+          <h3 class="dpc-title">🎓 Aprende Coaching para tu Desarrollo Personal</h3>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.55rem;">
+          <span style="font-size:0.75rem; font-weight:800; color:#2e7d6f;">${doneCnt}/${LESSONS.length} lecciones (${pct}%)</span>
+          <button type="button" class="dpc-btn-sec" id="dpc-toggle-open">${st.open ? "Ocultar curso ▲" : "Abrir curso ▼"}</button>
+        </div>
+      </div>
+      <div class="dpc-prog-track"><div class="dpc-prog-fill" style="width:${pct}%;"></div></div>
+      <div id="dpc-body" style="display:${st.open ? "block" : "none"};">
+        <div class="dpc-tabs">
+          ${LESSONS.map((l, i) => `
+            <button type="button" class="dpc-tab ${i === st.active ? "active" : ""} ${st.completed.includes(l.id) ? "done" : ""}" data-dpc-idx="${i}">
+              ${st.completed.includes(l.id) ? "✓ " : ""}${l.short}
+            </button>
+          `).join("")}
+        </div>
+        <div class="dpc-lesson">
+          <h4>${cur.title}</h4>
+          <p style="margin:0;">${cur.intro}</p>
+          <ul class="dpc-points">
+            ${cur.points.map(p => `<li>${p}</li>`).join("")}
+          </ul>
+          <div class="dpc-reflect">
+            <label for="dpc-note">${cur.prompt}</label>
+            <textarea id="dpc-note" placeholder="${esc(cur.placeholder)}">${esc(st.notes[cur.id] || "")}</textarea>
+          </div>
+          <div class="dpc-actions">
+            <button type="button" class="dpc-btn-sec" id="dpc-prev" ${st.active === 0 ? "disabled" : ""}>← Anterior</button>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="dpc-btn-primary" id="dpc-mark-done">
+                ${isDone ? "✅ Lección completada" : "Marcar lección completada"}
+              </button>
+              <button type="button" class="dpc-btn-sec" id="dpc-next" ${st.active >= LESSONS.length - 1 ? "disabled" : ""}>Siguiente →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    box.querySelector("#dpc-toggle-open").addEventListener("click", () => {
+      const s = loadCourseState();
+      s.open = !s.open;
+      saveCourseState(s);
+      renderCourseBox(box);
+    });
+
+    box.querySelectorAll("[data-dpc-idx]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const s = loadCourseState();
+        s.active = Number(btn.dataset.dpcIdx);
+        saveCourseState(s);
+        renderCourseBox(box);
+      });
+    });
+
+    const noteEl = box.querySelector("#dpc-note");
+    if (noteEl) {
+      noteEl.addEventListener("input", () => {
+        const s = loadCourseState();
+        s.notes[cur.id] = noteEl.value;
+        saveCourseState(s);
+      });
+    }
+
+    box.querySelector("#dpc-mark-done").addEventListener("click", () => {
+      const s = loadCourseState();
+      if (s.completed.includes(cur.id)) {
+        s.completed = s.completed.filter(x => x !== cur.id);
+      } else {
+        s.completed.push(cur.id);
+        if (s.active < LESSONS.length - 1) s.active += 1;
+      }
+      saveCourseState(s);
+      renderCourseBox(box);
+    });
+
+    const prevBtn = box.querySelector("#dpc-prev");
+    if (prevBtn) prevBtn.addEventListener("click", () => {
+      const s = loadCourseState();
+      if (s.active > 0) s.active -= 1;
+      saveCourseState(s);
+      renderCourseBox(box);
+    });
+
+    const nextBtn = box.querySelector("#dpc-next");
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      const s = loadCourseState();
+      if (s.active < LESSONS.length - 1) s.active += 1;
+      saveCourseState(s);
+      renderCourseBox(box);
+    });
+  }
+
+  function findTargetHeaderCard() {
+    const heads = Array.from(document.querySelectorAll("main h1, main h2, main h3, main div"));
+    for (const el of heads) {
+      const txt = (el.textContent || "").trim();
+      if (txt.includes("TRANSFORMACIÓN DEL OBSERVADOR") && el.children.length <= 4) {
+        // Subir hasta la tarjeta contenedora del encabezado de Desarrollo Personal
+        let card = el.closest("div.rounded-2xl, div.rounded-xl, div.bg-white, div[class*='border']");
+        if (card && card.parentElement) return card;
+      }
+    }
+    return null;
+  }
+
+  function injectDpCourse() {
+    const existing = document.getElementById("dp-self-course-box");
+    const targetCard = findTargetHeaderCard();
+    if (!targetCard || !targetCard.parentElement) return;
+
+    if (existing) {
+      if (existing.nextElementSibling !== targetCard) {
+        targetCard.parentElement.insertBefore(existing, targetCard);
+      }
+      return;
+    }
+
+    const box = document.createElement("div");
+    box.id = "dp-self-course-box";
+    targetCard.parentElement.insertBefore(box, targetCard);
+    renderCourseBox(box);
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(injectDpCourse, 600);
+    setTimeout(injectDpCourse, 1400);
+    document.addEventListener("click", () => setTimeout(injectDpCourse, 220));
   });
 })();
 </script>
