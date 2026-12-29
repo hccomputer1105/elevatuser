@@ -97,6 +97,12 @@ def register(
     db.add(UserProgress(user_id=new_user.id, permissions=DEFAULT_PERMISSIONS))
     db.commit()
 
+    try:
+        dash_url = str(request.base_url).rstrip("/") + "/dashboard"
+        _send_welcome_email(new_user.email, new_user.full_name, dash_url)
+    except Exception:
+        pass
+
     request.session["user_id"] = new_user.id
     return RedirectResponse(url="/dashboard", status_code=303)
 
@@ -112,30 +118,98 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), d
     return RedirectResponse(url="/dashboard", status_code=303)
 
 # === RECUPERACIÓN DE CONTRASEÑA PARA PARTICIPANTES ===
-def _send_reset_email(to_email: str, code: str, full_name: str):
+def _send_email(to_email: str, subject: str, body_text: str, body_html: str = ""):
     import os, smtplib
     from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
+
     host = os.environ.get("SMTP_HOST", "").strip()
     user = os.environ.get("SMTP_USER", "").strip()
     pwd = os.environ.get("SMTP_PASS", "").strip()
     port = int(os.environ.get("SMTP_PORT", "587") or 587)
+    sender = os.environ.get("SMTP_FROM", "").strip() or user
+
     if not (host and user and pwd):
         return False
-    body = (
-        f"Hola {full_name or to_email},\n\n"
-        f"Recibimos una solicitud para restablecer tu contraseña en ElevaTuVida.\n"
-        f"Tu código de verificación es: {code}\n\n"
-        f"Este código vence en 30 minutos. Si no solicitaste este cambio, ignora este correo."
-    )
-    msg = MIMEText(body, "plain", "utf-8")
-    msg["Subject"] = "Código de recuperación · ElevaTuVida"
-    msg["From"] = user
+
+    if body_html:
+        msg = MIMEMultipart("alternative")
+        msg.attach(MIMEText(body_text, "plain", "utf-8"))
+        msg.attach(MIMEText(body_html, "html", "utf-8"))
+    else:
+        msg = MIMEText(body_text, "plain", "utf-8")
+
+    msg["Subject"] = subject
+    msg["From"] = sender
     msg["To"] = to_email
-    with smtplib.SMTP(host, port, timeout=12) as server:
-        server.starttls()
-        server.login(user, pwd)
-        server.sendmail(user, [to_email], msg.as_string())
+
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=12) as server:
+            server.login(user, pwd)
+            server.sendmail(sender, [to_email], msg.as_string())
+    else:
+        with smtplib.SMTP(host, port, timeout=12) as server:
+            server.starttls()
+            server.login(user, pwd)
+            server.sendmail(sender, [to_email], msg.as_string())
     return True
+
+
+def _send_welcome_email(to_email: str, full_name: str, dashboard_url: str = ""):
+    name = (full_name or to_email).strip()
+    link_line = f"\nPuedes ingresar aquí: {dashboard_url}\n" if dashboard_url else ""
+    body_text = (
+        f"¡Hola {name}!\n\n"
+        "Bienvenido/a a ElevaTuVida. Tu cuenta ha sido creada exitosamente.\n"
+        "Ya tienes habilitados tus módulos iniciales: Rueda de la Vida, Mapa de Vida, "
+        "Desarrollo Personal y Ejercicio del Espejo.\n"
+        f"{link_line}\n"
+        "¡Mucho éxito en tu proceso!\n"
+        "Equipo ElevaTuVida"
+    )
+    btn_html = (
+        f'<p style="margin:22px 0;"><a href="{dashboard_url}" '
+        'style="background:#2e7d6f;color:#ffffff;padding:10px 20px;border-radius:8px;'
+        'text-decoration:none;font-weight:bold;">Ingresar a mi espacio</a></p>'
+        if dashboard_url else ""
+    )
+    body_html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #d5e2de;border-radius:12px;color:#13282c;">
+      <h2 style="color:#1d6f8a;margin-top:0;">¡Bienvenido/a a ElevaTuVida, {name}!</h2>
+      <p>Tu cuenta ha sido creada con éxito. Ya tienes listos tus módulos iniciales:</p>
+      <ul style="line-height:1.7;">
+        <li>Rueda de la Vida</li>
+        <li>Mapa de Vida</li>
+        <li>Desarrollo Personal</li>
+        <li>Ejercicio del Espejo</li>
+      </ul>
+      {btn_html}
+      <p style="font-size:13px;color:#5b7477;margin-bottom:0;">Si no creaste esta cuenta, puedes ignorar este mensaje.<br><strong>Equipo ElevaTuVida</strong></p>
+    </div>
+    """
+    return _send_email(to_email, "¡Bienvenido/a a ElevaTuVida!", body_text, body_html)
+
+
+def _send_reset_email(to_email: str, code: str, full_name: str):
+    name = (full_name or to_email).strip()
+    body_text = (
+        f"Hola {name},\n\n"
+        "Recibimos una solicitud para restablecer tu contraseña en ElevaTuVida.\n"
+        f"Tu código de verificación es: {code}\n\n"
+        "Este código vence en 30 minutos. Si no solicitaste este cambio, ignora este correo."
+    )
+    body_html = f"""
+    <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #d5e2de;border-radius:12px;color:#13282c;">
+      <h2 style="color:#1d6f8a;margin-top:0;">Recuperación de contraseña</h2>
+      <p>Hola <strong>{name}</strong>,</p>
+      <p>Recibimos una solicitud para restablecer tu contraseña en <strong>ElevaTuVida</strong>. Usa este código de verificación:</p>
+      <div style="background:#f4faf8;border:1px dashed #2e7d6f;border-radius:10px;padding:14px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:6px;color:#13282c;margin:18px 0;">
+        {code}
+      </div>
+      <p style="font-size:13px;color:#5b7477;">Este código vence en <strong>30 minutos</strong>. Si no solicitaste este cambio, ignora este correo.</p>
+    </div>
+    """
+    return _send_email(to_email, "Código de recuperación · ElevaTuVida", body_text, body_html)
 
 
 @app.post("/api/auth/request-reset")
