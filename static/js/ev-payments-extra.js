@@ -18,6 +18,69 @@
     return txt.includes("ADMINISTRADOR · COACH");
   }
 
+  function findLeafWithText(root, needle) {
+    const target = needle.toLowerCase();
+    const els = Array.from(root.querySelectorAll("div, span, label, h3, h4, p, strong, b"));
+    return els.find(el => {
+      if (el.closest("select, option, script, style")) return false;
+      const t = (el.textContent || "").trim().toLowerCase();
+      return t.includes(target) && t.length <= 45 && el.children.length <= 2;
+    }) || null;
+  }
+
+  function findLCA(a, b) {
+    const set = new Set();
+    let cur = a;
+    while (cur) { set.add(cur); cur = cur.parentElement; }
+    cur = b;
+    while (cur) { if (set.has(cur)) return cur; cur = cur.parentElement; }
+    return null;
+  }
+
+  function getDirectChildContaining(parent, node) {
+    let cur = node;
+    while (cur && cur.parentElement !== parent) {
+      cur = cur.parentElement;
+    }
+    return cur;
+  }
+
+  function getAdminGrid(modal) {
+    const n1 = findLeafWithText(modal, "subir qr binance");
+    const n2 = findLeafWithText(modal, "subir qr pago móvil") || findLeafWithText(modal, "subir qr pago movil");
+    const n3 = findLeafWithText(modal, "subir qr zelle");
+    if (!n1 || !n2 || !n3) return null;
+    const lca12 = findLCA(n1, n2);
+    const grid = lca12 ? findLCA(lca12, n3) : null;
+    if (!grid) return null;
+    return {
+      grid,
+      cards: {
+        binance: getDirectChildContaining(grid, n1),
+        pagomovil: getDirectChildContaining(grid, n2),
+        zelle: getDirectChildContaining(grid, n3)
+      }
+    };
+  }
+
+  function getParticipantGrid(modal) {
+    const n1 = findLeafWithText(modal, "binance pay");
+    const n2 = findLeafWithText(modal, "pago móvil") || findLeafWithText(modal, "pago movil");
+    const n3 = findLeafWithText(modal, "zelle");
+    if (!n1 || !n2 || !n3) return null;
+    const lca12 = findLCA(n1, n2);
+    const grid = lca12 ? findLCA(lca12, n3) : null;
+    if (!grid) return null;
+    return {
+      grid,
+      cards: {
+        binance: getDirectChildContaining(grid, n1),
+        pagomovil: getDirectChildContaining(grid, n2),
+        zelle: getDirectChildContaining(grid, n3)
+      }
+    };
+  }
+
   async function loadExtraConfig() {
     try {
       const res = await fetch("/api/payments/extra-config");
@@ -49,34 +112,6 @@
         if (data && data.config) extraCfg = data.config;
       }
     } catch (e) {}
-  }
-
-  function getRealCardsGrid(modal) {
-    return Array.from(modal.querySelectorAll("div")).find(el => {
-      const kids = Array.from(el.children);
-      if (kids.length < 3 || kids.length > 6) return false;
-      const hasBinance = kids.some(k => {
-        const t = (k.textContent || "").toLowerCase();
-        return t.includes("binance") && !t.includes("pago móvil") && !t.includes("pago movil");
-      });
-      const hasPM = kids.some(k => {
-        const t = (k.textContent || "").toLowerCase();
-        return (t.includes("pago móvil") || t.includes("pago movil")) && !t.includes("zelle");
-      });
-      const hasZelle = kids.some(k => {
-        const t = (k.textContent || "").toLowerCase();
-        return t.includes("zelle") && !t.includes("binance");
-      });
-      return hasBinance && hasPM && hasZelle;
-    }) || null;
-  }
-
-  function findMethodCard(grid, keyword) {
-    return Array.from(grid.children).find(el => {
-      if (el.classList.contains("ev-stu-zinli-card") || el.classList.contains("ev-stu-paypal-card")) return false;
-      const t = (el.textContent || "").toLowerCase();
-      return t.includes(keyword);
-    }) || null;
   }
 
   function syncFromAdminInputs() {
@@ -141,44 +176,33 @@
 
   function enhanceAdminModal() {
     if (!isCoachView()) return;
-    const modalHeading = Array.from(document.querySelectorAll("h1, h2, h3, div")).find(el =>
-      (el.textContent || "").includes("Pagos, Suscripciones y Códigos QR") && el.children.length <= 2
-    );
-    if (!modalHeading) return;
-    const modal = modalHeading.closest("div.bg-white, div.rounded-2xl, div.rounded-3xl, div[role='dialog']") || modalHeading.parentElement?.parentElement;
-    if (!modal) return;
+    const found = getAdminGrid(document);
+    if (!found) return;
+    const { grid, cards } = found;
 
+    const modal = grid.closest("div.bg-white, div.rounded-2xl, div.rounded-3xl, div[role='dialog']") || grid.parentElement?.parentElement || document;
     const saveBtn = Array.from(modal.querySelectorAll("button")).find(b =>
       (b.textContent || "").includes("Guardar Costos, Datos y QR")
     );
     if (saveBtn && !saveBtn.dataset.evExtraBound) {
       saveBtn.dataset.evExtraBound = "1";
-      saveBtn.addEventListener("click", () => {
-        saveExtraConfig();
-      });
+      saveBtn.addEventListener("click", () => { saveExtraConfig(); });
     }
 
-    const grid = getRealCardsGrid(modal);
-    if (!grid) return;
-
-    // Eliminar cualquier casilla duplicada que haya quedado fuera de la cuadrícula de tarjetas
-    modal.querySelectorAll(".ev-vis-label").forEach(lbl => {
+    // Limpiar cualquier etiqueta duplicada fuera de la cuadrícula real
+    document.querySelectorAll(".ev-vis-label").forEach(lbl => {
       if (!grid.contains(lbl)) lbl.remove();
     });
 
-    [
-      { key: "binance", kw: "binance" },
-      { key: "pagomovil", kw: "pago móvil" },
-      { key: "zelle", kw: "zelle" }
-    ].forEach(item => {
-      const card = findMethodCard(grid, item.kw);
+    ["binance", "pagomovil", "zelle"].forEach(key => {
+      const card = cards[key];
       if (!card) return;
-      const existing = card.querySelector("#ev-vis-" + item.key);
+      const existing = card.querySelector("#ev-vis-" + key);
       if (!existing) {
-        const lbl = makeToggleEl(item.key, !!extraCfg.visibility[item.key]);
+        const lbl = makeToggleEl(key, !!extraCfg.visibility[key]);
         card.insertBefore(lbl, card.children[1] || card.firstChild);
       } else if (needCheckboxSync) {
-        existing.checked = !!extraCfg.visibility[item.key];
+        existing.checked = !!extraCfg.visibility[key];
       }
     });
 
@@ -250,17 +274,13 @@
     const modal = stuHeading.closest("div.bg-white, div.rounded-2xl, div.rounded-3xl, div[role='dialog']") || stuHeading.parentElement?.parentElement;
     if (!modal) return;
 
-    const grid = getRealCardsGrid(modal);
-    if (grid) {
+    const found = getParticipantGrid(modal);
+    if (found) {
+      const { grid, cards } = found;
       grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
 
-      [
-        { key: "binance", kw: "binance" },
-        { key: "pagomovil", kw: "pago móvil" },
-        { key: "zelle", kw: "zelle" }
-      ].forEach(item => {
-        const card = findMethodCard(grid, item.kw);
-        if (card) card.style.display = vis[item.key] ? "" : "none";
+      ["binance", "pagomovil", "zelle"].forEach(key => {
+        if (cards[key]) cards[key].style.display = vis[key] ? "" : "none";
       });
 
       const hasZinli = extraCfg.zinli.email || extraCfg.zinli.holder || extraCfg.zinli.note || extraCfg.zinli.qr;
@@ -280,10 +300,7 @@
           zBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(zBox);
         }
-        if (zBox.dataset.evSig !== zHtml) {
-          zBox.dataset.evSig = zHtml;
-          zBox.innerHTML = zHtml;
-        }
+        if (zBox.dataset.evSig !== zHtml) { zBox.dataset.evSig = zHtml; zBox.innerHTML = zHtml; }
       } else if (zBox) {
         zBox.remove();
       }
@@ -305,10 +322,7 @@
           pBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(pBox);
         }
-        if (pBox.dataset.evSig !== pHtml) {
-          pBox.dataset.evSig = pHtml;
-          pBox.innerHTML = pHtml;
-        }
+        if (pBox.dataset.evSig !== pHtml) { pBox.dataset.evSig = pHtml; pBox.innerHTML = pHtml; }
       } else if (pBox) {
         pBox.remove();
       }
@@ -327,15 +341,11 @@
       });
       if (vis.zinli && !Array.from(sel.options).some(o => o.value === "Zinli")) {
         const o = document.createElement("option");
-        o.value = "Zinli";
-        o.textContent = "Zinli";
-        sel.appendChild(o);
+        o.value = "Zinli"; o.textContent = "Zinli"; sel.appendChild(o);
       }
       if (vis.paypal && !Array.from(sel.options).some(o => o.value === "PayPal")) {
         const o = document.createElement("option");
-        o.value = "PayPal";
-        o.textContent = "PayPal";
-        sel.appendChild(o);
+        o.value = "PayPal"; o.textContent = "PayPal"; sel.appendChild(o);
       }
     });
   }
