@@ -155,6 +155,62 @@ def _send_email(to_email: str, subject: str, body_text: str, body_html: str = ""
     return True
 
 
+def _render_email_template(subject_title: str, content_html: str, footer_note: str = ""):
+    import os
+    sender_name = os.environ.get("EMAIL_SENDER_NAME", "ElevaTuVida · Método Cañongo").strip()
+    sender_subtitle = os.environ.get("EMAIL_SENDER_SUBTITLE", "Plataforma de Coaching y Desarrollo Personal").strip()
+    banner_url = os.environ.get("EMAIL_BANNER_URL", "").strip()
+    sig_name = os.environ.get("EMAIL_SIGNATURE_NAME", "Héctor Cañongo").strip()
+    sig_role = os.environ.get("EMAIL_SIGNATURE_ROLE", "Coach y Fundador · ElevaTuVida").strip()
+    sig_contact = os.environ.get("EMAIL_SIGNATURE_CONTACT", "elevatuser.onrender.com").strip()
+
+    banner_html = ""
+    if banner_url:
+        banner_html = f"""
+        <div style="width:100%;overflow:hidden;border-bottom:1px solid #d5e2de;background:#0f2429;">
+          <img src="{banner_url}" alt="{sender_name}" style="display:block;width:100%;max-height:190px;object-fit:cover;border:0;" />
+        </div>
+        """
+
+    note_html = f'<p style="font-size:12px;color:#627a7d;margin:14px 0 0 0;">{footer_note}</p>' if footer_note else ""
+
+    return f"""
+    <div style="background:#f2f6f5;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#13282c;">
+      <div style="max-width:580px;margin:0 auto;background:#ffffff;border:1px solid #d5e2de;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(19,40,44,0.06);">
+        <!-- CABECERA DEL REMITENTE -->
+        <div style="background:linear-gradient(135deg,#13282c 0%,#1d6f8a 100%);padding:18px 24px;color:#ffffff;">
+          <div style="font-size:11px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#a8dcd2;">
+            {sender_subtitle}
+          </div>
+          <div style="font-size:20px;font-weight:bold;margin-top:4px;">
+            {sender_name}
+          </div>
+        </div>
+
+        <!-- IMAGEN / BANNER OPCIONAL -->
+        {banner_html}
+
+        <!-- CUERPO DEL CORREO -->
+        <div style="padding:26px 24px;line-height:1.55;font-size:14px;color:#1c363e;">
+          <h2 style="margin:0 0 14px 0;font-size:18px;color:#13282c;">{subject_title}</h2>
+          {content_html}
+          {note_html}
+        </div>
+
+        <!-- FIRMA -->
+        <div style="background:#f6faf9;border-top:1px solid #dce8e4;padding:18px 24px;font-size:13px;color:#355054;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#627a7d;margin-bottom:6px;">
+            Con aprecio,
+          </div>
+          <div style="font-size:15px;font-weight:bold;color:#13282c;">{sig_name}</div>
+          <div style="color:#1d6f8a;font-weight:bold;margin-top:2px;">{sig_role}</div>
+          <div style="color:#5b7477;font-size:12px;margin-top:4px;">{sig_contact}</div>
+        </div>
+      </div>
+    </div>
+    """
+
+
 def _send_welcome_email(to_email: str, full_name: str, dashboard_url: str = ""):
     name = (full_name or to_email).strip()
     link_line = f"\nPuedes ingresar aquí: {dashboard_url}\n" if dashboard_url else ""
@@ -165,28 +221,30 @@ def _send_welcome_email(to_email: str, full_name: str, dashboard_url: str = ""):
         "Desarrollo Personal y Ejercicio del Espejo.\n"
         f"{link_line}\n"
         "¡Mucho éxito en tu proceso!\n"
-        "Equipo ElevaTuVida"
+        "ElevaTuVida · Método Cañongo"
     )
     btn_html = (
         f'<p style="margin:22px 0;"><a href="{dashboard_url}" '
-        'style="background:#2e7d6f;color:#ffffff;padding:10px 20px;border-radius:8px;'
-        'text-decoration:none;font-weight:bold;">Ingresar a mi espacio</a></p>'
+        'style="display:inline-block;background:#2e7d6f;color:#ffffff;padding:11px 22px;border-radius:8px;'
+        'text-decoration:none;font-weight:bold;font-size:14px;">Ingresar a mi espacio</a></p>'
         if dashboard_url else ""
     )
-    body_html = f"""
-    <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #d5e2de;border-radius:12px;color:#13282c;">
-      <h2 style="color:#1d6f8a;margin-top:0;">¡Bienvenido/a a ElevaTuVida, {name}!</h2>
-      <p>Tu cuenta ha sido creada con éxito. Ya tienes listos tus módulos iniciales:</p>
-      <ul style="line-height:1.7;">
+    content_html = f"""
+      <p style="margin:0 0 12px 0;">Hola <strong>{name}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Tu cuenta ha sido creada con éxito. Ya tienes habilitados tus módulos iniciales para comenzar tu proceso:</p>
+      <ul style="margin:0 0 14px 0;padding-left:20px;line-height:1.75;">
         <li>Rueda de la Vida</li>
         <li>Mapa de Vida</li>
         <li>Desarrollo Personal</li>
         <li>Ejercicio del Espejo</li>
       </ul>
       {btn_html}
-      <p style="font-size:13px;color:#5b7477;margin-bottom:0;">Si no creaste esta cuenta, puedes ignorar este mensaje.<br><strong>Equipo ElevaTuVida</strong></p>
-    </div>
     """
+    body_html = _render_email_template(
+        f"¡Bienvenido/a a ElevaTuVida, {name}!",
+        content_html,
+        "Si no creaste esta cuenta, puedes ignorar este mensaje."
+    )
     return _send_email(to_email, "¡Bienvenido/a a ElevaTuVida!", body_text, body_html)
 
 
@@ -198,17 +256,19 @@ def _send_reset_email(to_email: str, code: str, full_name: str):
         f"Tu código de verificación es: {code}\n\n"
         "Este código vence en 30 minutos. Si no solicitaste este cambio, ignora este correo."
     )
-    body_html = f"""
-    <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #d5e2de;border-radius:12px;color:#13282c;">
-      <h2 style="color:#1d6f8a;margin-top:0;">Recuperación de contraseña</h2>
-      <p>Hola <strong>{name}</strong>,</p>
-      <p>Recibimos una solicitud para restablecer tu contraseña en <strong>ElevaTuVida</strong>. Usa este código de verificación:</p>
-      <div style="background:#f4faf8;border:1px dashed #2e7d6f;border-radius:10px;padding:14px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:6px;color:#13282c;margin:18px 0;">
+    content_html = f"""
+      <p style="margin:0 0 12px 0;">Hola <strong>{name}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Recibimos una solicitud para restablecer tu contraseña en <strong>ElevaTuVida</strong>. Usa este código de verificación:</p>
+      <div style="background:#f4faf8;border:2px dashed #2e7d6f;border-radius:10px;padding:16px;text-align:center;font-size:30px;font-weight:bold;letter-spacing:8px;color:#13282c;margin:18px 0;">
         {code}
       </div>
-      <p style="font-size:13px;color:#5b7477;">Este código vence en <strong>30 minutos</strong>. Si no solicitaste este cambio, ignora este correo.</p>
-    </div>
+      <p style="margin:0;">Este código vence en <strong>30 minutos</strong>.</p>
     """
+    body_html = _render_email_template(
+        "Recuperación de contraseña",
+        content_html,
+        "Si no solicitaste este cambio, ignora este correo; tu cuenta sigue segura."
+    )
     return _send_email(to_email, "Código de recuperación · ElevaTuVida", body_text, body_html)
 
 
