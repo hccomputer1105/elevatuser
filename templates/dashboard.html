@@ -12973,24 +12973,44 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
   }
 
   function injectAdminSidebarButton() {
-    if (!isCoachView() || document.getElementById("nav-admin-dp-course")) return;
+    if (!isCoachView() || document.getElementById("nav-section-desarrollo-cursos")) return;
     const sidebar = document.querySelector("aside");
     if (!sidebar) return;
-    const refBtn = document.getElementById("nav-admin-billing") ||
-      document.getElementById("nav-admin-analytics") ||
-      Array.from(sidebar.querySelectorAll("button")).find(b => (b.textContent || "").includes("Admin · Alumnos y Libros"));
-    if (!refBtn || !refBtn.parentElement) return;
+
+    // Buscar el encabezado "PROGRAMAS DE COACHING" para insertar el nuevo apartado justo antes
+    const programasHeader = Array.from(sidebar.querySelectorAll("div, p, span, h3, h4")).find(el =>
+      (el.textContent || "").trim().toUpperCase() === "PROGRAMAS DE COACHING" && el.children.length === 0
+    );
+
+    const section = document.createElement("div");
+    section.id = "nav-section-desarrollo-cursos";
+    section.style.cssText = "margin:0.85rem 0 0.65rem 0; padding:0.65rem 0 0.35rem 0; border-top:1px solid rgba(255,255,255,0.12); border-bottom:1px solid rgba(255,255,255,0.12);";
+
+    const title = document.createElement("div");
+    title.style.cssText = "font-size:0.62rem; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#9ec5be; padding:0 0.5rem 0.35rem 0.5rem;";
+    title.textContent = "Desarrollo de Cursos";
 
     const btn = document.createElement("button");
     btn.id = "nav-admin-dp-course";
     btn.type = "button";
-    btn.style.cssText = "width:100%; display:flex; align-items:center; gap:0.5rem; padding:0.5rem 0.75rem; border-radius:0.65rem; font-size:0.78rem; font-weight:700; color:#e6f4f1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); margin-top:0.3rem; cursor:pointer; text-align:left;";
+    btn.style.cssText = "width:100%; display:flex; align-items:center; gap:0.5rem; padding:0.5rem 0.75rem; border-radius:0.65rem; font-size:0.78rem; font-weight:700; color:#e6f4f1; background:rgba(29,111,138,0.28); border:1px solid rgba(114,195,218,0.35); margin-top:0.15rem; cursor:pointer; text-align:left;";
     btn.innerHTML = `<span>🎓</span><span>Curso Desarrollo Personal</span>`;
-    btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(29,111,138,0.4)"; });
-    btn.addEventListener("mouseleave", () => { btn.style.background = "rgba(255,255,255,0.06)"; });
+    btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(29,111,138,0.5)"; });
+    btn.addEventListener("mouseleave", () => { btn.style.background = "rgba(29,111,138,0.28)"; });
     btn.addEventListener("click", openAdminCourseModal);
 
-    refBtn.parentElement.insertBefore(btn, refBtn.nextSibling);
+    section.appendChild(title);
+    section.appendChild(btn);
+
+    if (programasHeader && programasHeader.parentElement) {
+      programasHeader.parentElement.insertBefore(section, programasHeader);
+    } else {
+      const refBtn = document.getElementById("nav-admin-billing") ||
+        document.getElementById("nav-admin-analytics") ||
+        Array.from(sidebar.querySelectorAll("button")).find(b => (b.textContent || "").includes("Admin · Alumnos y Libros"));
+      if (!refBtn || !refBtn.parentElement) return;
+      refBtn.parentElement.insertBefore(section, refBtn.nextSibling);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
