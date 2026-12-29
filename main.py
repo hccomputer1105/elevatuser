@@ -2094,6 +2094,154 @@ async def delete_student_personal_history(request: Request, db: Session = Depend
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === FASE 2: SINCRONIZACIÓN DE PROGRESO DE CURSOS Y RETOS DIARIOS (POSTGRESQL) ===
+from database import LessonProgressRecord, DailyChallengeRecord
+
+VALID_PROGRESS_SLUGS = {"dp", "softskills", "org", "pareja", "constelaciones", "jovenes", "pnl"}
+
+
+@app.get("/api/course/progress/{course_slug}")
+async def get_course_progress(course_slug: str, request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        if course_slug not in VALID_PROGRESS_SLUGS:
+            return JSONResponse({"error": "Curso no válido."}, status_code=404)
+
+        rows = (
+            db.query(LessonProgressRecord)
+            .filter(
+                LessonProgressRecord.user_id == user.id,
+                LessonProgressRecord.course_slug == course_slug,
+            )
+            .all()
+        )
+        viewed = [r.lesson_key for r in rows if r.viewed]
+        completed = [r.lesson_key for r in rows if r.completed]
+        notes = {r.lesson_key: (r.note or "") for r in rows if r.note}
+        return {"status": "ok", "viewed": viewed, "completed": completed, "notes": notes}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/course/progress/{course_slug}")
+async def save_course_progress(course_slug: str, request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        if course_slug not in VALID_PROGRESS_SLUGS:
+            return JSONResponse({"error": "Curso no válido."}, status_code=404)
+
+        data = await request.json()
+        lesson_key = str(data.get("lesson_key") or "").strip()
+        if not lesson_key:
+            return JSONResponse({"error": "Falta lesson_key."}, status_code=400)
+
+        from datetime import datetime as _dt
+        rec = (
+            db.query(LessonProgressRecord)
+            .filter(
+                LessonProgressRecord.user_id == user.id,
+                LessonProgressRecord.course_slug == course_slug,
+                LessonProgressRecord.lesson_key == lesson_key,
+            )
+            .first()
+        )
+        if not rec:
+            rec = LessonProgressRecord(
+                user_id=user.id,
+                course_slug=course_slug,
+                lesson_key=lesson_key,
+                viewed=0,
+                completed=0,
+                note="",
+            )
+            db.add(rec)
+
+        if "viewed" in data:
+            rec.viewed = 1 if data.get("viewed") else 0
+        if "completed" in data:
+            rec.completed = 1 if data.get("completed") else 0
+            if rec.completed:
+                rec.viewed = 1
+        if "note" in data and data.get("note") is not None:
+            rec.note = str(data.get("note"))
+        rec.updated_at = _dt.now().isoformat()
+
+        db.commit()
+        return {"status": "ok"}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.get("/api/challenges/daily/{program_slug}")
+async def get_daily_challenges(program_slug: str, request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        from datetime import datetime as _dt
+        day_key = request.query_params.get("day") or _dt.now().strftime("%Y-%m-%d")
+        rows = (
+            db.query(DailyChallengeRecord)
+            .filter(
+                DailyChallengeRecord.user_id == user.id,
+                DailyChallengeRecord.program_slug == program_slug,
+                DailyChallengeRecord.day_key == day_key,
+                DailyChallengeRecord.completed == 1,
+            )
+            .all()
+        )
+        return {"status": "ok", "day": day_key, "completed": [r.challenge_idx for r in rows]}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/challenges/daily/{program_slug}")
+async def toggle_daily_challenge(program_slug: str, request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        from datetime import datetime as _dt
+        day_key = str(data.get("day") or _dt.now().strftime("%Y-%m-%d")).strip()
+        idx = int(data.get("challenge_idx"))
+        completed = 1 if data.get("completed", True) else 0
+
+        rec = (
+            db.query(DailyChallengeRecord)
+            .filter(
+                DailyChallengeRecord.user_id == user.id,
+                DailyChallengeRecord.program_slug == program_slug,
+                DailyChallengeRecord.day_key == day_key,
+                DailyChallengeRecord.challenge_idx == idx,
+            )
+            .first()
+        )
+        if not rec:
+            rec = DailyChallengeRecord(
+                user_id=user.id,
+                program_slug=program_slug,
+                day_key=day_key,
+                challenge_idx=idx,
+                completed=completed,
+            )
+            db.add(rec)
+        else:
+            rec.completed = completed
+            rec.updated_at = _dt.now().isoformat()
+
+        db.commit()
+        return {"status": "ok", "day": day_key, "challenge_idx": idx, "completed": bool(completed)}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:

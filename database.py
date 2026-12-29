@@ -86,5 +86,63 @@ class LibraryResource(Base):
     is_public = Column(Integer, default=0)
     created_at = Column(String(20), default=lambda: datetime.now().strftime("%Y-%m-%d"))
 
+# === TABLAS DEDICADAS PARA CURSOS, PROGRESO E HISTORIAL (PRODUCCIÓN) ===
+class CourseRecord(Base):
+    __tablename__ = "courses"
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String(60), unique=True, index=True, nullable=False)  # dp, softskills, org, pareja, constelaciones, jovenes, pnl
+    title = Column(String(180), nullable=False)
+    is_active = Column(Integer, default=1)
+    updated_at = Column(String(30), default=lambda: datetime.now().isoformat())
+
+
+class CourseLessonRecord(Base):
+    __tablename__ = "course_lessons"
+    id = Column(Integer, primary_key=True, index=True)
+    course_slug = Column(String(60), index=True, nullable=False)
+    lesson_key = Column(String(80), index=True, nullable=False)
+    position = Column(Integer, default=0)
+    short_title = Column(String(120), nullable=False)
+    title = Column(String(200), nullable=False)
+    intro = Column(Text, default="")
+    points_json = Column(Text, default="[]")
+    prompt = Column(Text, default="")
+    placeholder = Column(String(255), default="Escribe tu reflexión...")
+    youtube_url = Column(String(300), default="")
+    materials_json = Column(Text, default="[]")
+
+
+class LessonProgressRecord(Base):
+    __tablename__ = "lesson_progress"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    course_slug = Column(String(60), index=True, nullable=False)
+    lesson_key = Column(String(80), index=True, nullable=False)
+    viewed = Column(Integer, default=0)
+    completed = Column(Integer, default=0)
+    note = Column(Text, default="")
+    updated_at = Column(String(30), default=lambda: datetime.now().isoformat())
+
+
+class DailyChallengeRecord(Base):
+    __tablename__ = "daily_challenges"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    program_slug = Column(String(60), index=True, nullable=False)
+    day_key = Column(String(20), index=True, nullable=False)  # YYYY-MM-DD
+    challenge_idx = Column(Integer, nullable=False)
+    completed = Column(Integer, default=1)
+    updated_at = Column(String(30), default=lambda: datetime.now().isoformat())
+
+
+class PersonalHistoryRecord(Base):
+    __tablename__ = "personal_history"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    kind = Column(String(30), index=True, nullable=False)  # habits | autocoaching | journal
+    payload_json = Column(Text, nullable=False)
+    created_at = Column(String(30), default=lambda: datetime.now().strftime("%d/%m/%Y %H:%M"))
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
