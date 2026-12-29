@@ -1552,147 +1552,82 @@
     box-shadow: 0 6px 20px rgba(19, 40, 44, 0.05);
     color: #13282c;
   }
-  .dpc-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem;
-  }
-  .dpc-badge {
-    font-size: 0.66rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #1d6f8a;
-  }
-  .dpc-title {
-    margin: 0.12rem 0 0;
-    font-size: 1.08rem;
-    font-weight: 900;
-    color: #13282c;
-  }
-  .dpc-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.42rem;
-    margin: 0.85rem 0 0.75rem;
-  }
+  .dpc-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.7rem; }
+  .dpc-badge { font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#1d6f8a; }
+  .dpc-title { margin:0.12rem 0 0; font-size:1.08rem; font-weight:900; color:#13282c; }
+  .dpc-tabs { display:flex; flex-wrap:wrap; gap:0.42rem; margin:0.85rem 0 0.75rem; }
   .dpc-tab {
-    padding: 0.38rem 0.78rem;
-    border-radius: 999px;
-    border: 1px solid #cddad6;
-    background: #f6faf9;
-    color: #355054;
-    font-size: 0.74rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    padding:0.38rem 0.78rem; border-radius:999px; border:1px solid #cddad6;
+    background:#f6faf9; color:#355054; font-size:0.74rem; font-weight:800;
+    cursor:pointer; transition:all 0.15s ease; display:inline-flex; align-items:center; gap:0.3rem;
   }
-  .dpc-tab:hover { background: #e8f5f1; }
-  .dpc-tab.active {
-    background: #1d6f8a;
-    color: #ffffff;
-    border-color: #1d6f8a;
-  }
-  .dpc-tab.done {
-    border-color: #2e7d6f;
-    background: #e6f5ef;
-    color: #16594c;
-  }
-  .dpc-tab.done.active {
-    background: #2e7d6f;
-    color: #ffffff;
+  .dpc-tab:hover { background:#e8f5f1; }
+  .dpc-tab.active { background:#1d6f8a; color:#ffffff; border-color:#1d6f8a; }
+  .dpc-tab.viewed { border-color:#2e7d6f; background:#e6f5ef; color:#16594c; }
+  .dpc-tab.viewed.active { background:#1d6f8a; color:#ffffff; border-color:#1d6f8a; }
+  .dpc-chk {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:999px; background:#1fa463; color:#ffffff;
+    font-size:10px; font-weight:900; line-height:1; flex-shrink:0;
   }
   .dpc-lesson {
-    background: #f4faf8;
-    border: 1px solid #d2e6e0;
-    border-radius: 0.95rem;
-    padding: 0.95rem 1.05rem;
-    font-size: 0.83rem;
-    line-height: 1.5;
-    color: #1c3b38;
+    background:#f4faf8; border:1px solid #d2e6e0; border-radius:0.95rem;
+    padding:0.95rem 1.05rem; font-size:0.83rem; line-height:1.5; color:#1c3b38;
   }
-  .dpc-lesson h4 {
-    margin: 0 0 0.35rem;
-    font-size: 0.96rem;
-    font-weight: 900;
-    color: #13282c;
+  .dpc-lesson h4 { margin:0 0 0.35rem; font-size:0.96rem; font-weight:900; color:#13282c; }
+  .dpc-points { margin:0.45rem 0 0.65rem; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.28rem; }
+  .dpc-video-wrap {
+    position:relative; width:100%; padding-bottom:56.25%; height:0;
+    overflow:hidden; border-radius:0.8rem; margin:0.7rem 0; background:#0f1d20;
+    border:1px solid #cddad6;
   }
-  .dpc-points {
-    margin: 0.45rem 0 0.65rem;
-    padding-left: 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.28rem;
+  .dpc-video-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
+  .dpc-mats { display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.65rem 0; }
+  .dpc-mat-link {
+    display:inline-flex; align-items:center; gap:0.35rem; padding:0.38rem 0.72rem;
+    border-radius:0.6rem; border:1px solid #b8dbd2; background:#ffffff; color:#16594c;
+    font-size:0.75rem; font-weight:800; text-decoration:none;
   }
-  .dpc-reflect {
-    margin-top: 0.7rem;
-    background: #ffffff;
-    border: 1px solid #d5e2de;
-    border-radius: 0.75rem;
-    padding: 0.7rem 0.85rem;
-  }
-  .dpc-reflect label {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 800;
-    color: #13282c;
-    margin-bottom: 0.3rem;
-  }
+  .dpc-mat-link:hover { background:#e8f5f1; }
+  .dpc-reflect { margin-top:0.7rem; background:#ffffff; border:1px solid #d5e2de; border-radius:0.75rem; padding:0.7rem 0.85rem; }
+  .dpc-reflect label { display:block; font-size:0.75rem; font-weight:800; color:#13282c; margin-bottom:0.3rem; }
   .dpc-reflect textarea {
-    width: 100%;
-    min-height: 60px;
-    border: 1px solid #cddad6;
-    border-radius: 0.6rem;
-    padding: 0.48rem 0.65rem;
-    font-size: 0.8rem;
-    background: #f8fbfa;
-    color: #13282c;
-    resize: vertical;
-    box-sizing: border-box;
+    width:100%; min-height:60px; border:1px solid #cddad6; border-radius:0.6rem;
+    padding:0.48rem 0.65rem; font-size:0.8rem; background:#f8fbfa; color:#13282c;
+    resize:vertical; box-sizing:border-box;
   }
-  .dpc-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
+  .dpc-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.75rem; }
   .dpc-btn-primary {
-    padding: 0.44rem 0.95rem;
-    border-radius: 0.6rem;
-    border: none;
-    background: #2e7d6f;
-    color: #ffffff;
-    font-size: 0.77rem;
-    font-weight: 800;
-    cursor: pointer;
+    padding:0.44rem 0.95rem; border-radius:0.6rem; border:none; background:#2e7d6f;
+    color:#ffffff; font-size:0.77rem; font-weight:800; cursor:pointer;
   }
   .dpc-btn-sec {
-    padding: 0.38rem 0.78rem;
-    border-radius: 0.6rem;
-    border: 1px solid #cddad6;
-    background: #ffffff;
-    color: #2b4447;
-    font-size: 0.74rem;
-    font-weight: 800;
-    cursor: pointer;
+    padding:0.38rem 0.78rem; border-radius:0.6rem; border:1px solid #cddad6;
+    background:#ffffff; color:#2b4447; font-size:0.74rem; font-weight:800; cursor:pointer;
   }
-  .dpc-prog-track {
-    width: 100%;
-    height: 7px;
-    background: #e4eeeb;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 0.55rem;
+  .dpc-prog-track { width:100%; height:7px; background:#e4eeeb; border-radius:999px; overflow:hidden; margin-top:0.55rem; }
+  .dpc-prog-fill { height:100%; background:linear-gradient(90deg, #1d6f8a 0%, #2e7d6f 100%); transition:width 0.25s ease; }
+
+  /* Modal editor admin */
+  #dp-course-admin-bg {
+    position:fixed; inset:0; background:rgba(15,29,32,0.68); backdrop-filter:blur(4px);
+    z-index:10085; display:none; align-items:center; justify-content:center; padding:1rem;
   }
-  .dpc-prog-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #1d6f8a 0%, #2e7d6f 100%);
-    transition: width 0.25s ease;
+  #dp-course-admin-bg.open { display:flex; }
+  .dpca-modal {
+    background:#ffffff; color:#13282c; border-radius:1.25rem; width:100%; max-width:920px;
+    max-height:92vh; overflow-y:auto; padding:1.3rem 1.45rem;
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);
   }
+  .dpca-item {
+    background:#f6faf9; border:1px solid #d5e2de; border-radius:0.9rem; padding:0.85rem;
+    margin-bottom:0.75rem; display:flex; flex-direction:column; gap:0.5rem;
+  }
+  .dpca-inp, .dpca-ta {
+    width:100%; border:1px solid #cddad6; border-radius:0.58rem; padding:0.44rem 0.65rem;
+    font-size:0.8rem; background:#ffffff; color:#13282c; box-sizing:border-box;
+  }
+  .dpca-lbl { display:block; font-size:0.68rem; font-weight:800; text-transform:uppercase; color:#4f676a; margin-bottom:0.18rem; }
 </style>
 </head>
   <body
@@ -12533,10 +12468,11 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
 })();
 </script>
 
+
 <script id="ev-dp-course-js">
 (function () {
-  const STORE_KEY = "ev_dp_course_v1";
-  const LESSONS = [
+  const STORE_KEY = "ev_dp_course_v2";
+  const DEFAULT_LESSONS = [
     {
       id: "m1",
       short: "1. Qué es Coaching",
@@ -12548,7 +12484,9 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         "En este curso te conviertes en tu propio observador para aplicar las herramientas en tu día a día."
       ],
       prompt: "Auto-aplicación: ¿En qué área de tu vida estás esperando un cambio externo en lugar de tomar una primera acción propia?",
-      placeholder: "Escribe una situación concreta y qué sí está bajo tu control..."
+      placeholder: "Escribe una situación concreta y qué sí está bajo tu control...",
+      youtube_url: "",
+      materials: []
     },
     {
       id: "m2",
@@ -12561,7 +12499,9 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         "Aprendizaje de 2do orden: cambiar el observador que eres para ver nuevas opciones y lograr resultados distintos."
       ],
       prompt: "Auto-aplicación: Piensa en un resultado que no te gusta hoy. ¿Qué creencia tuya está sosteniendo tus acciones actuales?",
-      placeholder: "Ej: 'Creo que si delego saldrá mal, por eso termino saturado...' "
+      placeholder: "Ej: 'Creo que si delego saldrá mal, por eso termino saturado...'",
+      youtube_url: "",
+      materials: []
     },
     {
       id: "m3",
@@ -12574,7 +12514,9 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         "Reencuadre PNL: pregunta '¿qué me está enseñando este obstáculo?' en lugar de '¿por qué me pasa esto?'."
       ],
       prompt: "Auto-aplicación: Escribe una frase limitante que te repitas y transfórmala en una frase que te impulse a actuar.",
-      placeholder: "De: '...'  →  A: '...'"
+      placeholder: "De: '...'  →  A: '...'",
+      youtube_url: "",
+      materials: []
     },
     {
       id: "m4",
@@ -12587,7 +12529,9 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         "Cuando cambias tu postura, respiración (4-4-6) y foco mental, puedes regular tu estado emocional en minutos."
       ],
       prompt: "Auto-aplicación: ¿Qué emoción ha predominado en ti esta semana y qué mensaje o necesidad está intentando mostrarte?",
-      placeholder: "Ej: 'Sentí ansiedad porque necesitaba claridad en mis prioridades...'"
+      placeholder: "Ej: 'Sentí ansiedad porque necesitaba claridad en mis prioridades...'",
+      youtube_url: "",
+      materials: []
     },
     {
       id: "m5",
@@ -12601,23 +12545,53 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         "W · Will (Voluntad): ¿Qué paso concreto haré en las próximas 48 horas y cómo sabré que lo cumplí?"
       ],
       prompt: "Auto-aplicación: Escribe tu mini-plan GROW de esta semana (Meta + Primer paso en 48 h).",
-      placeholder: "Meta: ... | Paso en 48 h: ..."
+      placeholder: "Meta: ... | Paso en 48 h: ...",
+      youtube_url: "",
+      materials: []
     }
   ];
+
+  let LESSONS = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+  let lessonsLoaded = false;
+
+  function isCoachView() {
+    const txt = document.body.innerText || "";
+    return txt.includes("Admin · Alumnos y Libros") || txt.includes("ADMINISTRADOR · COACH");
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function getYouTubeEmbedUrl(url) {
+    if (!url) return "";
+    const u = String(url).trim();
+    let id = "";
+    const m1 = u.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+    const m2 = u.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+    const m3 = u.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{6,})/);
+    const m4 = u.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
+    if (m1) id = m1[1];
+    else if (m2) id = m2[1];
+    else if (m3) id = m3[1];
+    else if (m4) id = m4[1];
+    return id ? `https://www.youtube.com/embed/${id}` : "";
+  }
 
   function loadCourseState() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return { active: 0, completed: [], notes: {}, open: true };
+      if (!raw) return { active: 0, viewed: [], completed: [], notes: {}, open: true };
       const parsed = JSON.parse(raw);
       return {
         active: typeof parsed.active === "number" ? parsed.active : 0,
+        viewed: Array.isArray(parsed.viewed) ? parsed.viewed : [],
         completed: Array.isArray(parsed.completed) ? parsed.completed : [],
         notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
         open: parsed.open !== false
       };
     } catch (e) {
-      return { active: 0, completed: [], notes: {}, open: true };
+      return { active: 0, viewed: [], completed: [], notes: {}, open: true };
     }
   }
 
@@ -12625,16 +12599,48 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
   }
 
-  function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  async function fetchLessonsFromServer() {
+    if (lessonsLoaded) return;
+    lessonsLoaded = true;
+    try {
+      const res = await fetch("/api/course/dp");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.lessons) && data.lessons.length > 0) {
+        LESSONS = data.lessons;
+        const box = document.getElementById("dp-self-course-box");
+        if (box) renderCourseBox(box);
+      }
+    } catch (e) {}
   }
 
   function renderCourseBox(box) {
     const st = loadCourseState();
+    if (st.active >= LESSONS.length) st.active = 0;
     const cur = LESSONS[st.active] || LESSONS[0];
-    const doneCnt = st.completed.length;
-    const pct = Math.round((doneCnt / LESSONS.length) * 100);
-    const isDone = st.completed.includes(cur.id);
+    if (!cur) return;
+
+    // Marcar automáticamente la pestaña actual como VISTA (check verde)
+    if (st.open && !st.viewed.includes(cur.id)) {
+      st.viewed.push(cur.id);
+      saveCourseState(st);
+    }
+
+    const doneSet = new Set([...st.viewed, ...st.completed]);
+    const validDoneCount = LESSONS.filter(l => doneSet.has(l.id)).length;
+    const pct = LESSONS.length ? Math.round((validDoneCount / LESSONS.length) * 100) : 0;
+    const isCompleted = st.completed.includes(cur.id);
+
+    const embedUrl = getYouTubeEmbedUrl(cur.youtube_url);
+    const mats = Array.isArray(cur.materials) ? cur.materials : [];
+    const matsHtml = mats.length ? `
+      <div class="dpc-mats">
+        ${mats.map(m => {
+          const href = m.data_url || m.url || "#";
+          const dl = m.data_url ? `download="${esc(m.file_name || m.name || "material")}"` : `target="_blank" rel="noopener"`;
+          return `<a class="dpc-mat-link" href="${esc(href)}" ${dl}>📎 ${esc(m.name || "Descargar guía / material")}</a>`;
+        }).join("")}
+      </div>` : "";
 
     box.innerHTML = `
       <div class="dpc-top">
@@ -12642,35 +12648,38 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
           <div class="dpc-badge">CURSO INTERACTIVO · AUTO-COACHING</div>
           <h3 class="dpc-title">🎓 Aprende Coaching para tu Desarrollo Personal</h3>
         </div>
-        <div style="display:flex; align-items:center; gap:0.55rem;">
-          <span style="font-size:0.75rem; font-weight:800; color:#2e7d6f;">${doneCnt}/${LESSONS.length} lecciones (${pct}%)</span>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          ${isCoachView() ? `<button type="button" class="dpc-btn-sec" id="dpc-open-editor" style="border-color:#1d6f8a; color:#1d6f8a;">✏️ Editar curso</button>` : ""}
+          <span style="font-size:0.75rem; font-weight:800; color:#2e7d6f;">${validDoneCount}/${LESSONS.length} vistas (${pct}%)</span>
           <button type="button" class="dpc-btn-sec" id="dpc-toggle-open">${st.open ? "Ocultar curso ▲" : "Abrir curso ▼"}</button>
         </div>
       </div>
       <div class="dpc-prog-track"><div class="dpc-prog-fill" style="width:${pct}%;"></div></div>
       <div id="dpc-body" style="display:${st.open ? "block" : "none"};">
         <div class="dpc-tabs">
-          ${LESSONS.map((l, i) => `
-            <button type="button" class="dpc-tab ${i === st.active ? "active" : ""} ${st.completed.includes(l.id) ? "done" : ""}" data-dpc-idx="${i}">
-              ${st.completed.includes(l.id) ? "✓ " : ""}${l.short}
-            </button>
-          `).join("")}
+          ${LESSONS.map((l, i) => {
+            const seen = doneSet.has(l.id);
+            return `<button type="button" class="dpc-tab ${i === st.active ? "active" : ""} ${seen ? "viewed" : ""}" data-dpc-idx="${i}">
+              ${seen ? `<span class="dpc-chk" title="Ya visto">✓</span>` : ""}<span>${esc(l.short)}</span>
+            </button>`;
+          }).join("")}
         </div>
         <div class="dpc-lesson">
-          <h4>${cur.title}</h4>
-          <p style="margin:0;">${cur.intro}</p>
-          <ul class="dpc-points">
-            ${cur.points.map(p => `<li>${p}</li>`).join("")}
-          </ul>
-          <div class="dpc-reflect">
-            <label for="dpc-note">${cur.prompt}</label>
-            <textarea id="dpc-note" placeholder="${esc(cur.placeholder)}">${esc(st.notes[cur.id] || "")}</textarea>
-          </div>
+          <h4>${esc(cur.title)}</h4>
+          ${cur.intro ? `<p style="margin:0;">${esc(cur.intro)}</p>` : ""}
+          ${Array.isArray(cur.points) && cur.points.length ? `<ul class="dpc-points">${cur.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+          ${embedUrl ? `<div class="dpc-video-wrap"><iframe src="${esc(embedUrl)}" allowfullscreen loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div>` : ""}
+          ${matsHtml}
+          ${cur.prompt ? `
+            <div class="dpc-reflect">
+              <label for="dpc-note">${esc(cur.prompt)}</label>
+              <textarea id="dpc-note" placeholder="${esc(cur.placeholder || "")}">${esc(st.notes[cur.id] || "")}</textarea>
+            </div>` : ""}
           <div class="dpc-actions">
             <button type="button" class="dpc-btn-sec" id="dpc-prev" ${st.active === 0 ? "disabled" : ""}>← Anterior</button>
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
               <button type="button" class="dpc-btn-primary" id="dpc-mark-done">
-                ${isDone ? "✅ Lección completada" : "Marcar lección completada"}
+                ${isCompleted ? "✅ Lección completada" : "Marcar lección completada"}
               </button>
               <button type="button" class="dpc-btn-sec" id="dpc-next" ${st.active >= LESSONS.length - 1 ? "disabled" : ""}>Siguiente →</button>
             </div>
@@ -12678,6 +12687,9 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         </div>
       </div>
     `;
+
+    const edBtn = box.querySelector("#dpc-open-editor");
+    if (edBtn) edBtn.addEventListener("click", openAdminCourseModal);
 
     box.querySelector("#dpc-toggle-open").addEventListener("click", () => {
       const s = loadCourseState();
@@ -12689,7 +12701,10 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     box.querySelectorAll("[data-dpc-idx]").forEach(btn => {
       btn.addEventListener("click", () => {
         const s = loadCourseState();
-        s.active = Number(btn.dataset.dpcIdx);
+        const nextIdx = Number(btn.dataset.dpcIdx);
+        s.active = nextIdx;
+        const lessonObj = LESSONS[nextIdx];
+        if (lessonObj && !s.viewed.includes(lessonObj.id)) s.viewed.push(lessonObj.id);
         saveCourseState(s);
         renderCourseBox(box);
       });
@@ -12706,11 +12721,12 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
 
     box.querySelector("#dpc-mark-done").addEventListener("click", () => {
       const s = loadCourseState();
-      if (s.completed.includes(cur.id)) {
-        s.completed = s.completed.filter(x => x !== cur.id);
-      } else {
+      if (!s.viewed.includes(cur.id)) s.viewed.push(cur.id);
+      if (!s.completed.includes(cur.id)) {
         s.completed.push(cur.id);
         if (s.active < LESSONS.length - 1) s.active += 1;
+      } else {
+        s.completed = s.completed.filter(x => x !== cur.id);
       }
       saveCourseState(s);
       renderCourseBox(box);
@@ -12749,28 +12765,241 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     const theoryBox = document.getElementById("luna-theory-dp");
     const targetCard = findTargetHeaderCard();
     let box = document.getElementById("dp-self-course-box");
-
     if (!theoryBox && !targetCard) return;
 
     if (!box) {
       box = document.createElement("div");
       box.id = "dp-self-course-box";
       renderCourseBox(box);
+      fetchLessonsFromServer();
     }
 
     if (theoryBox && theoryBox.parentElement) {
-      if (theoryBox.nextElementSibling !== box) {
-        theoryBox.insertAdjacentElement("afterend", box);
-      }
+      if (theoryBox.nextElementSibling !== box) theoryBox.insertAdjacentElement("afterend", box);
     } else if (targetCard && targetCard.parentElement) {
-      if (box.nextElementSibling !== targetCard) {
-        targetCard.parentElement.insertBefore(box, targetCard);
-      }
+      if (box.nextElementSibling !== targetCard) targetCard.parentElement.insertBefore(box, targetCard);
     }
   }
 
+  // === PANEL ADMINISTRADOR: ALIMENTAR CURSO (LECCIONES, GUÍAS, MATERIALES Y YOUTUBE) ===
+  let draftLessons = [];
+
+  async function openAdminCourseModal() {
+    let bg = document.getElementById("dp-course-admin-bg");
+    if (!bg) {
+      bg = document.createElement("div");
+      bg.id = "dp-course-admin-bg";
+      bg.innerHTML = `<div class="dpca-modal" id="dpca-box"></div>`;
+      document.body.appendChild(bg);
+      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    }
+    bg.classList.add("open");
+    await fetchLessonsFromServer();
+    draftLessons = JSON.parse(JSON.stringify(LESSONS));
+    renderAdminCourseModal();
+  }
+
+  function renderAdminCourseModal() {
+    const bg = document.getElementById("dp-course-admin-bg");
+    const box = document.getElementById("dpca-box");
+    if (!box) return;
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e1eae7; padding-bottom:0.75rem; margin-bottom:0.85rem;">
+        <div>
+          <h3 style="margin:0; font-size:1.15rem; font-weight:900;">🎓 Editor del Curso · Desarrollo Personal</h3>
+          <div style="font-size:0.74rem; color:#5b7477;">Agrega o edita pestañas, videos de YouTube, guías/PDF y preguntas de auto-aplicación.</div>
+        </div>
+        <button type="button" id="dpca-close" class="dpc-btn-sec">✕ Cerrar</button>
+      </div>
+
+      <div id="dpca-list">
+        ${draftLessons.map((l, i) => `
+          <div class="dpca-item" data-idx="${i}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <strong style="font-size:0.84rem; color:#1d6f8a;">Pestaña #${i + 1}: ${esc(l.short)}</strong>
+              <div style="display:flex; gap:0.35rem;">
+                <button type="button" class="dpc-btn-sec dpca-up" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+                <button type="button" class="dpc-btn-sec dpca-down" data-i="${i}" ${i === draftLessons.length - 1 ? "disabled" : ""}>↓</button>
+                <button type="button" class="dpc-btn-sec dpca-del" data-i="${i}" style="color:#c44550; border-color:#eabec2;">🗑 Eliminar</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.5rem;">
+              <div><label class="dpca-lbl">Nombre corto de la pestaña</label><input class="dpca-inp" data-f="short" data-i="${i}" value="${esc(l.short)}"></div>
+              <div><label class="dpca-lbl">Título de la lección</label><input class="dpca-inp" data-f="title" data-i="${i}" value="${esc(l.title)}"></div>
+            </div>
+            <div><label class="dpca-lbl">Introducción / explicación</label><textarea class="dpca-ta" rows="2" data-f="intro" data-i="${i}">${esc(l.intro)}</textarea></div>
+            <div><label class="dpca-lbl">Puntos clave (uno por línea)</label><textarea class="dpca-ta" rows="3" data-f="points" data-i="${i}">${esc((l.points || []).join("
+"))}</textarea></div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.5rem;">
+              <div><label class="dpca-lbl">Video de YouTube (opcional)</label><input class="dpca-inp" data-f="youtube_url" data-i="${i}" value="${esc(l.youtube_url || "")}" placeholder="https://www.youtube.com/watch?v=..."></div>
+              <div><label class="dpca-lbl">Pregunta de auto-aplicación</label><input class="dpca-inp" data-f="prompt" data-i="${i}" value="${esc(l.prompt || "")}"></div>
+            </div>
+            <div style="background:#ffffff; border:1px dashed #b8dbd2; border-radius:0.7rem; padding:0.6rem 0.75rem;">
+              <label class="dpca-lbl">Guías y materiales de apoyo</label>
+              <div style="display:flex; flex-direction:column; gap:0.35rem; margin-bottom:0.45rem;">
+                ${(l.materials || []).map((m, mi) => `
+                  <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; background:#f2f8f6; padding:0.3rem 0.55rem; border-radius:0.5rem;">
+                    <span>📎 <strong>${esc(m.name)}</strong> ${m.data_url ? "(archivo subido)" : `(${esc(m.url)})`}</span>
+                    <button type="button" class="dpca-del-mat" data-i="${i}" data-mi="${mi}" style="border:none; background:transparent; color:#c44550; font-weight:800; cursor:pointer;">✕</button>
+                  </div>`).join("") || `<span style="font-size:0.72rem; color:#627a7d;">Sin materiales aún.</span>`}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
+                <input class="dpca-inp" id="dpca-mname-${i}" placeholder="Nombre (ej. Guía PDF)" style="flex:1; min-width:140px;">
+                <input class="dpca-inp" id="dpca-murl-${i}" placeholder="Enlace URL (Drive, PDF...)" style="flex:1.5; min-width:180px;">
+                <button type="button" class="dpc-btn-sec dpca-add-link" data-i="${i}">+ Agregar enlace</button>
+                <label class="dpc-btn-sec" style="cursor:pointer;">
+                  📤 Subir archivo
+                  <input type="file" class="dpca-upload-file" data-i="${i}" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" style="display:none;">
+                </label>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.6rem; padding-top:0.75rem; border-top:1px solid #e1eae7;">
+        <button type="button" id="dpca-add-lesson" class="dpc-btn-sec">+ Agregar nueva pestaña / lección</button>
+        <button type="button" id="dpca-save" class="dpc-btn-primary">💾 Guardar cambios del curso</button>
+      </div>
+    `;
+
+    box.querySelector("#dpca-close").addEventListener("click", () => bg.classList.remove("open"));
+
+    box.querySelectorAll("[data-f]").forEach(el => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.i);
+        const f = el.dataset.f;
+        if (f === "points") {
+          draftLessons[i].points = el.value.split("
+").map(x => x.trim()).filter(Boolean);
+        } else {
+          draftLessons[i][f] = el.value;
+        }
+      });
+    });
+
+    box.querySelectorAll(".dpca-up").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      if (i > 0) { [draftLessons[i - 1], draftLessons[i]] = [draftLessons[i], draftLessons[i - 1]]; renderAdminCourseModal(); }
+    }));
+    box.querySelectorAll(".dpca-down").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      if (i < draftLessons.length - 1) { [draftLessons[i], draftLessons[i + 1]] = [draftLessons[i + 1], draftLessons[i]]; renderAdminCourseModal(); }
+    }));
+    box.querySelectorAll(".dpca-del").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      if (draftLessons.length <= 1) return alert("El curso debe tener al menos 1 lección.");
+      if (!confirm("¿Eliminar esta lección?")) return;
+      draftLessons.splice(i, 1);
+      renderAdminCourseModal();
+    }));
+
+    box.querySelectorAll(".dpca-add-link").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      const name = (box.querySelector("#dpca-mname-" + i).value || "").trim() || "Material de apoyo";
+      const url = (box.querySelector("#dpca-murl-" + i).value || "").trim();
+      if (!url) return alert("Pega el enlace URL del material.");
+      if (!Array.isArray(draftLessons[i].materials)) draftLessons[i].materials = [];
+      draftLessons[i].materials.push({ name, url, data_url: "", file_name: "" });
+      renderAdminCourseModal();
+    }));
+
+    box.querySelectorAll(".dpca-upload-file").forEach(inp => inp.addEventListener("change", () => {
+      const i = Number(inp.dataset.i);
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        alert("El archivo supera 3 MB. Para archivos más pesados, súbelo a Google Drive y usa 'Agregar enlace'.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const customName = (box.querySelector("#dpca-mname-" + i).value || "").trim() || file.name;
+        if (!Array.isArray(draftLessons[i].materials)) draftLessons[i].materials = [];
+        draftLessons[i].materials.push({ name: customName, url: "", data_url: ev.target.result, file_name: file.name });
+        renderAdminCourseModal();
+      };
+      reader.readAsDataURL(file);
+    }));
+
+    box.querySelectorAll(".dpca-del-mat").forEach(btn => btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      const mi = Number(btn.dataset.mi);
+      draftLessons[i].materials.splice(mi, 1);
+      renderAdminCourseModal();
+    }));
+
+    box.querySelector("#dpca-add-lesson").addEventListener("click", () => {
+      const n = draftLessons.length + 1;
+      draftLessons.push({
+        id: "m_" + Date.now(),
+        short: `${n}. Nueva lección`,
+        title: `Lección ${n} · Título de la lección`,
+        intro: "",
+        points: [],
+        prompt: "Auto-aplicación: ¿Qué te llevas de esta lección y cómo lo aplicarás hoy?",
+        placeholder: "Escribe tu reflexión...",
+        youtube_url: "",
+        materials: []
+      });
+      renderAdminCourseModal();
+    });
+
+    box.querySelector("#dpca-save").addEventListener("click", async () => {
+      const saveBtn = box.querySelector("#dpca-save");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Guardando...";
+      try {
+        const res = await fetch("/api/coach/course/dp/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lessons: draftLessons })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || "No se pudo guardar el curso.");
+          return;
+        }
+        LESSONS = data.lessons;
+        const courseBox = document.getElementById("dp-self-course-box");
+        if (courseBox) renderCourseBox(courseBox);
+        alert("✅ Curso actualizado correctamente. Los participantes ya verán el nuevo contenido.");
+      } catch (e) {
+        alert("Error de conexión al guardar.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Guardar cambios del curso";
+      }
+    });
+  }
+
+  function injectAdminSidebarButton() {
+    if (!isCoachView() || document.getElementById("nav-admin-dp-course")) return;
+    const sidebar = document.querySelector("aside");
+    if (!sidebar) return;
+    const refBtn = document.getElementById("nav-admin-billing") ||
+      document.getElementById("nav-admin-analytics") ||
+      Array.from(sidebar.querySelectorAll("button")).find(b => (b.textContent || "").includes("Admin · Alumnos y Libros"));
+    if (!refBtn || !refBtn.parentElement) return;
+
+    const btn = document.createElement("button");
+    btn.id = "nav-admin-dp-course";
+    btn.type = "button";
+    btn.style.cssText = "width:100%; display:flex; align-items:center; gap:0.5rem; padding:0.5rem 0.75rem; border-radius:0.65rem; font-size:0.78rem; font-weight:700; color:#e6f4f1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); margin-top:0.3rem; cursor:pointer; text-align:left;";
+    btn.innerHTML = `<span>🎓</span><span>Curso Desarrollo Personal</span>`;
+    btn.addEventListener("mouseenter", () => { btn.style.background = "rgba(29,111,138,0.4)"; });
+    btn.addEventListener("mouseleave", () => { btn.style.background = "rgba(255,255,255,0.06)"; });
+    btn.addEventListener("click", openAdminCourseModal);
+
+    refBtn.parentElement.insertBefore(btn, refBtn.nextSibling);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(injectDpCourse, 600);
+    setTimeout(() => {
+      injectAdminSidebarButton();
+      injectDpCourse();
+    }, 550);
     setTimeout(injectDpCourse, 1400);
     document.addEventListener("click", () => setTimeout(injectDpCourse, 220));
   });

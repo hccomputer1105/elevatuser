@@ -1654,6 +1654,72 @@ async def coach_rrhh_reset(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === CURSO INTERACTIVO DESARROLLO PERSONAL (EDITABLE POR ADMIN) ===
+@app.get("/api/course/dp")
+async def get_dp_course(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        _, comm = _get_coach_progress(db)
+        lessons = comm.get("dp_course_lessons")
+        return {"status": "ok", "lessons": lessons if isinstance(lessons, list) and len(lessons) > 0 else None}
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/coach/course/dp/save")
+async def save_dp_course(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user or user.role != "coach":
+            return JSONResponse({"error": "No autorizado"}, status_code=403)
+        data = await request.json()
+        lessons = data.get("lessons")
+        if not isinstance(lessons, list):
+            return JSONResponse({"error": "Formato de lecciones no válido."}, status_code=400)
+
+        clean = []
+        for idx, l in enumerate(lessons):
+            if not isinstance(l, dict):
+                continue
+            pts = l.get("points") or []
+            if isinstance(pts, str):
+                pts = [p.strip() for p in pts.splitlines() if p.strip()]
+            mats = l.get("materials") or []
+            clean_mats = []
+            for m in mats:
+                if isinstance(m, dict) and (m.get("url") or m.get("data_url")):
+                    clean_mats.append({
+                        "name": str(m.get("name") or "Material de apoyo").strip(),
+                        "url": str(m.get("url") or "").strip(),
+                        "data_url": str(m.get("data_url") or "").strip(),
+                        "file_name": str(m.get("file_name") or "").strip()
+                    })
+            clean.append({
+                "id": str(l.get("id") or f"m{idx+1}").strip(),
+                "short": str(l.get("short") or f"Lección {idx+1}").strip(),
+                "title": str(l.get("title") or f"Lección {idx+1}").strip(),
+                "intro": str(l.get("intro") or "").strip(),
+                "points": [str(p).strip() for p in pts if str(p).strip()],
+                "prompt": str(l.get("prompt") or "").strip(),
+                "placeholder": str(l.get("placeholder") or "Escribe tu reflexión aquí...").strip(),
+                "youtube_url": str(l.get("youtube_url") or "").strip(),
+                "materials": clean_mats
+            })
+
+        prog, comm = _get_coach_progress(db, user)
+        if not prog:
+            return JSONResponse({"error": "No se encontró el perfil del administrador."}, status_code=500)
+        comm["dp_course_lessons"] = clean
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "lessons": clean}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
