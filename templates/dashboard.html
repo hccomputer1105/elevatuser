@@ -12829,8 +12829,7 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
               <div><label class="dpca-lbl">Título de la lección</label><input class="dpca-inp" data-f="title" data-i="${i}" value="${esc(l.title)}"></div>
             </div>
             <div><label class="dpca-lbl">Introducción / explicación</label><textarea class="dpca-ta" rows="2" data-f="intro" data-i="${i}">${esc(l.intro)}</textarea></div>
-            <div><label class="dpca-lbl">Puntos clave (uno por línea)</label><textarea class="dpca-ta" rows="3" data-f="points" data-i="${i}">${esc((l.points || []).join("
-"))}</textarea></div>
+            <div><label class="dpca-lbl">Puntos clave (uno por línea)</label><textarea class="dpca-ta" rows="3" data-f="points" data-i="${i}">${esc((l.points || []).join("\n"))}</textarea></div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.5rem;">
               <div><label class="dpca-lbl">Video de YouTube (opcional)</label><input class="dpca-inp" data-f="youtube_url" data-i="${i}" value="${esc(l.youtube_url || "")}" placeholder="https://www.youtube.com/watch?v=..."></div>
               <div><label class="dpca-lbl">Pregunta de auto-aplicación</label><input class="dpca-inp" data-f="prompt" data-i="${i}" value="${esc(l.prompt || "")}"></div>
@@ -12871,8 +12870,7 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
         const i = Number(el.dataset.i);
         const f = el.dataset.f;
         if (f === "points") {
-          draftLessons[i].points = el.value.split("
-").map(x => x.trim()).filter(Boolean);
+          draftLessons[i].points = el.value.split("\n").map(x => x.trim()).filter(Boolean);
         } else {
           draftLessons[i][f] = el.value;
         }
