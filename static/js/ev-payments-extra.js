@@ -204,14 +204,21 @@
     if (isCoachView() || !loaded) return;
     const vis = extraCfg.visibility;
 
-    // Buscar contenedores de pago visibles para el participante
-    const grids = Array.from(document.querySelectorAll("div")).filter(el => {
-      if (el.children.length < 2 || el.children.length > 6) return false;
+    // Buscar el contenedor más interno que agrupa directamente las tarjetas Binance, Pago Móvil y Zelle
+    const candidates = Array.from(document.querySelectorAll("div")).filter(el => {
+      const kids = Array.from(el.children);
+      if (kids.length < 3 || kids.length > 6) return false;
       const t = (el.textContent || "").toLowerCase();
-      return t.includes("binance") && t.includes("pago móvil") && t.includes("zelle");
+      if (!(t.includes("binance") && (t.includes("pago móvil") || t.includes("pago movil")) && t.includes("zelle"))) return false;
+      // Verificar que los hijos sean tarjetas individuales y no un wrapper grande
+      return kids.some(k => (k.textContent || "").toLowerCase().includes("binance")) &&
+             kids.some(k => (k.textContent || "").toLowerCase().includes("zelle"));
     });
 
-    grids.forEach(grid => {
+    const grid = candidates.sort((a, b) => a.querySelectorAll("*").length - b.querySelectorAll("*").length)[0];
+    if (grid) {
+      grid.style.gridTemplateColumns = "repeat(auto-fit, minmax(220px, 1fr))";
+
       [
         { key: "binance", kw: "binance" },
         { key: "pagomovil", kw: "pago móvil" },
@@ -221,48 +228,52 @@
         if (card) card.style.display = vis[item.key] ? "" : "none";
       });
 
-      // Zinli para participante
+      // Zinli para participante (mostrar siempre si está marcado)
       let zBox = grid.querySelector(".ev-stu-zinli-card");
-      if (vis.zinli && (extraCfg.zinli.email || extraCfg.zinli.qr)) {
+      if (vis.zinli) {
         if (!zBox) {
           zBox = document.createElement("div");
           zBox.className = "ev-stu-zinli-card";
           zBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(zBox);
         }
+        const hasData = extraCfg.zinli.email || extraCfg.zinli.holder || extraCfg.zinli.note || extraCfg.zinli.qr;
         zBox.innerHTML = `
           <div style="font-weight:900;color:#6c2bd9;margin-bottom:0.35rem;">💜 Zinli</div>
           ${extraCfg.zinli.email ? `<div><strong>Correo/Tel:</strong> ${esc(extraCfg.zinli.email)}</div>` : ""}
           ${extraCfg.zinli.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.zinli.holder)}</div>` : ""}
           ${extraCfg.zinli.note ? `<div style="color:#5b7477;font-size:0.74rem;margin-top:0.2rem;">${esc(extraCfg.zinli.note)}</div>` : ""}
           ${extraCfg.zinli.qr ? `<img src="${esc(extraCfg.zinli.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
+          ${!hasData ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
         `;
       } else if (zBox) {
         zBox.remove();
       }
 
-      // PayPal para participante
+      // PayPal para participante (mostrar siempre si está marcado)
       let pBox = grid.querySelector(".ev-stu-paypal-card");
-      if (vis.paypal && (extraCfg.paypal.email || extraCfg.paypal.link || extraCfg.paypal.qr)) {
+      if (vis.paypal) {
         if (!pBox) {
           pBox = document.createElement("div");
           pBox.className = "ev-stu-paypal-card";
           pBox.style.cssText = "border:1px solid #d7e2df;border-radius:1rem;padding:0.85rem;background:#ffffff;font-size:0.8rem;color:#1c363e;";
           grid.appendChild(pBox);
         }
+        const hasData = extraCfg.paypal.email || extraCfg.paypal.holder || extraCfg.paypal.link || extraCfg.paypal.qr;
         pBox.innerHTML = `
           <div style="font-weight:900;color:#0070ba;margin-bottom:0.35rem;">💙 PayPal</div>
           ${extraCfg.paypal.email ? `<div><strong>Correo:</strong> ${esc(extraCfg.paypal.email)}</div>` : ""}
           ${extraCfg.paypal.holder ? `<div><strong>Titular:</strong> ${esc(extraCfg.paypal.holder)}</div>` : ""}
           ${extraCfg.paypal.link ? `<div style="margin-top:0.25rem;"><a href="${esc(extraCfg.paypal.link)}" target="_blank" rel="noopener" style="color:#0070ba;font-weight:800;text-decoration:underline;">Ir a PayPal.me →</a></div>` : ""}
           ${extraCfg.paypal.qr ? `<img src="${esc(extraCfg.paypal.qr)}" style="max-width:130px;border-radius:0.55rem;border:1px solid #d5e2de;margin-top:0.45rem;" />` : ""}
+          ${!hasData ? `<div style="color:#64748b;font-size:0.76rem;">Sin datos ni QR cargados aún.</div>` : ""}
         `;
       } else if (pBox) {
         pBox.remove();
       }
-    });
+    }
 
-    // Ocultar opciones desactivadas en <select> de métodos de pago si existe
+    // Ocultar opciones desactivadas en <select> de métodos de pago y agregar Zinli/PayPal si están activos
     document.querySelectorAll("select").forEach(sel => {
       const textAll = (sel.textContent || "").toLowerCase();
       if (!(textAll.includes("binance") && textAll.includes("zelle"))) return;
@@ -271,6 +282,8 @@
         if (t.includes("binance")) opt.hidden = !vis.binance;
         if (t.includes("pago móvil") || t.includes("pago movil")) opt.hidden = !vis.pagomovil;
         if (t.includes("zelle")) opt.hidden = !vis.zelle;
+        if (t.includes("zinli")) opt.hidden = !vis.zinli;
+        if (t.includes("paypal")) opt.hidden = !vis.paypal;
       });
       if (vis.zinli && !Array.from(sel.options).some(o => o.value === "Zinli")) {
         const o = document.createElement("option");
