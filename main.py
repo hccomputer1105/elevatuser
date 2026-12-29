@@ -1859,6 +1859,101 @@ async def save_multi_course(course_key: str, request: Request, db: Session = Dep
         return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
 
 
+# === HISTORIAL PERSISTENTE: HÁBITOS, AUTO-COACHING, BITÁCORAS + WHATSAPP ADMIN ===
+@app.get("/api/student/personal-history")
+async def get_student_personal_history(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+
+        coach = db.query(User).filter(User.role == "coach").first()
+        admin_phone = str(getattr(coach, "phone", "") or "").strip() if coach else ""
+        if not admin_phone:
+            from sqlalchemy import text as sa_text
+            try:
+                row = db.execute(sa_text("SELECT phone FROM users WHERE role = 'coach' LIMIT 1")).fetchone()
+                if row and row[0]:
+                    admin_phone = str(row[0]).strip()
+            except Exception:
+                pass
+
+        return {
+            "status": "ok",
+            "habits_history": comm.get("habits_history", []) if isinstance(comm.get("habits_history"), list) else [],
+            "autocoaching_history": comm.get("autocoaching_history", []) if isinstance(comm.get("autocoaching_history"), list) else [],
+            "journal_history": comm.get("journal_history", []) if isinstance(comm.get("journal_history"), list) else [],
+            "admin_phone": admin_phone
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/student/personal-history/add")
+async def add_student_personal_history(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        kind = str(data.get("kind") or "").strip()  # habits | autocoaching | journal
+        entry = data.get("entry")
+        if kind not in ("habits", "autocoaching", "journal") or not isinstance(entry, dict):
+            return JSONResponse({"error": "Datos no válidos."}, status_code=400)
+
+        from datetime import datetime as dt_now
+        entry["created_at"] = entry.get("created_at") or dt_now.now().strftime("%d/%m/%Y %H:%M")
+        entry["id"] = str(entry.get("id") or int(dt_now.now().timestamp() * 1000))
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            prog = UserProgress(user_id=user.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        key = f"{kind}_history"
+        arr = comm.get(key) if isinstance(comm.get(key), list) else []
+        arr.insert(0, entry)
+        comm[key] = arr[:100]
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "items": comm[key]}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/student/personal-history/delete")
+async def delete_student_personal_history(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        kind = str(data.get("kind") or "").strip()
+        entry_id = str(data.get("id") or "").strip()
+        if kind not in ("habits", "autocoaching", "journal") or not entry_id:
+            return JSONResponse({"error": "Datos no válidos."}, status_code=400)
+
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            return {"status": "ok", "items": []}
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        key = f"{kind}_history"
+        arr = comm.get(key) if isinstance(comm.get(key), list) else []
+        comm[key] = [x for x in arr if str(x.get("id")) != entry_id]
+        prog.active_commitments = json.dumps(comm)
+        db.commit()
+        return {"status": "ok", "items": comm[key]}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
 @app.post("/api/coach/approve-session-request")
 async def coach_approve_session_request(request: Request, db: Session = Depends(get_db)):
     try:
