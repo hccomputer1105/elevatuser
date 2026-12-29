@@ -14024,20 +14024,54 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     });
   }
 
+  function findProgramHeaderCard(key) {
+    const termsMap = {
+      org: ["coaching organizacional y liderazgo", "consultoría ejecutiva y sistémica"],
+      pareja: ["coaching de pareja y vínculos conscientes", "programa relacional y sistémico"],
+      constelaciones: ["constelaciones familiares y mapa somático", "enfoque sistémico y biodescodificación"],
+      jovenes: ["coaching para jóvenes", "coaching juvenil"],
+      pnl: ["programación neurolingüística", "practitioner guiado"]
+    };
+    const terms = termsMap[key] || [];
+    const nodes = Array.from(document.querySelectorAll("main section h1, main section h2, main section h3, main section div, main section span"));
+    for (const el of nodes) {
+      if (el.closest(".mc-course-box") || el.closest("#dp-self-course-box") || el.closest("#ss-self-course-box")) continue;
+      if (el.children.length > 5) continue;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (!txt || txt.length > 140) continue;
+      if (terms.some(t => txt.includes(t))) {
+        const card = el.closest("div.rounded-2xl, div.rounded-xl, div.rounded-3xl, div[class*='border']");
+        if (card && card.parentElement && card.closest("section")) {
+          return card;
+        }
+      }
+    }
+    return null;
+  }
+
   function injectAllCourses() {
     Object.keys(COURSES).forEach(key => {
       const theoryBox = document.getElementById("luna-theory-" + key);
-      if (!theoryBox || !theoryBox.parentElement) return;
+      const headerCard = findProgramHeaderCard(key);
+      if (!theoryBox && !headerCard) return;
+
       let box = document.getElementById("mc-box-" + key);
       if (!box) {
         box = document.createElement("div");
         box.id = "mc-box-" + key;
         box.className = "mc-course-box";
-        theoryBox.insertAdjacentElement("afterend", box);
         renderCourseBox(key, box);
         fetchCourse(key);
-      } else if (theoryBox.nextElementSibling !== box) {
-        theoryBox.insertAdjacentElement("afterend", box);
+      }
+
+      if (theoryBox && theoryBox.parentElement) {
+        if (theoryBox.nextElementSibling !== box) {
+          theoryBox.insertAdjacentElement("afterend", box);
+        }
+      } else if (headerCard && headerCard.parentElement) {
+        if (box.nextElementSibling !== headerCard) {
+          headerCard.parentElement.insertBefore(box, headerCard);
+        }
       }
     });
   }
@@ -14572,6 +14606,50 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
     }, 550);
     setTimeout(renderAllHistories, 1300);
   });
+})();
+</script>
+
+<script id="ev-sidebar-active-fix-js">
+(function () {
+  const ACTIVE_CLS = [
+    "bg-amber-400", "bg-amber-500", "text-slate-950", "text-slate-900",
+    "font-extrabold", "active", "bg-amber-300"
+  ];
+
+  function clearOtherActiveButtons(clickedBtn) {
+    const sidebar = document.querySelector("aside");
+    if (!sidebar) return;
+    const btns = Array.from(sidebar.querySelectorAll("button"));
+    btns.forEach(b => {
+      if (b === clickedBtn) return;
+      if (b.id === "nav-admin-dp-course" || b.id === "nav-admin-ss-course" || (b.id || "").startsWith("nav-admin-mc-")) return;
+      if (b.id === "nav-softskills-btn" || b.id === "nav-rrhh-btn") {
+        b.style.outline = "none";
+        b.style.boxShadow = "none";
+        return;
+      }
+      // Si es un botón de navegación normal del menú lateral
+      const txt = (b.textContent || "").trim();
+      if (!txt || txt === "✓") return;
+      if (b.dataset.tab || b.getAttribute("onclick")?.includes("showTab")) {
+        ACTIVE_CLS.forEach(c => b.classList.remove(c));
+        b.style.background = "";
+        b.style.color = "";
+      }
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("aside button");
+    if (!btn) return;
+    const txt = (btn.textContent || "").trim();
+    if (!txt || txt === "✓") return;
+    if (btn.id === "nav-admin-dp-course" || btn.id === "nav-admin-ss-course" || (btn.id || "").startsWith("nav-admin-mc-")) return;
+    if (btn.dataset.tab || btn.getAttribute("onclick")?.includes("showTab") || btn.id === "nav-softskills-btn" || btn.id === "nav-rrhh-btn") {
+      setTimeout(() => clearOtherActiveButtons(btn), 40);
+      setTimeout(() => clearOtherActiveButtons(btn), 160);
+    }
+  }, true);
 })();
 </script>
 </body>
