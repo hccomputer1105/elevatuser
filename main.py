@@ -302,17 +302,23 @@ async def auth_request_reset(request: Request, db: Session = Depends(get_db)):
         db.commit()
 
         sent_email = False
+        mail_err = ""
         try:
             sent_email = _send_reset_email(target.email, code, getattr(target, "full_name", ""))
-        except Exception:
+            if not sent_email:
+                mail_err = "Falta alguna variable SMTP (SMTP_HOST, SMTP_USER o SMTP_PASS)."
+        except Exception as _me:
             sent_email = False
+            mail_err = f"{type(_me).__name__}: {_me}"
+            print("ERROR SMTP:", mail_err)
 
         if sent_email:
             return {"status": "ok", "email_sent": True, "message": "Enviamos un código de 6 dígitos a tu correo."}
         return {
             "status": "ok",
             "email_sent": False,
-            "message": "Se generó tu solicitud. Como el correo automático no está configurado, pídele al Administrador tu código de recuperación (o que te asigne una clave temporal)."
+            "debug_error": mail_err,
+            "message": "Se generó tu solicitud. Como el correo automático no pudo enviarse, pídele al Administrador tu código de recuperación (o que te asigne una clave temporal)."
         }
     except Exception as e:
         db.rollback()
