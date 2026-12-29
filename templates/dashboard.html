@@ -12734,12 +12734,11 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
   }
 
   function findTargetHeaderCard() {
-    const heads = Array.from(document.querySelectorAll("main h1, main h2, main h3, main div"));
+    const heads = Array.from(document.querySelectorAll("main h1, main h2, main h3, main span, main p, main div"));
     for (const el of heads) {
-      const txt = (el.textContent || "").trim();
-      if (txt.includes("TRANSFORMACIÓN DEL OBSERVADOR") && el.children.length <= 4) {
-        // Subir hasta la tarjeta contenedora del encabezado de Desarrollo Personal
-        let card = el.closest("div.rounded-2xl, div.rounded-xl, div.bg-white, div[class*='border']");
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if ((txt.includes("transformación del observador") || txt.includes("transformacion del observador") || txt.includes("desarrollo personal ontológico")) && el.children.length <= 4) {
+        const card = el.closest("div.rounded-2xl, div.rounded-xl, div.bg-white, div[class*='border']");
         if (card && card.parentElement) return card;
       }
     }
@@ -12747,21 +12746,27 @@ function removeVision(idx) { state.vision_board.splice(idx, 1); renderVisionBoar
   }
 
   function injectDpCourse() {
-    const existing = document.getElementById("dp-self-course-box");
+    const theoryBox = document.getElementById("luna-theory-dp");
     const targetCard = findTargetHeaderCard();
-    if (!targetCard || !targetCard.parentElement) return;
+    let box = document.getElementById("dp-self-course-box");
 
-    if (existing) {
-      if (existing.nextElementSibling !== targetCard) {
-        targetCard.parentElement.insertBefore(existing, targetCard);
-      }
-      return;
+    if (!theoryBox && !targetCard) return;
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "dp-self-course-box";
+      renderCourseBox(box);
     }
 
-    const box = document.createElement("div");
-    box.id = "dp-self-course-box";
-    targetCard.parentElement.insertBefore(box, targetCard);
-    renderCourseBox(box);
+    if (theoryBox && theoryBox.parentElement) {
+      if (theoryBox.nextElementSibling !== box) {
+        theoryBox.insertAdjacentElement("afterend", box);
+      }
+    } else if (targetCard && targetCard.parentElement) {
+      if (box.nextElementSibling !== targetCard) {
+        targetCard.parentElement.insertBefore(box, targetCard);
+      }
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
