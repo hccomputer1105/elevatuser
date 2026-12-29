@@ -1,0 +1,85 @@
+#dp-self-course-box {
+    background: #ffffff;
+    border: 1px solid #cce3dc;
+    border-radius: 1.15rem;
+    padding: 1.1rem 1.25rem;
+    margin: 0.75rem 0 0.9rem 0;
+    box-shadow: 0 6px 20px rgba(19, 40, 44, 0.05);
+    color: #13282c;
+  }
+  .dpc-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.7rem; }
+  .dpc-badge { font-size:0.66rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#1d6f8a; }
+  .dpc-title { margin:0.12rem 0 0; font-size:1.08rem; font-weight:900; color:#13282c; }
+  .dpc-tabs { display:flex; flex-wrap:wrap; gap:0.42rem; margin:0.85rem 0 0.75rem; }
+  .dpc-tab {
+    padding:0.38rem 0.78rem; border-radius:999px; border:1px solid #cddad6;
+    background:#f6faf9; color:#355054; font-size:0.74rem; font-weight:800;
+    cursor:pointer; transition:all 0.15s ease; display:inline-flex; align-items:center; gap:0.3rem;
+  }
+  .dpc-tab:hover { background:#e8f5f1; }
+  .dpc-tab.active { background:#1d6f8a; color:#ffffff; border-color:#1d6f8a; }
+  .dpc-tab.viewed { border-color:#2e7d6f; background:#e6f5ef; color:#16594c; }
+  .dpc-tab.viewed.active { background:#1d6f8a; color:#ffffff; border-color:#1d6f8a; }
+  .dpc-chk {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; border-radius:999px; background:#1fa463; color:#ffffff;
+    font-size:10px; font-weight:900; line-height:1; flex-shrink:0;
+  }
+  .dpc-lesson {
+    background:#f4faf8; border:1px solid #d2e6e0; border-radius:0.95rem;
+    padding:0.95rem 1.05rem; font-size:0.83rem; line-height:1.5; color:#1c3b38;
+  }
+  .dpc-lesson h4 { margin:0 0 0.35rem; font-size:0.96rem; font-weight:900; color:#13282c; }
+  .dpc-points { margin:0.45rem 0 0.65rem; padding-left:1.15rem; display:flex; flex-direction:column; gap:0.28rem; }
+  .dpc-video-wrap {
+    position:relative; width:100%; padding-bottom:56.25%; height:0;
+    overflow:hidden; border-radius:0.8rem; margin:0.7rem 0; background:#0f1d20;
+    border:1px solid #cddad6;
+  }
+  .dpc-video-wrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
+  .dpc-mats { display:flex; flex-wrap:wrap; gap:0.45rem; margin:0.65rem 0; }
+  .dpc-mat-link {
+    display:inline-flex; align-items:center; gap:0.35rem; padding:0.38rem 0.72rem;
+    border-radius:0.6rem; border:1px solid #b8dbd2; background:#ffffff; color:#16594c;
+    font-size:0.75rem; font-weight:800; text-decoration:none;
+  }
+  .dpc-mat-link:hover { background:#e8f5f1; }
+  .dpc-reflect { margin-top:0.7rem; background:#ffffff; border:1px solid #d5e2de; border-radius:0.75rem; padding:0.7rem 0.85rem; }
+  .dpc-reflect label { display:block; font-size:0.75rem; font-weight:800; color:#13282c; margin-bottom:0.3rem; }
+  .dpc-reflect textarea {
+    width:100%; min-height:60px; border:1px solid #cddad6; border-radius:0.6rem;
+    padding:0.48rem 0.65rem; font-size:0.8rem; background:#f8fbfa; color:#13282c;
+    resize:vertical; box-sizing:border-box;
+  }
+  .dpc-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.75rem; }
+  .dpc-btn-primary {
+    padding:0.44rem 0.95rem; border-radius:0.6rem; border:none; background:#2e7d6f;
+    color:#ffffff; font-size:0.77rem; font-weight:800; cursor:pointer;
+  }
+  .dpc-btn-sec {
+    padding:0.38rem 0.78rem; border-radius:0.6rem; border:1px solid #cddad6;
+    background:#ffffff; color:#2b4447; font-size:0.74rem; font-weight:800; cursor:pointer;
+  }
+  .dpc-prog-track { width:100%; height:7px; background:#e4eeeb; border-radius:999px; overflow:hidden; margin-top:0.55rem; }
+  .dpc-prog-fill { height:100%; background:linear-gradient(90deg, #1d6f8a 0%, #2e7d6f 100%); transition:width 0.25s ease; }
+
+  /* Modal editor admin */
+  #dp-course-admin-bg {
+    position:fixed; inset:0; background:rgba(15,29,32,0.68); backdrop-filter:blur(4px);
+    z-index:10085; display:none; align-items:center; justify-content:center; padding:1rem;
+  }
+  #dp-course-admin-bg.open { display:flex; }
+  .dpca-modal {
+    background:#ffffff; color:#13282c; border-radius:1.25rem; width:100%; max-width:920px;
+    max-height:92vh; overflow-y:auto; padding:1.3rem 1.45rem;
+    box-shadow:0 24px 60px rgba(0,0,0,0.35);
+  }
+  .dpca-item {
+    background:#f6faf9; border:1px solid #d5e2de; border-radius:0.9rem; padding:0.85rem;
+    margin-bottom:0.75rem; display:flex; flex-direction:column; gap:0.5rem;
+  }
+  .dpca-inp, .dpca-ta {
+    width:100%; border:1px solid #cddad6; border-radius:0.58rem; padding:0.44rem 0.65rem;
+    font-size:0.8rem; background:#ffffff; color:#13282c; box-sizing:border-box;
+  }
+  .dpca-lbl { display:block; font-size:0.68rem; font-weight:800; text-transform:uppercase; color:#4f676a; margin-bottom:0.18rem; }

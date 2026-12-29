@@ -1,0 +1,25 @@
+.ev-acc-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100%;
+    cursor: pointer !important;
+    user-select: none;
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.5rem !important;
+    margin-top: 0.45rem;
+    transition: background 0.15s ease;
+  }
+  .ev-acc-header:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .ev-acc-arrow {
+    font-size: 0.78rem;
+    color: #9ec5be;
+    transition: transform 0.18s ease;
+    display: inline-block;
+    margin-left: 0.35rem;
+  }
+  .ev-acc-collapsed {
+    display: none !important;
+  }

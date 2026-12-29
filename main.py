@@ -15,6 +15,8 @@ from database import SessionLocal, init_db, Company, User, UserProgress, DailyAc
 os.makedirs("uploads", exist_ok=True)
 
 app = FastAPI(title="ElevaTuVida · Método Cañongo")
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "clave-elevatuvida-2026"))
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 templates = Jinja2Templates(directory="templates")
