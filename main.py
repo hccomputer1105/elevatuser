@@ -2750,3 +2750,19 @@ async def privacidad_page(request: Request):
     return templates.TemplateResponse("privacidad.html", {"request": request})
 
 
+
+
+# === PWA: MANIFEST Y SERVICE WORKER ===
+from fastapi.responses import FileResponse
+
+
+@app.get("/manifest.json")
+async def pwa_manifest():
+    return FileResponse("static/manifest.json", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def pwa_sw():
+    return FileResponse("static/sw.js", media_type="application/javascript")
+
+
