@@ -2,7 +2,7 @@
   "name": "ElevaTuVida · Método Cañongo",
   "short_name": "ElevaTuVida",
   "description": "Plataforma de coaching, desarrollo personal, parejas y consultoría organizacional.",
-  "start_url": "/login",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

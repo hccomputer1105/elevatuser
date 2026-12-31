@@ -2766,3 +2766,12 @@ async def pwa_sw():
     return FileResponse("static/sw.js", media_type="application/javascript")
 
 
+
+
+# === FIX PWA: evitar 405 si el ícono instalado abre GET /login ===
+from fastapi.responses import RedirectResponse
+
+
+@app.get("/login")
+async def login_redirect():
+    return RedirectResponse(url="/", status_code=302)
