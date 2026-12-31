@@ -281,14 +281,71 @@
 </style>
 
 <!-- ev-pwa-head -->
-<link rel="manifest" href="/manifest.json" />
+<link rel="manifest" href="/manifest.json?v=2" />
 <meta name="theme-color" content="#0f172a" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="ElevaTuVida" />
-<link rel="apple-touch-icon" href="/static/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png?v=2" />
 <!-- /ev-pwa-head -->
+<link rel="icon" type="image/svg+xml" href="/static/icons/luna.svg?v=2" />
+<style id="ev-pwa-anim-css">
+  @keyframes evLunaFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes evLunaPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(243, 182, 100, 0.35), 0 4px 14px rgba(0, 0, 0, 0.25); }
+    50% { box-shadow: 0 0 0 6px rgba(243, 182, 100, 0), 0 6px 18px rgba(94, 179, 168, 0.35); }
+  }
+  #ev-pwa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: linear-gradient(135deg, rgba(19, 40, 44, 0.95) 0%, rgba(29, 75, 79, 0.95) 100%);
+    border: 1px solid rgba(243, 182, 100, 0.6);
+    color: #eef7f6;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.28rem 0.7rem 0.28rem 0.32rem;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    animation: evLunaPulse 2.8s ease-in-out infinite;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  #ev-pwa-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    border-color: #f3b664;
+  }
+  #ev-pwa-btn .ev-luna-ico {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    animation: evLunaFloat 2.4s ease-in-out infinite;
+  }
+  #ev-pwa-btn .ev-pwa-txt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.05;
+    text-align: left;
+  }
+  #ev-pwa-btn .ev-pwa-sub {
+    font-size: 0.58rem;
+    font-weight: 600;
+    color: #f3b664;
+    letter-spacing: 0.2px;
+  }
+  .ev-pwa-modal-luna {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 0.6rem;
+    display: block;
+    animation: evLunaFloat 2.4s ease-in-out infinite;
+  }
+</style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
@@ -481,6 +538,7 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
 })();
 </script>
 
+
 <script id="ev-pwa-install-js">
 (function () {
   if ("serviceWorker" in navigator) {
@@ -510,12 +568,14 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
     if (!ov) {
       ov = document.createElement("div");
       ov.id = "ev-pwa-modal";
-      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem;font-family:Arial,sans-serif;";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:1rem;font-family:Arial,sans-serif;";
       ov.innerHTML = `
-        <div style="background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:1rem;max-width:340px;width:100%;padding:1.25rem;text-align:left;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
-          <h3 style="margin:0 0 0.5rem;font-size:1rem;color:#fbbf24;">📲 Instalar ElevaTuVida</h3>
-          <div id="ev-pwa-modal-body" style="font-size:0.84rem;line-height:1.55;color:#cbd5e1;"></div>
-          <button type="button" id="ev-pwa-modal-close" style="margin-top:1rem;width:100%;padding:0.55rem;border:none;border-radius:0.6rem;background:#f59e0b;color:#0f172a;font-weight:800;cursor:pointer;">Entendido</button>
+        <div style="background:#0f2428;color:#f8fafc;border:1px solid #f3b664;border-radius:1.1rem;max-width:340px;width:100%;padding:1.3rem;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.55);">
+          <img src="/static/icons/luna.svg?v=2" alt="Luna" class="ev-pwa-modal-luna" />
+          <h3 style="margin:0 0 0.35rem;font-size:1.02rem;color:#f3b664;">Instalar App ElevaTuVida</h3>
+          <p style="margin:0 0 0.7rem;font-size:0.78rem;color:#90e6da;">Se instalará el ícono de Luna en tu pantalla de inicio para entrar directo.</p>
+          <div id="ev-pwa-modal-body" style="font-size:0.83rem;line-height:1.55;color:#dbeafe;text-align:left;background:rgba(255,255,255,0.05);padding:0.7rem 0.85rem;border-radius:0.7rem;"></div>
+          <button type="button" id="ev-pwa-modal-close" style="margin-top:0.95rem;width:100%;padding:0.6rem;border:none;border-radius:0.65rem;background:#f3b664;color:#0f2428;font-weight:900;cursor:pointer;">Entendido</button>
         </div>
       `;
       document.body.appendChild(ov);
@@ -525,17 +585,15 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
     const body = ov.querySelector("#ev-pwa-modal-body");
     if (isIosDevice) {
       body.innerHTML = `
-        <p style="margin:0 0 0.5rem;">Para instalarla en tu <strong>iPhone / iPad</strong>:</p>
         <ol style="margin:0;padding-left:1.2rem;">
-          <li>Toca el ícono <strong>Compartir</strong> (cuadrado con flecha hacia arriba) en Safari.</li>
+          <li>Toca el ícono <strong>Compartir</strong> en Safari.</li>
           <li>Baja y toca <strong>Agregar a pantalla de inicio</strong>.</li>
           <li>Pulsa <strong>Agregar</strong> arriba a la derecha.</li>
         </ol>`;
     } else {
       body.innerHTML = `
-        <p style="margin:0 0 0.5rem;">Para instalarla en tu dispositivo:</p>
         <ol style="margin:0;padding-left:1.2rem;">
-          <li>Abre el menú de tu navegador (los <strong>3 puntos ⋮</strong> arriba a la derecha).</li>
+          <li>Abre el menú del navegador (los <strong>3 puntos ⋮</strong>).</li>
           <li>Toca <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla principal</strong>.</li>
           <li>Confirma pulsando <strong>Instalar</strong>.</li>
         </ol>`;
@@ -546,7 +604,6 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
   function injectInstallBtn() {
     if (isStandalone() || document.getElementById("ev-pwa-btn")) return;
 
-    // Ubicar el enlace "¿Olvidaste tu contraseña?"
     const forgotEl = Array.from(document.querySelectorAll("a, button, span, div")).find(el =>
       (el.textContent || "").trim().toLowerCase().includes("olvidaste tu contraseña") && el.children.length === 0
     );
@@ -554,8 +611,14 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
     const btn = document.createElement("button");
     btn.id = "ev-pwa-btn";
     btn.type = "button";
-    btn.style.cssText = "display:inline-flex;align-items:center;gap:0.35rem;background:rgba(125,211,200,0.12);border:1px solid rgba(125,211,200,0.35);color:#7dd3c8;font-size:0.75rem;font-weight:700;padding:0.28rem 0.65rem;border-radius:0.5rem;cursor:pointer;white-space:nowrap;";
-    btn.innerHTML = "<span>📲</span><span>Instalar App</span>";
+    btn.title = "Se instalará la app ElevaTuVida en tu teléfono";
+    btn.innerHTML = `
+      <img src="/static/icons/luna.svg?v=2" alt="Luna" class="ev-luna-ico" />
+      <span class="ev-pwa-txt">
+        <span>Instalar App</span>
+        <span class="ev-pwa-sub">Acceso directo</span>
+      </span>
+    `;
     btn.addEventListener("click", async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
