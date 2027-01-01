@@ -7,3 +7,5 @@ passlib[bcrypt]
 bcrypt==4.0.1
 itsdangerous
 psycopg[binary]
+
+webauthn>=3.0.0

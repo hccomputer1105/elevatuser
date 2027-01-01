@@ -643,5 +643,92 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
   document.addEventListener("DOMContentLoaded", injectInstallBtn);
 })();
 </script>
+
+<script id="ev-biometric-login-js">
+(function () {
+  function b64uToBuf(b64u) {
+    const pad = "=".repeat((4 - (b64u.length % 4)) % 4);
+    const b64 = (b64u + pad).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+  function bufToB64u(buf) {
+    const arr = new Uint8Array(buf);
+    let bin = "";
+    arr.forEach(b => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function doBiometricLogin() {
+    if (!window.PublicKeyCredential) {
+      alert("Este navegador no soporta inicio de sesión con Huella / Face ID.");
+      return;
+    }
+    const emailInp = document.querySelector('input[type="email"], input[name="email"], input[name="username"]');
+    const email = emailInp ? emailInp.value.trim() : "";
+    try {
+      const optRes = await fetch("/api/webauthn/login/options", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const optData = await optRes.json();
+      if (!optRes.ok) throw new Error(optData.error || "No se pudo iniciar la verificación.");
+
+      const pk = optData.options;
+      pk.challenge = b64uToBuf(pk.challenge);
+      if (Array.isArray(pk.allowCredentials)) {
+        pk.allowCredentials = pk.allowCredentials.map(c => Object.assign({}, c, { id: b64uToBuf(c.id) }));
+      }
+      const cred = await navigator.credentials.get({ publicKey: pk });
+      if (!cred) return;
+
+      const payload = {
+        challenge: optData.challenge,
+        credential: {
+          id: cred.id,
+          rawId: bufToB64u(cred.rawId),
+          type: cred.type,
+          response: {
+            clientDataJSON: bufToB64u(cred.response.clientDataJSON),
+            authenticatorData: bufToB64u(cred.response.authenticatorData),
+            signature: bufToB64u(cred.response.signature),
+            userHandle: cred.response.userHandle ? bufToB64u(cred.response.userHandle) : null,
+          },
+        },
+      };
+      const vRes = await fetch("/api/webauthn/login/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const vData = await vRes.json();
+      if (!vRes.ok) throw new Error(vData.error || "Acceso biométrico rechazado.");
+      window.location.href = vData.redirect || "/";
+    } catch (e) {
+      alert(e.message || "No se pudo completar el acceso biométrico.");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.querySelector('form[action="/login"], form');
+    if (!form || document.getElementById("ev-bio-login-btn")) return;
+    const btn = document.createElement("button");
+    btn.id = "ev-bio-login-btn";
+    btn.type = "button";
+    btn.style.cssText = "width:100%;margin-top:0.55rem;padding:0.65rem 0.9rem;border-radius:0.65rem;border:1px solid rgba(125,211,200,0.45);background:rgba(125,211,200,0.12);color:#90e6da;font-size:0.84rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:0.45rem;";
+    btn.innerHTML = "<span>🔐</span><span>Entrar con Huella / Face ID</span>";
+    btn.addEventListener("click", doBiometricLogin);
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+    if (submitBtn && submitBtn.parentElement) {
+      submitBtn.parentElement.insertBefore(btn, submitBtn.nextSibling);
+    } else {
+      form.appendChild(btn);
+    }
+  });
+})();
+</script>
 </body>
 </html>

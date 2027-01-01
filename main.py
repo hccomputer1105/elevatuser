@@ -2775,3 +2775,248 @@ from fastapi.responses import RedirectResponse
 @app.get("/login")
 async def login_redirect():
     return RedirectResponse(url="/", status_code=302)
+
+
+# === SEGURIDAD BIOMÉTRICA: WEBAUTHN (HUELLA / FACE ID / DISPOSITIVOS VINCULADOS) ===
+from datetime import datetime as _wa_dt
+from urllib.parse import urlparse as _wa_urlparse
+from database import PasskeyCredential
+from webauthn import (
+    generate_registration_options,
+    verify_registration_response,
+    generate_authentication_options,
+    verify_authentication_response,
+    options_to_json_dict,
+)
+from webauthn.helpers import bytes_to_base64url, base64url_to_bytes
+from webauthn.helpers.structs import (
+    PublicKeyCredentialDescriptor,
+    AuthenticatorSelectionCriteria,
+    UserVerificationRequirement,
+    ResidentKeyRequirement,
+    AuthenticatorAttachment,
+)
+
+# Desafíos temporales en memoria (suficiente para 1 worker en Render)
+_WEBAUTHN_CHALLENGES = {}
+
+
+def _wa_rp_context(request: Request):
+    host = (request.headers.get("x-forwarded-host") or request.url.hostname or "localhost").split(":")[0].strip()
+    proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+    origin_hdr = request.headers.get("origin")
+    if origin_hdr:
+        origin = origin_hdr.rstrip("/")
+        parsed = _wa_urlparse(origin)
+        if parsed.hostname:
+            host = parsed.hostname
+    else:
+        port = request.url.port
+        if port and port not in (80, 443):
+            origin = f"{proto}://{host}:{port}"
+        else:
+            origin = f"{proto}://{host}"
+    return host, origin
+
+
+def _wa_guess_device_name(user_agent: str) -> str:
+    ua = (user_agent or "").lower()
+    if "iphone" in ua:
+        return "iPhone (Face ID / Touch ID)"
+    if "ipad" in ua:
+        return "iPad (Face ID / Touch ID)"
+    if "android" in ua:
+        return "Android (Huella / Biometría)"
+    if "windows" in ua:
+        return "PC Windows (Windows Hello)"
+    if "macintosh" in ua or "mac os" in ua:
+        return "Mac (Touch ID)"
+    return "Dispositivo vinculado"
+
+
+@app.get("/api/webauthn/devices")
+async def wa_list_devices(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return JSONResponse({"error": "No autorizado"}, status_code=401)
+    rows = db.query(PasskeyCredential).filter(PasskeyCredential.user_id == user.id).order_by(PasskeyCredential.id.desc()).all()
+    return {
+        "status": "ok",
+        "devices": [
+            {
+                "id": r.id,
+                "device_name": r.device_name or "Dispositivo",
+                "created_at": r.created_at or "",
+                "last_used_at": r.last_used_at or "",
+            }
+            for r in rows
+        ],
+    }
+
+
+@app.delete("/api/webauthn/devices/{device_id}")
+async def wa_delete_device(device_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return JSONResponse({"error": "No autorizado"}, status_code=401)
+    rec = (
+        db.query(PasskeyCredential)
+        .filter(PasskeyCredential.id == device_id, PasskeyCredential.user_id == user.id)
+        .first()
+    )
+    if not rec:
+        return JSONResponse({"error": "Dispositivo no encontrado."}, status_code=404)
+    db.delete(rec)
+    db.commit()
+    return {"status": "ok"}
+
+
+@app.post("/api/webauthn/register/options")
+async def wa_register_options(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return JSONResponse({"error": "No autorizado"}, status_code=401)
+    rp_id, _origin = _wa_rp_context(request)
+    existing = db.query(PasskeyCredential).filter(PasskeyCredential.user_id == user.id).all()
+    exclude = [
+        PublicKeyCredentialDescriptor(id=base64url_to_bytes(c.credential_id))
+        for c in existing
+    ]
+    opts = generate_registration_options(
+        rp_id=rp_id,
+        rp_name="ElevaTuVida",
+        user_id=str(user.id).encode("utf-8"),
+        user_name=user.email,
+        user_display_name=getattr(user, "full_name", None) or user.email,
+        exclude_credentials=exclude,
+        authenticator_selection=AuthenticatorSelectionCriteria(
+            authenticator_attachment=AuthenticatorAttachment.PLATFORM,
+            resident_key=ResidentKeyRequirement.PREFERRED,
+            user_verification=UserVerificationRequirement.REQUIRED,
+        ),
+    )
+    _WEBAUTHN_CHALLENGES[f"reg:{user.id}"] = bytes_to_base64url(opts.challenge)
+    return {"status": "ok", "options": options_to_json_dict(opts)}
+
+
+@app.post("/api/webauthn/register/verify")
+async def wa_register_verify(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        expected_b64 = _WEBAUTHN_CHALLENGES.pop(f"reg:{user.id}", None)
+        if not expected_b64:
+            return JSONResponse({"error": "Desafío expirado. Intenta de nuevo."}, status_code=400)
+
+        rp_id, origin = _wa_rp_context(request)
+        verification = verify_registration_response(
+            credential=data.get("credential"),
+            expected_challenge=base64url_to_bytes(expected_b64),
+            expected_rp_id=rp_id,
+            expected_origin=origin,
+            require_user_verification=True,
+        )
+
+        device_name = str(data.get("device_name") or "").strip() or _wa_guess_device_name(request.headers.get("user-agent", ""))
+        rec = PasskeyCredential(
+            user_id=user.id,
+            credential_id=bytes_to_base64url(verification.credential_id),
+            public_key=bytes_to_base64url(verification.credential_public_key),
+            sign_count=int(verification.sign_count or 0),
+            device_name=device_name[:155],
+            created_at=_wa_dt.now().strftime("%d/%m/%Y %H:%M"),
+            last_used_at=_wa_dt.now().strftime("%d/%m/%Y %H:%M"),
+        )
+        db.add(rec)
+        db.commit()
+        return {"status": "ok", "device_id": rec.id, "device_name": rec.device_name}
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"No se pudo vincular el dispositivo: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/webauthn/login/options")
+async def wa_login_options(request: Request, db: Session = Depends(get_db)):
+    data = {}
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    email = str(data.get("email") or "").strip().lower()
+    rp_id, _origin = _wa_rp_context(request)
+
+    allow_creds = []
+    if email:
+        user = db.query(User).filter(User.email == email).first()
+        if user:
+            rows = db.query(PasskeyCredential).filter(PasskeyCredential.user_id == user.id).all()
+            allow_creds = [
+                PublicKeyCredentialDescriptor(id=base64url_to_bytes(r.credential_id))
+                for r in rows
+            ]
+        if not allow_creds:
+            return JSONResponse({"error": "Este correo aún no tiene Huella / Face ID vinculado."}, status_code=404)
+
+    opts = generate_authentication_options(
+        rp_id=rp_id,
+        allow_credentials=allow_creds if allow_creds else None,
+        user_verification=UserVerificationRequirement.REQUIRED,
+    )
+    ch_b64 = bytes_to_base64url(opts.challenge)
+    _WEBAUTHN_CHALLENGES[f"auth:{ch_b64}"] = email or "*"
+    return {"status": "ok", "challenge": ch_b64, "options": options_to_json_dict(opts)}
+
+
+@app.post("/api/webauthn/login/verify")
+async def wa_login_verify(request: Request, db: Session = Depends(get_db)):
+    try:
+        data = await request.json()
+        ch_b64 = str(data.get("challenge") or "")
+        cred_payload = data.get("credential") or {}
+        if not ch_b64 or ch_b64 not in (k.split("auth:", 1)[-1] for k in _WEBAUTHN_CHALLENGES if k.startswith("auth:")):
+            return JSONResponse({"error": "Sesión biométrica expirada. Intenta nuevamente."}, status_code=400)
+        _WEBAUTHN_CHALLENGES.pop(f"auth:{ch_b64}", None)
+
+        cred_id = str(cred_payload.get("id") or "")
+        rec = db.query(PasskeyCredential).filter(PasskeyCredential.credential_id == cred_id).first()
+        if not rec:
+            return JSONResponse({"error": "Dispositivo no reconocido o fue desvinculado."}, status_code=404)
+
+        user = db.query(User).filter(User.id == rec.user_id).first()
+        if not user:
+            return JSONResponse({"error": "Usuario no encontrado."}, status_code=404)
+
+        rp_id, origin = _wa_rp_context(request)
+        verification = verify_authentication_response(
+            credential=cred_payload,
+            expected_challenge=base64url_to_bytes(ch_b64),
+            expected_rp_id=rp_id,
+            expected_origin=origin,
+            credential_public_key=base64url_to_bytes(rec.public_key),
+            credential_current_sign_count=int(rec.sign_count or 0),
+            require_user_verification=True,
+        )
+        rec.sign_count = int(verification.new_sign_count or rec.sign_count or 0)
+        rec.last_used_at = _wa_dt.now().strftime("%d/%m/%Y %H:%M")
+        db.commit()
+
+        # Iniciar sesión compatible con SessionMiddleware (request.session) o cookie de usuario
+        resp = JSONResponse({"status": "ok", "redirect": "/"})
+        if hasattr(request, "session"):
+            request.session["user_id"] = user.id
+            request.session["email"] = user.email
+        try:
+            # Si el proyecto usa create_access_token o similar, reutilizarlo si existe
+            if "create_access_token" in globals():
+                tok = create_access_token({"sub": user.email, "user_id": user.id})
+                resp.set_cookie("access_token", f"Bearer {tok}", httponly=True, samesite="lax")
+        except Exception:
+            pass
+        return resp
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"Verificación biométrica fallida: {str(e)}"}, status_code=400)
+
+

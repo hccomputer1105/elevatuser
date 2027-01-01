@@ -144,5 +144,19 @@ class PersonalHistoryRecord(Base):
     created_at = Column(String(30), default=lambda: datetime.now().strftime("%d/%m/%Y %H:%M"))
 
 
+# === SEGURIDAD BIOMÉTRICA: DISPOSITIVOS VINCULADOS (WEBAUTHN / PASSKEYS) ===
+class PasskeyCredential(Base):
+    __tablename__ = "passkey_credentials"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    credential_id = Column(String(512), unique=True, index=True, nullable=False)  # base64url
+    public_key = Column(Text, nullable=False)                                    # base64url
+    sign_count = Column(Integer, default=0)
+    device_name = Column(String(160), default="Dispositivo")
+    transports = Column(String(200), default="")
+    created_at = Column(String(30), default=lambda: datetime.now().strftime("%d/%m/%Y %H:%M"))
+    last_used_at = Column(String(30), default="")
+
+
 def init_db():
     Base.metadata.create_all(bind=engine)
