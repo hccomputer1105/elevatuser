@@ -3024,3 +3024,79 @@ async def wa_login_verify(request: Request, db: Session = Depends(get_db)):
         return JSONResponse({"error": f"Verificación biométrica fallida: {str(e)}"}, status_code=400)
 
 
+
+
+# === OPCIONES DE USUARIO: PERFIL (NOMBRE Y WHATSAPP / TELÉFONO) ===
+@app.get("/api/user/profile")
+async def get_user_profile(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        full_name = getattr(user, "full_name", None) or getattr(user, "name", None) or ""
+        phone = getattr(user, "phone", None) or getattr(user, "whatsapp", None) or ""
+        if not phone:
+            prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+            comm = json.loads(prog.active_commitments) if (prog and prog.active_commitments) else {}
+            phone = (comm.get("user_profile") or {}).get("phone", "")
+        return {
+            "status": "ok",
+            "profile": {
+                "full_name": str(full_name or ""),
+                "email": str(getattr(user, "email", "") or ""),
+                "phone": str(phone or ""),
+            },
+        }
+    except Exception as e:
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
+@app.post("/api/user/profile")
+async def update_user_profile(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user(request, db)
+        if not user:
+            return JSONResponse({"error": "No autorizado"}, status_code=401)
+        data = await request.json()
+        full_name = str(data.get("full_name") or "").strip()
+        phone = str(data.get("phone") or "").strip()
+
+        if full_name:
+            if hasattr(user, "full_name"):
+                user.full_name = full_name[:150]
+            elif hasattr(user, "name"):
+                user.name = full_name[:150]
+
+        if hasattr(user, "phone"):
+            user.phone = phone[:40]
+        if hasattr(user, "whatsapp"):
+            user.whatsapp = phone[:40]
+
+        # Respaldo en UserProgress para asegurar persistencia
+        prog = db.query(UserProgress).filter(UserProgress.user_id == user.id).first()
+        if not prog:
+            prog = UserProgress(user_id=user.id, active_commitments="{}", sessions_history="[]")
+            db.add(prog)
+            db.commit()
+            db.refresh(prog)
+        comm = json.loads(prog.active_commitments) if prog.active_commitments else {}
+        comm["user_profile"] = {
+            "full_name": full_name[:150],
+            "phone": phone[:40],
+        }
+        prog.active_commitments = json.dumps(comm)
+
+        db.commit()
+        return {
+            "status": "ok",
+            "profile": {
+                "full_name": getattr(user, "full_name", None) or getattr(user, "name", None) or full_name,
+                "email": str(getattr(user, "email", "") or ""),
+                "phone": phone,
+            },
+        }
+    except Exception as e:
+        db.rollback()
+        return JSONResponse({"error": f"{type(e).__name__}: {str(e)}"}, status_code=400)
+
+
