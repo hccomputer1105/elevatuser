@@ -2786,8 +2786,12 @@ from webauthn import (
     verify_registration_response,
     generate_authentication_options,
     verify_authentication_response,
-    options_to_json_dict,
+    options_to_json,
 )
+
+
+def options_to_json_dict(opts):
+    return json.loads(options_to_json(opts))
 from webauthn.helpers import bytes_to_base64url, base64url_to_bytes
 from webauthn.helpers.structs import (
     PublicKeyCredentialDescriptor,
