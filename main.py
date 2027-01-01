@@ -2943,34 +2943,40 @@ async def wa_register_verify(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/webauthn/login/options")
 async def wa_login_options(request: Request, db: Session = Depends(get_db)):
-    data = {}
     try:
-        data = await request.json()
-    except Exception:
         data = {}
-    email = str(data.get("email") or "").strip().lower()
-    rp_id, _origin = _wa_rp_context(request)
+        try:
+            data = await request.json()
+        except Exception:
+            data = {}
+        email = str(data.get("email") or "").strip().lower()
+        rp_id, _origin = _wa_rp_context(request)
 
-    allow_creds = []
-    if email:
-        user = db.query(User).filter(User.email == email).first()
-        if user:
-            rows = db.query(PasskeyCredential).filter(PasskeyCredential.user_id == user.id).all()
-            allow_creds = [
-                PublicKeyCredentialDescriptor(id=base64url_to_bytes(r.credential_id))
-                for r in rows
-            ]
-        if not allow_creds:
-            return JSONResponse({"error": "Este correo aún no tiene Huella / Face ID vinculado."}, status_code=404)
+        allow_creds = []
+        if email:
+            user = db.query(User).filter(User.email == email).first()
+            if user:
+                rows = db.query(PasskeyCredential).filter(PasskeyCredential.user_id == user.id).all()
+                allow_creds = [
+                    PublicKeyCredentialDescriptor(id=base64url_to_bytes(r.credential_id))
+                    for r in rows
+                ]
+            if not allow_creds:
+                return JSONResponse({"error": "Este correo aún no tiene Huella / Face ID vinculado."}, status_code=404)
 
-    opts = generate_authentication_options(
-        rp_id=rp_id,
-        allow_credentials=allow_creds if allow_creds else None,
-        user_verification=UserVerificationRequirement.REQUIRED,
-    )
-    ch_b64 = bytes_to_base64url(opts.challenge)
-    _WEBAUTHN_CHALLENGES[f"auth:{ch_b64}"] = email or "*"
-    return {"status": "ok", "challenge": ch_b64, "options": options_to_json_dict(opts)}
+        kwargs = {
+            "rp_id": rp_id,
+            "user_verification": UserVerificationRequirement.REQUIRED,
+        }
+        if allow_creds:
+            kwargs["allow_credentials"] = allow_creds
+
+        opts = generate_authentication_options(**kwargs)
+        ch_b64 = bytes_to_base64url(opts.challenge)
+        _WEBAUTHN_CHALLENGES[f"auth:{ch_b64}"] = email or "*"
+        return {"status": "ok", "challenge": ch_b64, "options": options_to_json_dict(opts)}
+    except Exception as e:
+        return JSONResponse({"error": f"Error al iniciar verificación ({type(e).__name__}): {str(e)}"}, status_code=400)
 
 
 @app.post("/api/webauthn/login/verify")

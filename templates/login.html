@@ -674,7 +674,9 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
-      const optData = await optRes.json();
+      const optText = await optRes.text();
+      let optData = {};
+      try { optData = JSON.parse(optText); } catch (_) { throw new Error("Error del servidor: " + optText.slice(0, 120)); }
       if (!optRes.ok) throw new Error(optData.error || "No se pudo iniciar la verificación.");
 
       const pk = optData.options;
@@ -704,7 +706,9 @@ document.getElementById('fp-btn-save')?.addEventListener('click', async () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const vData = await vRes.json();
+      const vText = await vRes.text();
+      let vData = {};
+      try { vData = JSON.parse(vText); } catch (_) { throw new Error("Error del servidor: " + vText.slice(0, 120)); }
       if (!vRes.ok) throw new Error(vData.error || "Acceso biométrico rechazado.");
       window.location.href = vData.redirect || "/";
     } catch (e) {
